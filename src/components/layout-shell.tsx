@@ -20,7 +20,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           right: 0,
           zIndex: 100,
           padding: '0 40px',
-          height: '80px',
+          height: '70px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -30,30 +30,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
           fontFamily: "'Inter', sans-serif"
         }}>
           {/* Logo */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '16px', textDecoration: 'none' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
             <div style={{
-              width: '44px',
-              height: '44px',
+              width: '38px',
+              height: '38px',
               background: 'linear-gradient(145deg, #0E8A6E, #0B3D2E)',
               clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '20px',
-              boxShadow: '0 0 24px rgba(14, 138, 110, 0.4)'
+              fontSize: '17px',
+              boxShadow: '0 0 20px rgba(14, 138, 110, 0.35)'
             }}>
               💊
             </div>
-            <span style={{ fontSize: '22px', fontWeight: '800', color: 'white', letterSpacing: '0.4px', display: 'flex', alignItems: 'center' }}>
+            <span style={{ fontSize: '18px', fontWeight: '700', color: 'white', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
               Pharma<span style={{ color: '#D4A843' }}>CorTex</span>
             </span>
           </Link>
 
           {/* Nav Links */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
             <Link href="/" style={{
-              fontSize: '14px',
-              fontWeight: '600',
+              fontSize: '13px',
+              fontWeight: '500',
               color: pathname === '/' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
@@ -61,8 +61,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               🏠 Home
             </Link>
             <Link href="/inventory" style={{
-              fontSize: '14px',
-              fontWeight: '600',
+              fontSize: '13px',
+              fontWeight: '500',
               color: pathname === '/inventory' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
@@ -70,8 +70,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               📦 Inventory
             </Link>
             <Link href="/refills" style={{
-              fontSize: '14px',
-              fontWeight: '600',
+              fontSize: '13px',
+              fontWeight: '500',
               color: pathname === '/refills' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
@@ -79,8 +79,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               🔔 Refill Alert
             </Link>
             <Link href="/orders" style={{
-              fontSize: '14px',
-              fontWeight: '600',
+              fontSize: '13px',
+              fontWeight: '500',
               color: pathname === '/orders' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s',
@@ -94,24 +94,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/assistant" style={{
             display: 'inline-flex',
             alignItems: 'center',
-            gap: '10px',
-            padding: '12px 28px',
+            gap: '8px',
+            padding: '9px 22px',
             borderRadius: '100px',
             background: 'linear-gradient(135deg, #D4A843, #B8860B)',
             color: '#040F0A',
-            fontSize: '14px',
-            fontWeight: '800',
+            fontSize: '13px',
+            fontWeight: '700',
             textDecoration: 'none',
             letterSpacing: '0.3px',
-            boxShadow: '0 6px 20px rgba(212, 168, 67, 0.3)',
-            transition: 'all 0.3s'
+            boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
+            transition: 'all 0.2s'
           }}>
             👨‍⚕️ Pharma Doctor
           </Link>
         </nav>
 
         {/* Push page content below fixed nav */}
-        <div style={{ height: '80px' }}></div>
+        <div style={{ height: '70px' }}></div>
 
         <div className="flex flex-1">
           <AppSidebar className="lg:hidden" />
