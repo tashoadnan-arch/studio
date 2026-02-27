@@ -5,13 +5,23 @@ import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useEffect, useState } from "react"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return null
+  }
 
   return (
     <SidebarProvider defaultOpen={false}>
-      <div className="flex min-h-screen w-full bg-background font-body flex-col">
+      <div className="flex min-h-screen w-full bg-background font-body flex-col" suppressHydrationWarning>
         {/* Fixed Navigation Header */}
         <nav style={{
           position: 'fixed',
@@ -32,19 +42,19 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {/* Logo */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
             <div style={{
-              width: '38px',
-              height: '38px',
+              width: '42px',
+              height: '42px',
               background: 'linear-gradient(145deg, #0E8A6E, #0B3D2E)',
               clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '17px',
+              fontSize: '20px',
               boxShadow: '0 0 20px rgba(14, 138, 110, 0.35)'
             }}>
               💊
             </div>
-            <span style={{ fontSize: '18px', fontWeight: '700', color: 'white', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
+            <span style={{ fontSize: '20px', fontWeight: '700', color: 'white', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
               Pharma<span style={{ color: '#D4A843' }}>CorTex</span>
             </span>
           </Link>
@@ -67,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              📦 Inventory
+              📦 Home
             </Link>
             <Link href="/refills" style={{
               fontSize: '13px',
@@ -86,7 +96,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               transition: 'color 0.2s',
               whiteSpace: 'nowrap'
             }}>
-              🛒 Orders / ✅ Confirmation
+              🛒 Customer Orders / ✅ Confirmation
             </Link>
           </div>
 
@@ -95,7 +105,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '9px 22px',
+            padding: '8px 18px',
             borderRadius: '100px',
             background: 'linear-gradient(135deg, #D4A843, #B8860B)',
             color: '#040F0A',
