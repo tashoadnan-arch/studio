@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -42,23 +41,28 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
-import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking, useUser } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 export default function InventoryDashboard() {
   const { toast } = useToast();
   const db = useFirestore();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Use Firestore collection
-  const medicinesQuery = useMemoFirebase(() => collection(db, 'medicines'), [db]);
+  // Gate the Firestore query by the user state to prevent "auth: null" permission errors
+  const medicinesQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'medicines');
+  }, [db, user]);
+
   const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
   
-  // Use static data as fallback
+  // Use static data as fallback while loading or if collection is empty
   const medicines = medicinesData && medicinesData.length > 0 ? medicinesData : initialMedicines;
 
   useEffect(() => {
@@ -90,6 +94,7 @@ export default function InventoryDashboard() {
   };
 
   const handleAddMedicine = () => {
+    if (!user) return;
     setIsAdding(true);
     const newMedicine = {
       name: "New Clinical Entry",
@@ -168,7 +173,7 @@ export default function InventoryDashboard() {
           <div className="flex gap-2">
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" suppressHydrationWarning>
+                <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" suppressHydrationWarning disabled={isAuthLoading || !user}>
                   <Plus className="h-5 w-5 mr-2" />
                   Add New Medicine
                 </Button>
@@ -269,7 +274,7 @@ export default function InventoryDashboard() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {isCollectionLoading && medicines.length === 0 ? (
+            {(isCollectionLoading || isAuthLoading) && medicines.length === 0 ? (
               <div className="col-span-full flex justify-center py-20">
                 <Loader2 className="h-8 w-8 text-primary animate-spin" />
               </div>
