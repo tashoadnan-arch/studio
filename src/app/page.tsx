@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -42,9 +43,9 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
 import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
+import { collection } from 'firebase/firestore';
 
-export default function InventoryHub() {
+export default function InventoryDashboard() {
   const { toast } = useToast();
   const db = useFirestore();
   const [searchTerm, setSearchTerm] = useState("");
@@ -53,12 +54,12 @@ export default function InventoryHub() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Use Firestore collection instead of static data
+  // Use Firestore collection
   const medicinesQuery = useMemoFirebase(() => collection(db, 'medicines'), [db]);
   const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
   
-  // Use static data as fallback or for initial seeding if the DB is empty
-  const medicines = medicinesData || initialMedicines;
+  // Use static data as fallback
+  const medicines = medicinesData && medicinesData.length > 0 ? medicinesData : initialMedicines;
 
   useEffect(() => {
     setMounted(true);
@@ -67,8 +68,10 @@ export default function InventoryHub() {
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
   const filteredData = useMemo(() => medicines.filter(item => {
-    const matchesSearch = (item.name?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
-                         (item.category?.toLowerCase() || "").includes(searchTerm.toLowerCase());
+    const name = item.name || "";
+    const category = item.category || "";
+    const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         category.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
     return matchesSearch && matchesCategory;
   }), [medicines, searchTerm, categoryFilter]);
@@ -83,12 +86,11 @@ export default function InventoryHub() {
   };
 
   const getImage = (imageId: string) => {
-    return PlaceHolderImages.find(img => img.id === imageId) || PlaceHolderImages[0];
+    return PlaceHolderImages.find(img => img.id === imageId) || PlaceHolderImages[2]; // Default to medicine-pills
   };
 
   const handleAddMedicine = () => {
     setIsAdding(true);
-    // In a real app, you'd get these from a form
     const newMedicine = {
       name: "New Clinical Entry",
       category: "Uncategorized",
@@ -275,10 +277,10 @@ export default function InventoryHub() {
               const imageData = getImage(item.imageId);
               return (
                 <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col group bg-white rounded-[2rem]" suppressHydrationWarning>
-                  <div className="relative h-48 w-full overflow-hidden">
+                  <div className="relative h-48 w-full overflow-hidden bg-muted">
                     <Image
                       src={imageData.imageUrl}
-                      alt={item.name}
+                      alt={item.name || "Medicine"}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-110"
                       data-ai-hint={imageData.imageHint}

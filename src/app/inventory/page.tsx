@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -63,7 +64,7 @@ export default function ClinicalWarehouse() {
   };
 
   const getImage = (imageId: string) => {
-    return PlaceHolderImages.find(img => img.id === imageId) || PlaceHolderImages[0];
+    return PlaceHolderImages.find(img => img.id === imageId) || PlaceHolderImages[2];
   };
 
   const handleAddMedicine = () => {
@@ -162,7 +163,7 @@ export default function ClinicalWarehouse() {
             const imageData = getImage(item.imageId);
             return (
               <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col group bg-white rounded-3xl" suppressHydrationWarning>
-                <div className="relative h-40 w-full overflow-hidden">
+                <div className="relative h-40 w-full overflow-hidden bg-muted">
                   <Image
                     src={imageData.imageUrl}
                     alt={item.name}
