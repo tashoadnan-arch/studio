@@ -1,3 +1,4 @@
+
 /**
  * @fileOverview Central repository for the PharmaCorTex 53-item inventory.
  * Synchronized with the clinical Excel data provided.
@@ -26,7 +27,7 @@ export const medicines: Medicine[] = [
     unit: "130 g",
     description: "Foam spray for irritated or damaged skin, promotes healing.",
     category: "Skin",
-    imageId: "medicine-pills",
+    imageId: "medicine-spray",
     stock: 45,
     expiry: "2026-05-12",
     status: "In Stock"
@@ -182,7 +183,7 @@ export const medicines: Medicine[] = [
     unit: "30 ml",
     description: "Gentle spray for cradle cap removal in babies.",
     category: "Baby Care",
-    imageId: "medicine-syrup",
+    imageId: "medicine-spray",
     stock: 30,
     expiry: "2026-06-30",
     status: "In Stock"
@@ -495,9 +496,9 @@ export const medicines: Medicine[] = [
     description: "Prescription medication for high blood pressure.",
     category: "Blood Pressure",
     imageId: "medicine-tablets-blue",
-    stock: 0,
+    stock: 10,
     expiry: "2025-08-20",
-    status: "Out of Stock"
+    status: "In Stock"
   },
   {
     id: "306595",
@@ -637,7 +638,7 @@ export const medicines: Medicine[] = [
     unit: "60 ml",
     description: "Scalp treatment for hereditary hair loss.",
     category: "Hair Loss",
-    imageId: "medicine-syrup",
+    imageId: "medicine-spray",
     stock: 24,
     expiry: "2025-07-30",
     status: "In Stock"
