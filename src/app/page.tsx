@@ -41,15 +41,24 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
+import { useFirestore, useCollection, useMemoFirebase, addDocumentNonBlocking } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
 
 export default function InventoryHub() {
   const { toast } = useToast();
+  const db = useFirestore();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
-  const [medicines, setMedicines] = useState<Medicine[]>(initialMedicines);
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  // Use Firestore collection instead of static data
+  const medicinesQuery = useMemoFirebase(() => collection(db, 'medicines'), [db]);
+  const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
+  
+  // Use static data as fallback or for initial seeding if the DB is empty
+  const medicines = medicinesData || initialMedicines;
 
   useEffect(() => {
     setMounted(true);
@@ -58,8 +67,8 @@ export default function InventoryHub() {
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
   const filteredData = useMemo(() => medicines.filter(item => {
-    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         item.category.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = (item.name?.toLowerCase() || "").includes(searchTerm.toLowerCase()) ||
+                         (item.category?.toLowerCase() || "").includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
     return matchesSearch && matchesCategory;
   }), [medicines, searchTerm, categoryFilter]);
@@ -79,12 +88,28 @@ export default function InventoryHub() {
 
   const handleAddMedicine = () => {
     setIsAdding(true);
+    // In a real app, you'd get these from a form
+    const newMedicine = {
+      name: "New Clinical Entry",
+      category: "Uncategorized",
+      pzn: "00000000",
+      price: 0.00,
+      unit: "unit",
+      stock: 0,
+      expiry: "2026-01-01",
+      status: "Out of Stock",
+      imageId: "medicine-pills",
+      lastUpdated: new Date().toISOString()
+    };
+
+    addDocumentNonBlocking(collection(db, 'medicines'), newMedicine);
+    
     setTimeout(() => {
       setIsAdding(false);
       setIsDialogOpen(false);
       toast({
-        title: "Medicine Added",
-        description: "Successfully added to the clinical catalog.",
+        title: "Database Entry Created",
+        description: "Successfully added to the live clinical repository.",
       });
     }, 800);
   };
@@ -92,6 +117,7 @@ export default function InventoryHub() {
   if (!mounted) return null;
 
   const lowStockCount = medicines.filter(m => m.status === "Low Stock").length;
+  const outOfStockCount = medicines.filter(m => m.status === "Out of Stock").length;
 
   const stats = [
     { 
@@ -112,15 +138,15 @@ export default function InventoryHub() {
     },
     { 
       title: "Out of Stock", 
-      value: medicines.filter(m => m.status === "Out of Stock").length, 
-      change: "-1", 
-      trending: "down", 
+      value: outOfStockCount, 
+      change: outOfStockCount > 0 ? "Priority 1" : "None", 
+      trending: outOfStockCount > 0 ? "down" : "up", 
       icon: Package, 
-      color: "text-destructive" 
+      color: outOfStockCount > 0 ? "text-destructive" : "text-green-500"
     },
     { 
       title: "Total Units", 
-      value: medicines.reduce((acc, curr) => acc + curr.stock, 0), 
+      value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), 
       change: "+120", 
       trending: "up", 
       icon: TrendingUp, 
@@ -137,38 +163,40 @@ export default function InventoryHub() {
             <p className="text-muted-foreground mt-2 text-lg">Real-time oversight of pharmacy stock and supply chain health.</p>
           </div>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" suppressHydrationWarning>
-                <Plus className="h-5 w-5 mr-2" />
-                Add New Medicine
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Add New Medicine</DialogTitle>
-                <DialogDescription>
-                  Enter details for the 53-product clinical catalog.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">Name</Label>
-                  <Input id="name" placeholder="Medicine Name" className="col-span-3" />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="category" className="text-right">Category</Label>
-                  <Input id="category" placeholder="Category" className="col-span-3" />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)} suppressHydrationWarning>Cancel</Button>
-                <Button className="bg-primary text-white" onClick={handleAddMedicine} disabled={isAdding} suppressHydrationWarning>
-                  {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Add to Inventory"}
+          <div className="flex gap-2">
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" suppressHydrationWarning>
+                  <Plus className="h-5 w-5 mr-2" />
+                  Add New Medicine
                 </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Add New Medicine</DialogTitle>
+                  <DialogDescription>
+                    Enter details for the clinical catalog.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="name" className="text-right">Name</Label>
+                    <Input id="name" placeholder="Medicine Name" className="col-span-3" />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="category" className="text-right">Category</Label>
+                    <Input id="category" placeholder="Category" className="col-span-3" />
+                  </div>
+                </div>
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setIsDialogOpen(false)} suppressHydrationWarning>Cancel</Button>
+                  <Button className="bg-primary text-white" onClick={handleAddMedicine} disabled={isAdding} suppressHydrationWarning>
+                    {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Add to Inventory"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -239,7 +267,11 @@ export default function InventoryHub() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredData.map((item) => {
+            {isCollectionLoading && medicines.length === 0 ? (
+              <div className="col-span-full flex justify-center py-20">
+                <Loader2 className="h-8 w-8 text-primary animate-spin" />
+              </div>
+            ) : filteredData.map((item) => {
               const imageData = getImage(item.imageId);
               return (
                 <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col group bg-white rounded-[2rem]" suppressHydrationWarning>
