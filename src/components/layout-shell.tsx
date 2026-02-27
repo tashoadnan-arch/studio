@@ -68,7 +68,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              🏠 Home
+              📦 Inventory
             </Link>
             <Link href="/inventory" style={{
               fontSize: '13px',
@@ -77,7 +77,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              📦 Home
+              🏠 Home
             </Link>
             <Link href="/refills" style={{
               fontSize: '13px',
