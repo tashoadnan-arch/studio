@@ -102,6 +102,7 @@ Order Summary: [list each medicine + price]
 Subtotal: $[amount]
 Delivery: $2.99
 Grand Total: $[total]
+
 Your pharmacist will review your order before dispatch. Get well soon! 💊"
 
 If user replies NO: "No problem! Feel free to ask me anything about your symptoms or medicines. I'm here to help 😊"
