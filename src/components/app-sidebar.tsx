@@ -9,7 +9,8 @@ import {
   MessageSquare,
   Bell,
   Heart,
-  LogOut
+  LogOut,
+  User
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -69,7 +70,7 @@ export function AppSidebar({ className }: { className?: string }) {
 
   return (
     <Sidebar className={className}>
-      <SidebarHeader className="h-16 flex items-center px-6">
+      <SidebarHeader className="h-16 flex items-center px-6 border-b">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Heart className="h-5 w-5 fill-current" />
@@ -115,6 +116,12 @@ export function AppSidebar({ className }: { className?: string }) {
           </div>
         </div>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
+              <User className="h-4 w-4 mr-2" />
+              <span>Profile</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
               <LogOut className="h-4 w-4 mr-2" />

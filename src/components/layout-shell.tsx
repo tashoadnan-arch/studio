@@ -3,12 +3,21 @@
 
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Bell, Search, Heart, LayoutDashboard, Pill, ShoppingCart, MessageSquare, Bell as BellIcon, HelpCircle } from "lucide-react"
+import { Bell, Search, Heart, LayoutDashboard, Pill, ShoppingCart, MessageSquare, Bell as BellIcon, HelpCircle, LogOut, User } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 
 const navItems = [
   {
@@ -37,6 +46,13 @@ const navItems = [
     icon: BellIcon,
   },
 ]
+
+const user = {
+  name: "Dr. Sarah Smith",
+  email: "sarah.smith@pharmacy.com",
+  avatar: "https://picsum.photos/seed/sarah/100/100",
+  role: "Lead Pharmacist"
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -79,7 +95,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="relative w-full max-w-[240px] hidden md:block">
+            <div className="relative w-full max-w-[200px] hidden xl:block">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 type="search"
@@ -88,17 +104,49 @@ export function Shell({ children }: { children: React.ReactNode }) {
               />
             </div>
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-9 w-9">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-9 w-9 hidden md:flex">
                 <HelpCircle className="h-4 w-4" />
               </Button>
               <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary h-9 w-9">
                 <Bell className="h-4 w-4" />
                 <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary border-2 border-background" />
               </Button>
-              <div className="h-8 w-px bg-border mx-1" />
-              <div className="flex items-center gap-2 px-3 py-1 bg-secondary rounded-full border border-primary/10">
+              
+              <div className="h-8 w-px bg-border mx-1 hidden sm:block" />
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+                    <Avatar className="h-9 w-9 border border-primary/10">
+                      <AvatarImage src={user.avatar} alt={user.name} />
+                      <AvatarFallback>SS</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.name}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user.role}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem>
+                    <User className="mr-2 h-4 w-4" />
+                    <span>Profile</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+
+              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-secondary rounded-full border border-primary/10">
                 <Heart className="h-3 w-3 text-primary fill-current" />
-                <span className="text-[10px] font-bold text-primary uppercase tracking-wider">PHARMACIST MODE</span>
+                <span className="text-[10px] font-bold text-primary uppercase tracking-wider">PHARMACIST</span>
               </div>
             </div>
           </div>
