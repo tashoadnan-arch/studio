@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope } from "lucide-react"
+import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -17,6 +17,12 @@ interface Message {
   timestamp: Date
 }
 
+const STARTER_QUERIES = [
+  { text: "I have a dry cough and fatigue", icon: Wind },
+  { text: "My allergies are acting up", icon: Pill },
+  { text: "What's good for a fever?", icon: Thermometer },
+]
+
 export default function AssistantPage() {
   const { toast } = useToast()
   const [messages, setMessages] = useState<Message[]>([])
@@ -25,7 +31,6 @@ export default function AssistantPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Initial greeting
     setMessages([
       {
         role: "assistant",
@@ -56,7 +61,6 @@ export default function AssistantPage() {
     setIsLoading(true)
 
     try {
-      // Map history for Genkit
       const history = messages.map(m => ({
         role: m.role === 'assistant' ? 'model' as const : 'user' as const,
         content: m.content
@@ -74,7 +78,6 @@ export default function AssistantPage() {
       }
       setMessages(prev => [...prev, aiMessage])
 
-      // Simulate order success toast if the AI confirms it
       if (response.answer.includes("Order confirmed") || response.answer.includes("✅ Order confirmed")) {
         toast({
           title: "Order Received",
@@ -117,11 +120,11 @@ export default function AssistantPage() {
               <Stethoscope className="h-8 w-8 text-primary" />
               Pharma Doctor AI
             </h1>
-            <p className="text-muted-foreground">Digital Pharmacist & Symptom Checker</p>
+            <p className="text-muted-foreground">Clinical Consultation Agent</p>
           </div>
           <Button variant="outline" size="sm" onClick={clearChat} className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
             <RefreshCcw className="h-4 w-4" />
-            Restart Consultation
+            New Consultation
           </Button>
         </div>
 
@@ -134,21 +137,36 @@ export default function AssistantPage() {
                     <Sparkles className="h-6 w-6" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold">Clinical Consultation</CardTitle>
+                    <CardTitle className="text-lg font-bold">Live AI Pharmacist</CardTitle>
                     <CardDescription className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                      Pharmacist Online
+                      Protocol Active
                     </CardDescription>
                   </div>
                 </div>
                 <Badge variant="secondary" className="bg-primary/10 text-primary border-none py-1.5 px-4 font-bold tracking-tight">
                   <ShieldCheck className="h-3.5 w-3.5 mr-1" />
-                  SECURE PROTOCOL
+                  ENCRYPTED
                 </Badge>
               </div>
             </CardHeader>
             
             <CardContent ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-8 scroll-smooth bg-gradient-to-b from-transparent to-primary/5">
+              {messages.length === 1 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-8 animate-in slide-in-from-bottom-4 duration-1000">
+                  {STARTER_QUERIES.map((query, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleSendMessage(query.text)}
+                      className="p-4 bg-white/80 hover:bg-primary hover:text-white rounded-2xl border text-left transition-all group shadow-sm"
+                    >
+                      <query.icon className="h-6 w-6 mb-3 text-primary group-hover:text-white" />
+                      <p className="text-sm font-medium">{query.text}</p>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {messages.map((msg, idx) => (
                 <div key={idx} className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
                   <Avatar className="h-10 w-10 shrink-0 shadow-md border-2 border-white">
@@ -202,7 +220,7 @@ export default function AssistantPage() {
                 }}
               >
                 <Input
-                  placeholder="Describe your symptoms (e.g., 'I have a dry cough and fatigue')..."
+                  placeholder="Ask about symptoms or medications..."
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   className="flex-1 bg-white border-none shadow-lg h-16 rounded-[1.5rem] px-8 text-base focus-visible:ring-primary/30"
@@ -225,11 +243,15 @@ export default function AssistantPage() {
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2 text-accent-foreground font-black uppercase text-[10px] tracking-widest">
                   <AlertCircle className="h-4 w-4" />
-                  <span>Safety Protocol</span>
+                  <span>Agent Status</span>
                 </div>
               </CardHeader>
               <CardContent className="text-xs leading-relaxed text-muted-foreground space-y-4">
-                <p>Pharma Doctor provides clinical matching across our verified 53-item pharmaceutical inventory.</p>
+                <div className="flex items-center gap-2 p-3 bg-white/50 rounded-xl border border-accent/10">
+                  <div className="h-2 w-2 rounded-full bg-green-500" />
+                  <span className="font-bold">Clinical Search Active</span>
+                </div>
+                <p>Connected to 53-item clinical repository.</p>
                 <div className="p-4 bg-white/50 rounded-2xl border border-accent/20 italic">
                   "Emergency? Call 000 or visit ER immediately."
                 </div>
