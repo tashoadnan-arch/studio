@@ -1,30 +1,10 @@
 
 "use client"
 
-import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
+import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Bell, Search, Heart, LayoutDashboard, Pill, ShoppingCart, MessageSquare, Bell as BellIcon, HelpCircle, LogOut, User } from "lucide-react"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-
-const user = {
-  name: "Dr. Sarah Smith",
-  email: "sarah.smith@pharmacy.com",
-  avatar: "https://picsum.photos/seed/sarah/100/100",
-  role: "Lead Pharmacist"
-}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -32,7 +12,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen w-full bg-background font-body flex-col">
-        {/* New Fixed Navigation Header */}
+        {/* Fixed Navigation Header */}
         <nav style={{
           position: 'fixed',
           top: 0,
@@ -44,9 +24,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(4,15,10,0.85)',
+          background: 'rgba(4, 15, 10, 0.85)',
           backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(14,138,110,0.18)',
+          borderBottom: '1px solid rgba(14, 138, 110, 0.18)',
           fontFamily: "'Inter', sans-serif"
         }}>
           {/* Logo */}
@@ -54,13 +34,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div style={{
               width: '38px',
               height: '38px',
-              background: 'linear-gradient(145deg,#0E8A6E,#0B3D2E)',
-              clipPath: 'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)',
+              background: 'linear-gradient(145deg, #0E8A6E, #0B3D2E)',
+              clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '17px',
-              boxShadow: '0 0 20px rgba(14,138,110,0.35)'
+              boxShadow: '0 0 20px rgba(14, 138, 110, 0.35)'
             }}>
               💊
             </div>
@@ -74,7 +54,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/" style={{
               fontSize: '13px',
               fontWeight: '500',
-              color: pathname === '/' ? 'white' : 'rgba(232,245,240,0.5)',
+              color: pathname === '/' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -83,7 +63,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/inventory" style={{
               fontSize: '13px',
               fontWeight: '500',
-              color: pathname === '/inventory' ? 'white' : 'rgba(232,245,240,0.5)',
+              color: pathname === '/inventory' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -92,7 +72,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/refills" style={{
               fontSize: '13px',
               fontWeight: '500',
-              color: pathname === '/refills' ? 'white' : 'rgba(232,245,240,0.5)',
+              color: pathname === '/refills' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -101,7 +81,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Link href="/orders" style={{
               fontSize: '13px',
               fontWeight: '500',
-              color: pathname === '/orders' ? 'white' : 'rgba(232,245,240,0.5)',
+              color: pathname === '/orders' ? 'white' : 'rgba(232, 245, 240, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -116,13 +96,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
             gap: '8px',
             padding: '9px 22px',
             borderRadius: '100px',
-            background: 'linear-gradient(135deg,#D4A843,#B8860B)',
+            background: 'linear-gradient(135deg, #D4A843, #B8860B)',
             color: '#040F0A',
             fontSize: '13px',
             fontWeight: '700',
             textDecoration: 'none',
             letterSpacing: '0.3px',
-            boxShadow: '0 4px 16px rgba(212,168,67,0.25)',
+            boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
             transition: 'all 0.2s'
           }}>
             👨‍⚕️ Pharma Doctor
@@ -142,42 +122,42 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#061510', borderTop: '1px solid rgba(14,138,110,0.2)', padding: '40px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(255,255,255,0.45)', textAlign: 'center' }}>
+              <footer style={{ background: '#061510', borderTop: '1px solid rgba(14, 138, 110, 0.2)', padding: '40px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(255, 255, 255, 0.45)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
                   
                   {/* Logo */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '16px' }}>
-                    <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg,#0E8A6E,#0B5345)', clipPath: 'polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
+                    <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg, #0E8A6E, #0B5345)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
                     <span style={{ fontSize: '20px', fontWeight: '700', color: 'white', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
                   </div>
 
                   {/* Tagline */}
-                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '24px', color: 'rgba(255,255,255,0.3)' }}>AI-Powered Smart Pharmacy</p>
+                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '24px', color: 'rgba(255, 255, 255, 0.3)' }}>AI-Powered Smart Pharmacy</p>
 
                   {/* Links */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '24px', fontSize: '13px' }}>
-                    <Link href="/" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Home</Link>
-                    <Link href="#" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>About</Link>
-                    <Link href="#" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Services</Link>
-                    <Link href="#" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Blog</Link>
-                    <Link href="#" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Contact</Link>
-                    <Link href="#" style={{ color: 'rgba(255,255,255,0.5)', textDecoration: 'none' }}>Privacy Policy</Link>
+                    <Link href="/" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Home</Link>
+                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>About</Link>
+                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Services</Link>
+                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Blog</Link>
+                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Contact</Link>
+                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Privacy Policy</Link>
                   </div>
 
                   {/* Features */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '28px' }}>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14,138,110,0.3)', color: '#1DC99A' }}>⚡ 48hr Delivery</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14,138,110,0.3)', color: '#1DC99A' }}>🔒 Bank-Grade Encryption</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14,138,110,0.3)', color: '#1DC99A' }}>👨‍⚕️ 24/7 Pharmacist Access</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14,138,110,0.3)', color: '#1DC99A' }}>🤖 AI Drug Interaction Check</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>⚡ 48hr Delivery</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🔒 Bank-Grade Encryption</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>👨‍⚕️ 24/7 Pharmacist Access</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🤖 AI Drug Interaction Check</span>
                   </div>
 
                   {/* Divider */}
-                  <div style={{ height: '1px', background: 'rgba(14,138,110,0.15)', marginBottom: '20px' }}></div>
+                  <div style={{ height: '1px', background: 'rgba(14, 138, 110, 0.15)', marginBottom: '20px' }}></div>
 
                   {/* Bottom */}
                   <p style={{ fontSize: '12px' }}>© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
-                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(255,255,255,0.25)' }}>All medications dispensed under pharmacist supervision. This platform does not replace professional medical advice.</p>
+                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(255, 255, 255, 0.25)' }}>All medications dispensed under pharmacist supervision. This platform does not replace professional medical advice.</p>
 
                 </div>
               </footer>
