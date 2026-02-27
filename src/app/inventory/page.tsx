@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Check } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2 } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,9 +34,9 @@ import { useToast } from "@/hooks/use-toast"
 
 const initialInventoryData = [
   { id: "1", name: "Amoxicillin 500mg", category: "Antibiotic", stock: 120, unit: "Capsules", expiry: "2025-08-12", status: "In Stock", imageId: "medicine-pills" },
-  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2024-12-05", status: "Low Stock", imageId: "medicine-bottle" },
+  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2026-12-05", status: "Low Stock", imageId: "medicine-bottle" },
   { id: "3", name: "Lisinopril 10mg", category: "Antihypertensive", stock: 85, unit: "Tablets", expiry: "2026-02-15", status: "In Stock", imageId: "medicine-bottle" },
-  { id: "4", name: "Atorvastatin 20mg", category: "Statin", stock: 0, unit: "Tablets", expiry: "2024-10-30", status: "Out of Stock", imageId: "medicine-boxes" },
+  { id: "4", name: "Atorvastatin 20mg", category: "Statin", stock: 0, unit: "Tablets", expiry: "2026-10-30", status: "Out of Stock", imageId: "medicine-boxes" },
   { id: "5", name: "Metformin 500mg", category: "Antidiabetic", stock: 240, unit: "Tablets", expiry: "2025-11-20", status: "In Stock", imageId: "medicine-pills" },
   { id: "6", name: "Salbutamol Inhaler", category: "Bronchodilator", stock: 42, unit: "Units", expiry: "2025-05-18", status: "In Stock", imageId: "medicine-inhaler" },
 ]
@@ -45,7 +45,6 @@ export default function InventoryPage() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
   const [categoryFilter, setCategoryFilter] = useState<string>("All")
-  const [now, setNow] = useState<Date | null>(null)
   const [medicines, setMedicines] = useState(initialInventoryData)
   const [isAdding, setIsAdding] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -59,10 +58,6 @@ export default function InventoryPage() {
     expiry: "",
     imageId: "medicine-pills"
   })
-
-  useEffect(() => {
-    setNow(new Date())
-  }, [])
 
   const categories = ["All", ...Array.from(new Set(medicines.map(m => m.category)))]
 
@@ -268,7 +263,6 @@ export default function InventoryPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredData.map((item) => {
             const imageData = getImage(item.imageId);
-            const isExpired = now && new Date(item.expiry) < now;
             
             return (
               <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-md transition-shadow flex flex-col group">
@@ -283,11 +277,6 @@ export default function InventoryPage() {
                   <div className="absolute top-3 right-3">
                     {getStatusBadge(item.status)}
                   </div>
-                  {isExpired && (
-                    <div className="absolute inset-0 bg-destructive/10 backdrop-blur-[1px] flex items-center justify-center">
-                      <Badge variant="destructive" className="animate-pulse">EXPIRED</Badge>
-                    </div>
-                  )}
                 </div>
                 <CardHeader className="p-4 pb-2">
                   <div className="flex justify-between items-start gap-2">
@@ -297,7 +286,7 @@ export default function InventoryPage() {
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
+                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" suppressHydrationWarning>
                           <MoreHorizontal className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -323,14 +312,14 @@ export default function InventoryPage() {
                       <span className="text-muted-foreground flex items-center gap-1.5">
                         <CalendarIcon className="h-3.5 w-3.5" /> Expiration
                       </span>
-                      <span className={`font-medium ${isExpired ? 'text-destructive' : ''}`}>
+                      <span className="font-medium">
                         {item.expiry}
                       </span>
                     </div>
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
-                  <Button variant="secondary" className="w-full text-xs h-9 bg-secondary hover:bg-secondary/80 text-primary border border-primary/10 transition-colors">
+                  <Button variant="secondary" className="w-full text-xs h-9 bg-secondary hover:bg-secondary/80 text-primary border border-primary/10 transition-colors" suppressHydrationWarning>
                     View Inventory Details
                   </Button>
                 </CardFooter>
