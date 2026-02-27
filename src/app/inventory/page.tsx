@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, AlertCircle, Package, Calendar as CalendarIcon } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2 } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,10 +16,22 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Image from "next/image"
 import { PlaceHolderImages } from "@/lib/placeholder-images"
+import { useToast } from "@/hooks/use-toast"
 
-const inventoryData = [
+const initialInventoryData = [
   { id: "1", name: "Amoxicillin 500mg", category: "Antibiotic", stock: 120, unit: "Capsules", expiry: "2025-08-12", status: "In Stock", imageId: "medicine-pills" },
   { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2024-12-05", status: "Low Stock", imageId: "medicine-bottle" },
   { id: "3", name: "Lisinopril 10mg", category: "Antihypertensive", stock: 85, unit: "Tablets", expiry: "2026-02-15", status: "In Stock", imageId: "medicine-bottle" },
@@ -28,15 +41,28 @@ const inventoryData = [
 ]
 
 export default function InventoryPage() {
+  const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
   const [now, setNow] = useState<Date | null>(null)
+  const [medicines, setMedicines] = useState(initialInventoryData)
+  const [isAdding, setIsAdding] = useState(false)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+
+  // Form State
+  const [newMed, setNewMed] = useState({
+    name: "",
+    category: "",
+    stock: "",
+    unit: "Tablets",
+    expiry: "",
+    imageId: "medicine-pills"
+  })
 
   useEffect(() => {
-    // Defeats hydration mismatch by setting current date on mount
     setNow(new Date())
   }, [])
 
-  const filteredData = inventoryData.filter(item => 
+  const filteredData = medicines.filter(item => 
     item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     item.category.toLowerCase().includes(searchTerm.toLowerCase())
   )
@@ -54,6 +80,51 @@ export default function InventoryPage() {
     return PlaceHolderImages.find(img => img.id === imageId) || PlaceHolderImages[0]
   }
 
+  const handleAddMedicine = () => {
+    if (!newMed.name || !newMed.category || !newMed.stock || !newMed.expiry) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all fields to add a new medicine.",
+        variant: "destructive"
+      })
+      return
+    }
+
+    setIsAdding(true)
+
+    // Simulate API delay
+    setTimeout(() => {
+      const stockNum = parseInt(newMed.stock)
+      let status = "In Stock"
+      if (stockNum === 0) status = "Out of Stock"
+      else if (stockNum < 20) status = "Low Stock"
+
+      const newItem = {
+        id: Math.random().toString(36).substr(2, 9),
+        ...newMed,
+        stock: stockNum,
+        status
+      }
+
+      setMedicines(prev => [newItem, ...prev])
+      setIsAdding(false)
+      setIsDialogOpen(false)
+      setNewMed({
+        name: "",
+        category: "",
+        stock: "",
+        unit: "Tablets",
+        expiry: "",
+        imageId: "medicine-pills"
+      })
+
+      toast({
+        title: "Medicine Added",
+        description: `${newItem.name} has been added to the inventory.`,
+      })
+    }, 800)
+  }
+
   return (
     <Shell>
       <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
@@ -62,10 +133,91 @@ export default function InventoryPage() {
             <h1 className="text-3xl font-headline font-bold text-foreground">Medicine Inventory</h1>
             <p className="text-muted-foreground mt-1">Manage stock levels, categories, and expiration dates.</p>
           </div>
-          <Button className="bg-primary text-white hover:bg-primary/90">
-            <Plus className="h-4 w-4 mr-2" />
-            Add New Medicine
-          </Button>
+
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary text-white hover:bg-primary/90">
+                <Plus className="h-4 w-4 mr-2" />
+                Add New Medicine
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Add New Medicine</DialogTitle>
+                <DialogDescription>
+                  Enter the details of the new medication to add it to the inventory.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="name" className="text-right">Name</Label>
+                  <Input 
+                    id="name" 
+                    placeholder="e.g. Paracetamol" 
+                    className="col-span-3" 
+                    value={newMed.name}
+                    onChange={(e) => setNewMed({...newMed, name: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="category" className="text-right">Category</Label>
+                  <Input 
+                    id="category" 
+                    placeholder="e.g. Analgesic" 
+                    className="col-span-3" 
+                    value={newMed.category}
+                    onChange={(e) => setNewMed({...newMed, category: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="stock" className="text-right">Stock</Label>
+                  <Input 
+                    id="stock" 
+                    type="number" 
+                    placeholder="0" 
+                    className="col-span-3" 
+                    value={newMed.stock}
+                    onChange={(e) => setNewMed({...newMed, stock: e.target.value})}
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="unit" className="text-right">Unit</Label>
+                  <Select value={newMed.unit} onValueChange={(v) => setNewMed({...newMed, unit: v})}>
+                    <SelectTrigger className="col-span-3">
+                      <SelectValue placeholder="Select unit" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Tablets">Tablets</SelectItem>
+                      <SelectItem value="Capsules">Capsules</SelectItem>
+                      <SelectItem value="Units">Units</SelectItem>
+                      <SelectItem value="Bottles">Bottles</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="expiry" className="text-right">Expiry</Label>
+                  <Input 
+                    id="expiry" 
+                    type="date" 
+                    className="col-span-3" 
+                    value={newMed.expiry}
+                    onChange={(e) => setNewMed({...newMed, expiry: e.target.value})}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button 
+                  className="bg-primary text-white hover:bg-primary/90" 
+                  onClick={handleAddMedicine}
+                  disabled={isAdding}
+                >
+                  {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
+                  Add to Inventory
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
