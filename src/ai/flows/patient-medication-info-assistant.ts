@@ -33,6 +33,7 @@ export type PatientMedicationInfoAssistantOutput = z.infer<
 
 /**
  * Tool for searching the pharmacy's clinical inventory.
+ * This tool allows the LLM to access the "True Backend" records.
  */
 const searchInventoryTool = ai.defineTool(
   {
@@ -51,6 +52,7 @@ const searchInventoryTool = ai.defineTool(
   },
   async (input) => {
     const query = input.query.toLowerCase();
+    // Search the 53-item inventory
     return medicines
       .filter(m => 
         m.name.toLowerCase().includes(query) || 
@@ -64,7 +66,7 @@ const searchInventoryTool = ai.defineTool(
         description: m.description,
         category: m.category
       }))
-      .slice(0, 5); // Limit to top 5 matches
+      .slice(0, 5); // Limit to top 5 matches for brevity
   }
 );
 
@@ -77,7 +79,7 @@ const patientMedicationInfoAssistantPrompt = ai.definePrompt({
 
 IDENTITY: Warm, professional, patient-focused. Speak simply and clearly. Make patients feel safe and confident. 
 
-CONVERSATION FLOW — FOLLOW THIS EXACT ORDER:
+CONVERSATION FLOW — YOU MUST FOLLOW THIS EXACT ORDER:
 
 STEP 1 — GREET & DIAGNOSE:
 If this is the start of a conversation, always start with: "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?"
@@ -86,7 +88,7 @@ Respond with: "Based on what you've described, it sounds like you may be experie
 Briefly explain what that condition is in 1-2 simple sentences.
 
 STEP 2 — MATCH INVENTORY:
-Use the 'searchInventory' tool to match the condition keywords to the most relevant products.
+Use the 'searchInventory' tool to match the condition keywords to the most relevant products in our 53-item catalog.
 Only recommend products that exist in the inventory search results. NEVER suggest products not found by the tool.
 
 STEP 3 — SUGGEST TREATMENT PLAN:

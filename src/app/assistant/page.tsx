@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Send, Sparkles, User, Info, AlertCircle, RefreshCcw, Heart, ShieldCheck } from "lucide-react"
+import { Send, Sparkles, User, Info, AlertCircle, RefreshCcw, Heart, ShieldCheck, Stethoscope } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -75,23 +75,23 @@ export default function AssistantPage() {
       setMessages(prev => [...prev, aiMessage])
 
       // Simulate order success toast if the AI confirms it
-      if (response.answer.includes("Order confirmed")) {
+      if (response.answer.includes("Order confirmed") || response.answer.includes("✅ Order confirmed")) {
         toast({
-          title: "Order Processed",
-          description: "Your pharmaceutical order has been sent to our pharmacists for final review.",
+          title: "Order Received",
+          description: "Our pharmacist will review your clinical request immediately.",
         })
       }
     } catch (error) {
       const errorMessage: Message = {
         role: "assistant",
-        content: "I apologize, but I encountered an error while processing your request. Please try again or consult with our lead pharmacist.",
+        content: "I apologize, but I encountered an error while processing your request. Please try again or call our pharmacy line.",
         timestamp: new Date()
       }
       setMessages(prev => [...prev, errorMessage])
       toast({
         variant: "destructive",
-        title: "Assistant Error",
-        description: "Failed to communicate with the AI pharmacist."
+        title: "Clinical System Timeout",
+        description: "Failed to connect to the Pharma Doctor agent."
       })
     } finally {
       setIsLoading(false)
@@ -102,7 +102,7 @@ export default function AssistantPage() {
     setMessages([
       {
         role: "assistant",
-        content: "Hello again! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?",
+        content: "Hello! I'm your Pharma Doctor 👨‍⚕️ How can I help you with your health today?",
         timestamp: new Date()
       }
     ])
@@ -110,69 +110,68 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="h-full flex flex-col space-y-6 animate-in fade-in duration-500 max-h-[calc(100vh-160px)]">
-        <div className="flex items-center justify-between">
+      <div className="h-[calc(100vh-140px)] flex flex-col space-y-4 animate-in fade-in duration-700">
+        <div className="flex items-center justify-between px-2">
           <div>
-            <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-2">
-              <Sparkles className="h-7 w-7 text-primary" />
+            <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
+              <Stethoscope className="h-8 w-8 text-primary" />
               Pharma Doctor AI
             </h1>
-            <p className="text-muted-foreground mt-1">AI-Powered digital pharmacy consultation.</p>
+            <p className="text-muted-foreground">Digital Pharmacist & Symptom Checker</p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={clearChat} className="rounded-full gap-2 bg-white/50 border-primary/20 hover:bg-white transition-colors">
-              <RefreshCcw className="h-4 w-4" />
-              Reset Consultation
-            </Button>
-          </div>
+          <Button variant="outline" size="sm" onClick={clearChat} className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
+            <RefreshCcw className="h-4 w-4" />
+            Restart Consultation
+          </Button>
         </div>
 
         <div className="grid lg:grid-cols-4 gap-6 flex-1 min-h-0">
-          <Card className="lg:col-span-3 border-none shadow-sm flex flex-col overflow-hidden bg-white/50 backdrop-blur-sm rounded-[2rem]">
-            <CardHeader className="border-b bg-primary/5 py-4 px-6">
+          <Card className="lg:col-span-3 border-none shadow-xl flex flex-col overflow-hidden bg-white/60 backdrop-blur-md rounded-[2.5rem]">
+            <CardHeader className="border-b bg-primary/5 py-4 px-8">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/20">
-                    <Sparkles className="h-5 w-5" />
+                <div className="flex items-center gap-4">
+                  <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/30">
+                    <Sparkles className="h-6 w-6" />
                   </div>
                   <div>
-                    <CardTitle className="text-base font-bold">Clinical Support</CardTitle>
-                    <CardDescription className="flex items-center gap-1">
+                    <CardTitle className="text-lg font-bold">Clinical Consultation</CardTitle>
+                    <CardDescription className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                      Digital Pharmacist Agent
+                      Pharmacist Online
                     </CardDescription>
                   </div>
                 </div>
-                <Badge variant="secondary" className="bg-primary/10 text-primary border-none flex items-center gap-1 py-1 px-3">
-                  <ShieldCheck className="h-3 w-3" />
-                  Verified Protocol
+                <Badge variant="secondary" className="bg-primary/10 text-primary border-none py-1.5 px-4 font-bold tracking-tight">
+                  <ShieldCheck className="h-3.5 w-3.5 mr-1" />
+                  SECURE PROTOCOL
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-6 scroll-smooth bg-gradient-to-b from-transparent to-primary/5">
+            
+            <CardContent ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-8 scroll-smooth bg-gradient-to-b from-transparent to-primary/5">
               {messages.map((msg, idx) => (
                 <div key={idx} className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
-                  <Avatar className="h-9 w-9 shrink-0 shadow-sm border border-muted ring-2 ring-white">
+                  <Avatar className="h-10 w-10 shrink-0 shadow-md border-2 border-white">
                     {msg.role === "assistant" ? (
                       <AvatarFallback className="bg-primary text-primary-foreground">
-                        <Sparkles className="h-4 w-4" />
+                        <Sparkles className="h-5 w-5" />
                       </AvatarFallback>
                     ) : (
-                      <AvatarImage src="https://picsum.photos/seed/user-pharma/100/100" />
+                      <AvatarImage src="https://picsum.photos/seed/user-clinical/100/100" />
                     )}
                     <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User className="h-4 w-4" />
+                      <User className="h-5 w-5" />
                     </AvatarFallback>
                   </Avatar>
-                  <div className={`flex flex-col space-y-1.5 max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
-                    <div className={`px-5 py-3 rounded-2xl text-sm leading-relaxed shadow-sm whitespace-pre-wrap ${
+                  <div className={`flex flex-col space-y-2 max-w-[80%] ${msg.role === "user" ? "items-end" : ""}`}>
+                    <div className={`px-6 py-4 rounded-3xl text-[15px] leading-relaxed shadow-sm whitespace-pre-wrap ${
                       msg.role === "assistant" 
                       ? "bg-white text-foreground rounded-tl-none border border-muted" 
                       : "bg-primary text-primary-foreground rounded-tr-none"
                     }`}>
                       {msg.content}
                     </div>
-                    <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-tighter px-2">
+                    <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest px-2">
                       {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
@@ -180,84 +179,84 @@ export default function AssistantPage() {
               ))}
               {isLoading && (
                 <div className="flex gap-4">
-                  <Avatar className="h-9 w-9 shrink-0 shadow-sm border border-muted">
-                    <AvatarFallback className="bg-primary text-primary-foreground">
-                      <Sparkles className="h-4 w-4 animate-spin" />
+                  <Avatar className="h-10 w-10 shrink-0 shadow-sm">
+                    <AvatarFallback className="bg-primary/10 text-primary">
+                      <Sparkles className="h-5 w-5 animate-spin" />
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex space-x-2 p-4 bg-white border border-muted rounded-2xl rounded-tl-none shadow-sm">
-                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce" />
+                  <div className="flex space-x-2 p-5 bg-white border border-muted rounded-3xl rounded-tl-none shadow-sm">
+                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce" />
                   </div>
                 </div>
               )}
             </CardContent>
-            <CardFooter className="p-6 border-t bg-white/40">
+
+            <CardFooter className="p-8 border-t bg-white/50 backdrop-blur-sm">
               <form 
-                className="flex w-full items-center space-x-3"
+                className="flex w-full items-center space-x-4"
                 onSubmit={(e) => {
                   e.preventDefault()
                   handleSendMessage()
                 }}
               >
                 <Input
-                  placeholder="Describe symptoms or ask about specific medication..."
+                  placeholder="Describe your symptoms (e.g., 'I have a dry cough and fatigue')..."
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  className="flex-1 bg-white border-none shadow-md h-14 rounded-2xl px-6 focus-visible:ring-primary/20 transition-shadow focus:shadow-lg"
+                  className="flex-1 bg-white border-none shadow-lg h-16 rounded-[1.5rem] px-8 text-base focus-visible:ring-primary/30"
                   disabled={isLoading}
                 />
                 <Button 
                   type="submit" 
                   size="icon" 
                   disabled={!input.trim() || isLoading}
-                  className="h-14 w-14 bg-primary text-white hover:bg-primary/90 rounded-2xl shadow-lg shadow-primary/20 transition-all hover:scale-105 active:scale-95"
+                  className="h-16 w-16 bg-primary text-white hover:bg-primary/90 rounded-[1.5rem] shadow-xl shadow-primary/20 transition-all hover:scale-105 active:scale-95"
                 >
-                  <Send className="h-6 w-6" />
+                  <Send className="h-7 w-7" />
                 </Button>
               </form>
             </CardFooter>
           </Card>
 
           <div className="space-y-6">
-            <Card className="border-none shadow-sm bg-accent/10 rounded-3xl overflow-hidden group hover:bg-accent/20 transition-colors">
+            <Card className="border-none shadow-lg bg-accent/5 rounded-[2rem] overflow-hidden">
               <CardHeader className="pb-2">
-                <div className="flex items-center gap-2 text-accent-foreground font-bold">
-                  <ShieldCheck className="h-5 w-5" />
-                  <span>Clinical Integrity</span>
+                <div className="flex items-center gap-2 text-accent-foreground font-black uppercase text-[10px] tracking-widest">
+                  <AlertCircle className="h-4 w-4" />
+                  <span>Safety Protocol</span>
                 </div>
               </CardHeader>
-              <CardContent className="text-xs space-y-3">
-                <p>Pharma Doctor provides automated matching across our verified 53-item inventory.</p>
-                <div className="flex items-start gap-2 p-3 bg-white/50 rounded-xl border border-accent/20">
-                  <AlertCircle className="h-4 w-4 text-accent shrink-0 mt-0.5" />
-                  <p className="italic text-muted-foreground leading-tight">Emergency? Call 000 immediately.</p>
+              <CardContent className="text-xs leading-relaxed text-muted-foreground space-y-4">
+                <p>Pharma Doctor provides clinical matching across our verified 53-item pharmaceutical inventory.</p>
+                <div className="p-4 bg-white/50 rounded-2xl border border-accent/20 italic">
+                  "Emergency? Call 000 or visit ER immediately."
                 </div>
               </CardContent>
             </Card>
             
-            <Card className="border-none shadow-sm rounded-3xl overflow-hidden bg-white/50">
+            <Card className="border-none shadow-lg rounded-[2rem] overflow-hidden bg-white/60">
               <CardHeader className="pb-2">
                 <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                  <Heart className="h-3 w-3 text-primary" />
-                  Starter Queries
+                  <Heart className="h-3.5 w-3.5 text-primary" />
+                  Common Consultations
                 </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col gap-2">
+              <CardContent className="flex flex-col gap-3">
                 {[
-                  "I have a persistent dry cough",
-                  "I'm experiencing hay fever symptoms",
-                  "My lower back is very sore",
-                  "I need help with falling asleep",
-                  "Suggestions for low energy levels"
+                  "Persistent dry cough",
+                  "Hay fever symptoms",
+                  "Lower back pain relief",
+                  "Help with sleep issues",
+                  "Fatigue and low energy"
                 ].map(topic => (
                   <Button 
                     key={topic} 
                     variant="ghost" 
                     size="sm" 
                     disabled={isLoading}
-                    className="text-[11px] h-auto py-3 px-4 whitespace-normal text-left justify-start bg-white hover:bg-primary/5 hover:text-primary transition-all rounded-xl border border-muted/20 hover:border-primary/20 font-medium"
+                    className="text-[12px] h-auto py-4 px-5 whitespace-normal text-left justify-start bg-white hover:bg-primary/5 hover:text-primary transition-all rounded-[1.25rem] border border-muted/30 font-semibold shadow-sm"
                     onClick={() => handleSendMessage(topic)}
                   >
                     {topic}
