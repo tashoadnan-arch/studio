@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -7,10 +8,8 @@ import {
   ShoppingCart,
   MessageSquare,
   Bell,
-  Settings,
   Heart,
-  LogOut,
-  User
+  LogOut
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -65,11 +64,11 @@ const data = {
   }
 }
 
-export function AppSidebar() {
+export function AppSidebar({ className }: { className?: string }) {
   const pathname = usePathname()
 
   return (
-    <Sidebar className="border-r">
+    <Sidebar className={className}>
       <SidebarHeader className="h-16 flex items-center px-6">
         <Link href="/" className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
