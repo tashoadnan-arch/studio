@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -31,12 +30,15 @@ import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
+import { useFirestore, useCollection, useDoc, useMemoFirebase, addDocumentNonBlocking, useUser } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
 
 export default function ClinicalWarehouse() {
   const { toast } = useToast();
+  const db = useFirestore();
+  const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
-  const [medicines, setMedicines] = useState<Medicine[]>(initialMedicines);
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -44,6 +46,25 @@ export default function ClinicalWarehouse() {
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Gate the Firestore query by the staff record existence to prevent permission errors
+  const staffRef = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return doc(db, 'staffMembers', user.uid);
+  }, [db, user]);
+
+  const { data: staffData, isLoading: isStaffLoading } = useDoc(staffRef);
+
+  const medicinesQuery = useMemoFirebase(() => {
+    // Only query if user is authenticated AND staff record exists
+    if (!db || !user || !staffData) return null;
+    return collection(db, 'medicines');
+  }, [db, user, staffData]);
+
+  const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
+  
+  // Use static data as fallback while loading or if collection is empty
+  const medicines = medicinesData && medicinesData.length > 0 ? medicinesData : initialMedicines;
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
@@ -68,7 +89,23 @@ export default function ClinicalWarehouse() {
   };
 
   const handleAddMedicine = () => {
+    if (!user) return;
     setIsAdding(true);
+    const newMedicine = {
+      name: "New Clinical Entry",
+      category: "Uncategorized",
+      pzn: "00000000",
+      price: 0.00,
+      unit: "unit",
+      stock: 0,
+      expiry: "2026-01-01",
+      status: "Out of Stock",
+      imageId: "medicine-pills",
+      lastUpdated: new Date().toISOString()
+    };
+
+    addDocumentNonBlocking(collection(db, 'medicines'), newMedicine);
+
     setTimeout(() => {
       setIsAdding(false);
       setIsDialogOpen(false);
@@ -81,6 +118,8 @@ export default function ClinicalWarehouse() {
 
   if (!mounted) return null;
 
+  const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
+
   return (
     <Shell>
       <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
@@ -92,7 +131,7 @@ export default function ClinicalWarehouse() {
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary text-white hover:bg-primary/90" suppressHydrationWarning>
+              <Button className="bg-primary text-white hover:bg-primary/90" suppressHydrationWarning disabled={isLoading}>
                 <Plus className="h-4 w-4 mr-2" />
                 Add Clinical Record
               </Button>
@@ -159,7 +198,11 @@ export default function ClinicalWarehouse() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredData.map((item) => {
+          {isLoading ? (
+            <div className="col-span-full flex justify-center py-20">
+              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            </div>
+          ) : filteredData.map((item) => {
             const imageData = getImage(item.imageId);
             return (
               <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col group bg-white rounded-3xl" suppressHydrationWarning>
@@ -169,6 +212,7 @@ export default function ClinicalWarehouse() {
                     alt={item.name}
                     fill
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    data-ai-hint={imageData.imageHint}
                   />
                   <div className="absolute top-3 right-3">
                     {getStatusBadge(item.status)}

@@ -32,7 +32,7 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
         // 1. Provision Staff Member record if it doesn't exist
         // This is required by firestore.rules (isStaffMember check)
         const staffRef = doc(firestore, 'staffMembers', user.uid);
-        const staffSnap = await getDoc(staffRef);
+        let staffSnap = await getDoc(staffRef);
 
         if (!staffSnap.exists()) {
           try {
@@ -47,25 +47,30 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
               isActive: true,
               lastLogin: new Date().toISOString()
             });
+            // Re-fetch to ensure it's available for subsequent logic
+            staffSnap = await getDoc(staffRef);
           } catch (e) {
             // Silently fail or let security rules handle it
           }
         }
 
         // 2. Seed the database with the 53-item inventory if it's empty
-        const medicinesRef = collection(firestore, 'medicines');
-        const q = query(medicinesRef, limit(1));
-        const medicinesSnap = await getDocs(q);
+        // Only attempt if we successfully confirmed staff status or created it
+        if (staffSnap.exists()) {
+          const medicinesRef = collection(firestore, 'medicines');
+          const q = query(medicinesRef, limit(1));
+          const medicinesSnap = await getDocs(q);
 
-        if (medicinesSnap.empty) {
-          // If the collection is empty, seed it with our clinical data
-          initialMedicines.forEach((medicine) => {
-            const medDocRef = doc(firestore, 'medicines', medicine.id);
-            setDoc(medDocRef, {
-              ...medicine,
-              lastUpdated: new Date().toISOString()
+          if (medicinesSnap.empty) {
+            // If the collection is empty, seed it with our clinical data
+            initialMedicines.forEach((medicine) => {
+              const medDocRef = doc(firestore, 'medicines', medicine.id);
+              setDoc(medDocRef, {
+                ...medicine,
+                lastUpdated: new Date().toISOString()
+              });
             });
-          });
+          }
         }
       }
     });
