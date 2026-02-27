@@ -78,22 +78,22 @@ export default function AssistantPage() {
       }
       setMessages(prev => [...prev, aiMessage])
 
-      if (response.answer.includes("Order confirmed") || response.answer.includes("✅ Order confirmed")) {
+      if (response.answer.includes("✅ Order confirmed")) {
         toast({
-          title: "Order Received",
-          description: "Our pharmacist will review your clinical request immediately.",
+          title: "Order Processed",
+          description: "Your medication delivery has been scheduled.",
         })
       }
     } catch (error) {
       const errorMessage: Message = {
         role: "assistant",
-        content: "I apologize, but I encountered an error while processing your request. Please try again or call our pharmacy line.",
+        content: "I apologize, but I encountered an error. Please try again or visit our nearest pharmacy branch.",
         timestamp: new Date()
       }
       setMessages(prev => [...prev, errorMessage])
       toast({
         variant: "destructive",
-        title: "Clinical System Timeout",
+        title: "Clinical Protocol Error",
         description: "Failed to connect to the Pharma Doctor agent."
       })
     } finally {
@@ -105,7 +105,7 @@ export default function AssistantPage() {
     setMessages([
       {
         role: "assistant",
-        content: "Hello! I'm your Pharma Doctor 👨‍⚕️ How can I help you with your health today?",
+        content: "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?",
         timestamp: new Date()
       }
     ])
@@ -146,7 +146,7 @@ export default function AssistantPage() {
                 </div>
                 <Badge variant="secondary" className="bg-primary/10 text-primary border-none py-1.5 px-4 font-bold tracking-tight">
                   <ShieldCheck className="h-3.5 w-3.5 mr-1" />
-                  ENCRYPTED
+                  SECURE PROTOCOL
                 </Badge>
               </div>
             </CardHeader>
@@ -182,10 +182,10 @@ export default function AssistantPage() {
                     </AvatarFallback>
                   </Avatar>
                   <div className={`flex flex-col space-y-2 max-w-[80%] ${msg.role === "user" ? "items-end" : ""}`}>
-                    <div className={`px-6 py-4 rounded-3xl text-[15px] leading-relaxed shadow-sm whitespace-pre-wrap ${
+                    <div className={`px-6 py-4 rounded-3xl text-[14px] leading-relaxed shadow-sm whitespace-pre-wrap font-mono ${
                       msg.role === "assistant" 
                       ? "bg-white text-foreground rounded-tl-none border border-muted" 
-                      : "bg-primary text-primary-foreground rounded-tr-none"
+                      : "bg-primary text-primary-foreground rounded-tr-none font-sans"
                     }`}>
                       {msg.content}
                     </div>
@@ -220,7 +220,7 @@ export default function AssistantPage() {
                 }}
               >
                 <Input
-                  placeholder="Ask about symptoms or medications..."
+                  placeholder="Describe your symptoms (e.g., dry cough, fever)..."
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   className="flex-1 bg-white border-none shadow-lg h-16 rounded-[1.5rem] px-8 text-base focus-visible:ring-primary/30"
@@ -243,15 +243,11 @@ export default function AssistantPage() {
               <CardHeader className="pb-2">
                 <div className="flex items-center gap-2 text-accent-foreground font-black uppercase text-[10px] tracking-widest">
                   <AlertCircle className="h-4 w-4" />
-                  <span>Agent Status</span>
+                  <span>Safety Protocol</span>
                 </div>
               </CardHeader>
               <CardContent className="text-xs leading-relaxed text-muted-foreground space-y-4">
-                <div className="flex items-center gap-2 p-3 bg-white/50 rounded-xl border border-accent/10">
-                  <div className="h-2 w-2 rounded-full bg-green-500" />
-                  <span className="font-bold">Clinical Search Active</span>
-                </div>
-                <p>Connected to 53-item clinical repository.</p>
+                <p>Pharma Doctor provides clinical matching across our verified 20-item pharmaceutical inventory.</p>
                 <div className="p-4 bg-white/50 rounded-2xl border border-accent/20 italic">
                   "Emergency? Call 000 or visit ER immediately."
                 </div>
