@@ -11,6 +11,30 @@
       "description": "Professional pharmacist at work",
       "imageUrl": "https://images.unsplash.com/photo-1552406416-272abc535d27?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxwaGFybWFjaXN0JTIwcHJvZmVzc2lvbmFsfGVufDB8fHx8MTc3MjIxNTQ2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "pharmacist professional"
+    },
+    {
+      "id": "medicine-pills",
+      "description": "Pills and capsules",
+      "imageUrl": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "pills capsules"
+    },
+    {
+      "id": "medicine-bottle",
+      "description": "Prescription medicine bottle",
+      "imageUrl": "https://images.unsplash.com/photo-1587854692152-cbe660dbbb88?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "medicine bottle"
+    },
+    {
+      "id": "medicine-inhaler",
+      "description": "Asthma inhaler",
+      "imageUrl": "https://images.unsplash.com/photo-1598043595476-7c6a862bd93b?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "asthma inhaler"
+    },
+    {
+      "id": "medicine-boxes",
+      "description": "Medicine boxes on shelf",
+      "imageUrl": "https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "medicine boxes"
     }
   ]
 }
