@@ -1,10 +1,9 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Agentic AI Pharmacy - Smart Management',
+  title: 'farmaCortex - Smart Pharmacy Management',
   description: 'AI-Powered Pharmacy Integration & Management System',
 };
 

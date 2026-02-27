@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Shell } from "@/components/layout-shell"
@@ -27,7 +26,7 @@ export default function Dashboard() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div>
           <h1 className="text-3xl font-headline font-bold text-foreground">Welcome back, Sarah</h1>
-          <p className="text-muted-foreground mt-1">Here's what's happening at Agentic AI Pharmacy today.</p>
+          <p className="text-muted-foreground mt-1">Here's what's happening at farmaCortex today.</p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">

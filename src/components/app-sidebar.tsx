@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -76,7 +75,7 @@ export function AppSidebar() {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Heart className="h-5 w-5 fill-current" />
           </div>
-          <span className="font-headline font-bold text-lg tracking-tight text-primary">Agentic AI</span>
+          <span className="font-headline font-bold text-lg tracking-tight text-primary">farmaCortex</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>
