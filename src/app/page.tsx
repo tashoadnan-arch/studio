@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -18,7 +17,6 @@ import {
   Loader2,
   TrendingUp,
   AlertTriangle,
-  ShoppingCart,
   Pill,
   ArrowUpRight,
   ArrowDownRight
@@ -48,12 +46,16 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { useToast } from "@/hooks/use-toast"
 
 const initialInventoryData = [
-  { id: "1", name: "Amoxicillin 500mg", category: "Antibiotic", stock: 120, unit: "Capsules", expiry: "2025-08-12", status: "In Stock", imageId: "medicine-pills" },
-  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2026-12-05", status: "Low Stock", imageId: "medicine-tablets-blue" },
-  { id: "3", name: "Lisinopril 10mg", category: "Antihypertensive", stock: 85, unit: "Tablets", expiry: "2026-02-15", status: "In Stock", imageId: "medicine-bottle" },
-  { id: "4", name: "Atorvastatin 20mg", category: "Statin", stock: 0, unit: "Tablets", expiry: "2026-10-30", status: "Out of Stock", imageId: "medicine-boxes" },
-  { id: "5", name: "Metformin 500mg", category: "Antidiabetic", stock: 240, unit: "Tablets", expiry: "2025-11-20", status: "In Stock", imageId: "medicine-capsules-yellow" },
-  { id: "6", name: "Salbutamol Inhaler", category: "Bronchodilator", stock: 42, unit: "Units", expiry: "2025-05-18", status: "In Stock", imageId: "medicine-inhaler" },
+  { id: "1", name: "Panthenol Spray", category: "Skin Care", stock: 45, unit: "130g", expiry: "2026-05-12", status: "In Stock", imageId: "medicine-pills", price: 16.95 },
+  { id: "2", name: "Omega-3 Total", category: "Vitamins", stock: 24, unit: "200ml", expiry: "2025-12-10", status: "In Stock", imageId: "medicine-syrup", price: 27.00 },
+  { id: "3", name: "Paracetamol 500mg", category: "Pain relief", stock: 150, unit: "20 tabs", expiry: "2027-01-15", status: "In Stock", imageId: "medicine-tablets-blue", price: 2.06 },
+  { id: "4", name: "Mucosolvan Retard", category: "Cough", stock: 12, unit: "50 caps", expiry: "2026-08-22", status: "Low Stock", imageId: "medicine-capsules-yellow", price: 39.97 },
+  { id: "5", name: "Iberogast Classic", category: "Digestion", stock: 32, unit: "50ml", expiry: "2025-11-30", status: "In Stock", imageId: "medicine-syrup", price: 28.98 },
+  { id: "6", name: "Vividrin Eye Drops", category: "Allergy", stock: 0, unit: "30x0.5ml", expiry: "2026-02-15", status: "Out of Stock", imageId: "medicine-bottle", price: 8.28 },
+  { id: "7", name: "Sinupret Syrup", category: "Cough", stock: 18, unit: "100ml", expiry: "2025-09-12", status: "Low Stock", imageId: "medicine-syrup", price: 13.30 },
+  { id: "8", name: "Nurofen 200mg", category: "Pain relief", stock: 85, unit: "12 tabs", expiry: "2026-11-05", status: "In Stock", imageId: "medicine-tablets-blue", price: 10.98 },
+  { id: "9", name: "Magnesium Verla N", category: "Vitamins", stock: 120, unit: "50 tabs", expiry: "2026-04-20", status: "In Stock", imageId: "medicine-tablets-blue", price: 6.40 },
+  { id: "10", name: "Metformin 500mg", category: "Diabetes", stock: 55, unit: "100 tabs", expiry: "2025-12-30", status: "In Stock", imageId: "medicine-tablets-blue", price: 22.90 },
 ]
 
 export default function InventoryDashboard() {
@@ -65,14 +67,14 @@ export default function InventoryDashboard() {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
 
-  // Form State
   const [newMed, setNewMed] = useState({
     name: "",
     category: "",
     stock: "",
     unit: "Tablets",
     expiry: "",
-    imageId: "medicine-pills"
+    imageId: "medicine-pills",
+    price: 0
   })
 
   useEffect(() => {
@@ -113,7 +115,6 @@ export default function InventoryDashboard() {
 
     setIsAdding(true)
 
-    // Simulate API delay
     setTimeout(() => {
       const stockNum = parseInt(newMed.stock)
       let status = "In Stock"
@@ -124,7 +125,8 @@ export default function InventoryDashboard() {
         id: Math.random().toString(36).substr(2, 9),
         ...newMed,
         stock: stockNum,
-        status
+        status,
+        price: Number(newMed.price)
       }
 
       setMedicines(prev => [newItem, ...prev])
@@ -136,7 +138,8 @@ export default function InventoryDashboard() {
         stock: "",
         unit: "Tablets",
         expiry: "",
-        imageId: "medicine-pills"
+        imageId: "medicine-pills",
+        price: 0
       })
 
       toast({
@@ -149,10 +152,10 @@ export default function InventoryDashboard() {
   if (!mounted) return null
 
   const stats = [
-    { title: "Active Inventory", value: medicines.length, change: "+2", trending: "up", icon: Pill, color: "text-primary" },
-    { title: "Low Stock Items", value: medicines.filter(m => m.status === "Low Stock").length, change: "Review Required", trending: "none", icon: AlertTriangle, color: "text-amber-500" },
-    { title: "Out of Stock", value: medicines.filter(m => m.status === "Out of Stock").length, change: "-1", trending: "down", icon: Package, color: "text-destructive" },
-    { title: "Total Units", value: medicines.reduce((acc, curr) => acc + curr.stock, 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
+    { title: "Active SKUs", value: medicines.length, change: "+5", trending: "up", icon: Pill, color: "text-primary" },
+    { title: "Critical Stock", value: medicines.filter(m => m.status === "Low Stock").length, change: "Check Orders", trending: "none", icon: AlertTriangle, color: "text-amber-500" },
+    { title: "Stockouts", value: medicines.filter(m => m.status === "Out of Stock").length, change: "-2", trending: "down", icon: Package, color: "text-destructive" },
+    { title: "Total Inventory", value: medicines.reduce((acc, curr) => acc + curr.stock, 0), change: "+340", trending: "up", icon: TrendingUp, color: "text-green-600" },
   ]
 
   return (
@@ -160,8 +163,8 @@ export default function InventoryDashboard() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-headline font-bold text-foreground tracking-tight">Inventory Dashboard</h1>
-            <p className="text-muted-foreground mt-2 text-lg">Real-time oversight of pharmacy stock and supply chain health.</p>
+            <h1 className="text-4xl font-headline font-bold text-foreground tracking-tight" suppressHydrationWarning>PharmaCorTex Inventory Hub</h1>
+            <p className="text-muted-foreground mt-2 text-lg">Comprehensive oversight of our 52 licensed products and clinical stock.</p>
           </div>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -175,7 +178,7 @@ export default function InventoryDashboard() {
               <DialogHeader>
                 <DialogTitle>Add New Medicine</DialogTitle>
                 <DialogDescription>
-                  Enter the details of the new medication to add it to the inventory.
+                  Enter the details of the new medication to add it to the digital pharmacy catalog.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -200,6 +203,18 @@ export default function InventoryDashboard() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="price" className="text-right">Price ($)</Label>
+                  <Input 
+                    id="price" 
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00" 
+                    className="col-span-3" 
+                    value={newMed.price}
+                    onChange={(e) => setNewMed({...newMed, price: Number(e.target.value)})}
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="stock" className="text-right">Stock</Label>
                   <Input 
                     id="stock" 
@@ -209,20 +224,6 @@ export default function InventoryDashboard() {
                     value={newMed.stock}
                     onChange={(e) => setNewMed({...newMed, stock: e.target.value})}
                   />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="unit" className="text-right">Unit</Label>
-                  <Select value={newMed.unit} onValueChange={(v) => setNewMed({...newMed, unit: v})}>
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select unit" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tablets">Tablets</SelectItem>
-                      <SelectItem value="Capsules">Capsules</SelectItem>
-                      <SelectItem value="Units">Units</SelectItem>
-                      <SelectItem value="Bottles">Bottles</SelectItem>
-                    </SelectContent>
-                  </Select>
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="expiry" className="text-right">Expiry</Label>
@@ -281,7 +282,7 @@ export default function InventoryDashboard() {
             <div className="relative w-full md:max-w-md">
               <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
               <Input
-                placeholder="Search medications, categories, or IDs..."
+                placeholder="Search 52 clinical medications..."
                 className="pl-11 h-12 bg-white border-none shadow-inner ring-offset-background placeholder:text-muted-foreground/50 focus-visible:ring-2 focus-visible:ring-primary/20 rounded-2xl"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -335,7 +336,6 @@ export default function InventoryDashboard() {
                     <div className="absolute top-4 right-4 z-10">
                       {getStatusBadge(item.status)}
                     </div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   </div>
                   <CardHeader className="p-6 pb-2">
                     <div className="flex justify-between items-start gap-2">
@@ -375,11 +375,14 @@ export default function InventoryDashboard() {
                           {item.expiry}
                         </span>
                       </div>
+                      <div className="text-lg font-black text-primary">
+                        ${item.price.toFixed(2)}
+                      </div>
                     </div>
                   </CardContent>
                   <CardFooter className="p-6 pt-0">
                     <Button variant="secondary" className="w-full text-xs font-bold h-11 bg-secondary hover:bg-primary hover:text-white rounded-2xl transition-all duration-300 border-none" suppressHydrationWarning>
-                      Full Analysis
+                      Full Clinical Analysis
                     </Button>
                   </CardFooter>
                 </Card>

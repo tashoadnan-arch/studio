@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -33,12 +32,16 @@ import { PlaceHolderImages } from "@/lib/placeholder-images"
 import { useToast } from "@/hooks/use-toast"
 
 const initialInventoryData = [
-  { id: "1", name: "Amoxicillin 500mg", category: "Antibiotic", stock: 120, unit: "Capsules", expiry: "2025-08-12", status: "In Stock", imageId: "medicine-pills" },
-  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2026-12-05", status: "Low Stock", imageId: "medicine-tablets-blue" },
-  { id: "3", name: "Lisinopril 10mg", category: "Antihypertensive", stock: 85, unit: "Tablets", expiry: "2026-02-15", status: "In Stock", imageId: "medicine-bottle" },
-  { id: "4", name: "Atorvastatin 20mg", category: "Statin", stock: 0, unit: "Tablets", expiry: "2026-10-30", status: "Out of Stock", imageId: "medicine-boxes" },
-  { id: "5", name: "Metformin 500mg", category: "Antidiabetic", stock: 240, unit: "Tablets", expiry: "2025-11-20", status: "In Stock", imageId: "medicine-capsules-yellow" },
-  { id: "6", name: "Salbutamol Inhaler", category: "Bronchodilator", stock: 42, unit: "Units", expiry: "2025-05-18", status: "In Stock", imageId: "medicine-inhaler" },
+  { id: "1", name: "Panthenol Spray", category: "Skin Care", stock: 45, unit: "130g", expiry: "2026-05-12", status: "In Stock", imageId: "medicine-pills", price: 16.95 },
+  { id: "2", name: "Omega-3 Total", category: "Vitamins", stock: 24, unit: "200ml", expiry: "2025-12-10", status: "In Stock", imageId: "medicine-syrup", price: 27.00 },
+  { id: "3", name: "Paracetamol 500mg", category: "Pain relief", stock: 150, unit: "20 tabs", expiry: "2027-01-15", status: "In Stock", imageId: "medicine-tablets-blue", price: 2.06 },
+  { id: "4", name: "Mucosolvan Retard", category: "Cough", stock: 12, unit: "50 caps", expiry: "2026-08-22", status: "Low Stock", imageId: "medicine-capsules-yellow", price: 39.97 },
+  { id: "5", name: "Iberogast Classic", category: "Digestion", stock: 32, unit: "50ml", expiry: "2025-11-30", status: "In Stock", imageId: "medicine-syrup", price: 28.98 },
+  { id: "6", name: "Vividrin Eye Drops", category: "Allergy", stock: 0, unit: "30x0.5ml", expiry: "2026-02-15", status: "Out of Stock", imageId: "medicine-bottle", price: 8.28 },
+  { id: "7", name: "Sinupret Syrup", category: "Cough", stock: 18, unit: "100ml", expiry: "2025-09-12", status: "Low Stock", imageId: "medicine-syrup", price: 13.30 },
+  { id: "8", name: "Nurofen 200mg", category: "Pain relief", stock: 85, unit: "12 tabs", expiry: "2026-11-05", status: "In Stock", imageId: "medicine-tablets-blue", price: 10.98 },
+  { id: "9", name: "Magnesium Verla N", category: "Vitamins", stock: 120, unit: "50 tabs", expiry: "2026-04-20", status: "In Stock", imageId: "medicine-tablets-blue", price: 6.40 },
+  { id: "10", name: "Metformin 500mg", category: "Diabetes", stock: 55, unit: "100 tabs", expiry: "2025-12-30", status: "In Stock", imageId: "medicine-tablets-blue", price: 22.90 },
 ]
 
 export default function InventoryPage() {
@@ -49,14 +52,14 @@ export default function InventoryPage() {
   const [isAdding, setIsAdding] = useState(false)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
 
-  // Form State
   const [newMed, setNewMed] = useState({
     name: "",
     category: "",
     stock: "",
     unit: "Tablets",
     expiry: "",
-    imageId: "medicine-pills"
+    imageId: "medicine-pills",
+    price: 0
   })
 
   const categories = ["All", ...Array.from(new Set(medicines.map(m => m.category)))]
@@ -93,7 +96,6 @@ export default function InventoryPage() {
 
     setIsAdding(true)
 
-    // Simulate API delay
     setTimeout(() => {
       const stockNum = parseInt(newMed.stock)
       let status = "In Stock"
@@ -104,7 +106,8 @@ export default function InventoryPage() {
         id: Math.random().toString(36).substr(2, 9),
         ...newMed,
         stock: stockNum,
-        status
+        status,
+        price: Number(newMed.price)
       }
 
       setMedicines(prev => [newItem, ...prev])
@@ -116,7 +119,8 @@ export default function InventoryPage() {
         stock: "",
         unit: "Tablets",
         expiry: "",
-        imageId: "medicine-pills"
+        imageId: "medicine-pills",
+        price: 0
       })
 
       toast({
@@ -131,8 +135,8 @@ export default function InventoryPage() {
       <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-headline font-bold text-foreground">Medicine Inventory</h1>
-            <p className="text-muted-foreground mt-1">Manage stock levels, categories, and expiration dates.</p>
+            <h1 className="text-3xl font-headline font-bold text-foreground">PharmaCorTex Warehouse</h1>
+            <p className="text-muted-foreground mt-1">Direct management of our full 52-product pharmaceutical inventory.</p>
           </div>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
@@ -182,18 +186,16 @@ export default function InventoryPage() {
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="unit" className="text-right">Unit</Label>
-                  <Select value={newMed.unit} onValueChange={(v) => setNewMed({...newMed, unit: v})}>
-                    <SelectTrigger className="col-span-3">
-                      <SelectValue placeholder="Select unit" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Tablets">Tablets</SelectItem>
-                      <SelectItem value="Capsules">Capsules</SelectItem>
-                      <SelectItem value="Units">Units</SelectItem>
-                      <SelectItem value="Bottles">Bottles</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label htmlFor="price" className="text-right">Price</Label>
+                  <Input 
+                    id="price" 
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00" 
+                    className="col-span-3" 
+                    value={newMed.price}
+                    onChange={(e) => setNewMed({...newMed, price: Number(e.target.value)})}
+                  />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="expiry" className="text-right">Expiry</Label>
@@ -318,25 +320,20 @@ export default function InventoryPage() {
                         {item.expiry}
                       </span>
                     </div>
+                    <div className="text-primary font-bold">
+                      ${item.price.toFixed(2)}
+                    </div>
                   </div>
                 </CardContent>
                 <CardFooter className="p-4 pt-0">
                   <Button variant="secondary" className="w-full text-xs h-9 bg-secondary hover:bg-secondary/80 text-primary border border-primary/10 transition-colors" suppressHydrationWarning>
-                    View Inventory Details
+                    View Details
                   </Button>
                 </CardFooter>
               </Card>
             );
           })}
         </div>
-
-        {filteredData.length === 0 && (
-          <div className="p-16 text-center text-muted-foreground bg-muted/20 rounded-2xl border-2 border-dashed border-muted">
-            <Package className="h-10 w-10 mx-auto mb-4 opacity-20" />
-            <p className="font-medium text-lg">No medicines found</p>
-            <p className="text-sm">Try adjusting your search or filters.</p>
-          </div>
-        )}
       </div>
     </Shell>
   )
