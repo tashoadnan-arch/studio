@@ -143,11 +143,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1 bg-secondary rounded-full border border-primary/10">
-                <Heart className="h-3 w-3 text-primary fill-current" />
-                <span className="text-[10px] font-bold text-primary uppercase tracking-wider">PHARMACIST</span>
-              </div>
             </div>
           </div>
         </header>
