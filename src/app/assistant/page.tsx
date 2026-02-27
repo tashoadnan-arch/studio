@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Send, Sparkles, User, Info, AlertCircle, RefreshCcw, Heart, ShieldCheck, Stethoscope } from "lucide-react"
+import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -233,35 +233,6 @@ export default function AssistantPage() {
                 <div className="p-4 bg-white/50 rounded-2xl border border-accent/20 italic">
                   "Emergency? Call 000 or visit ER immediately."
                 </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-none shadow-lg rounded-[2rem] overflow-hidden bg-white/60">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                  <Heart className="h-3.5 w-3.5 text-primary" />
-                  Common Consultations
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="flex flex-col gap-3">
-                {[
-                  "Persistent dry cough",
-                  "Hay fever symptoms",
-                  "Lower back pain relief",
-                  "Help with sleep issues",
-                  "Fatigue and low energy"
-                ].map(topic => (
-                  <Button 
-                    key={topic} 
-                    variant="ghost" 
-                    size="sm" 
-                    disabled={isLoading}
-                    className="text-[12px] h-auto py-4 px-5 whitespace-normal text-left justify-start bg-white hover:bg-primary/5 hover:text-primary transition-all rounded-[1.25rem] border border-muted/30 font-semibold shadow-sm"
-                    onClick={() => handleSendMessage(topic)}
-                  >
-                    {topic}
-                  </Button>
-                ))}
               </CardContent>
             </Card>
           </div>
