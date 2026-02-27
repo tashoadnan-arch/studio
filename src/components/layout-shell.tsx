@@ -3,7 +3,7 @@
 
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
-import { Bell, Search, Heart, LayoutDashboard, Pill, ShoppingCart, MessageSquare, Bell as BellIcon } from "lucide-react"
+import { Bell, Search, Heart, LayoutDashboard, Pill, ShoppingCart, MessageSquare, Bell as BellIcon, HelpCircle } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -88,6 +88,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               />
             </div>
             <div className="flex items-center gap-2">
+              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary h-9 w-9">
+                <HelpCircle className="h-4 w-4" />
+              </Button>
               <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-primary h-9 w-9">
                 <Bell className="h-4 w-4" />
                 <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-primary border-2 border-background" />
