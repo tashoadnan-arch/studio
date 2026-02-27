@@ -31,6 +31,7 @@ export default function AssistantPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    // Exact greeting as required by the clinical protocol
     setMessages([
       {
         role: "assistant",
@@ -80,14 +81,14 @@ export default function AssistantPage() {
 
       if (response.answer.includes("✅ Order confirmed")) {
         toast({
-          title: "Order Processed",
-          description: "Your medication delivery has been scheduled.",
+          title: "Clinical Order Processed",
+          description: "Your medication delivery has been successfully scheduled.",
         })
       }
     } catch (error) {
       const errorMessage: Message = {
         role: "assistant",
-        content: "I apologize, but I encountered an error. Please try again or visit our nearest pharmacy branch.",
+        content: "I apologize, but I encountered an error in the clinical protocol. Please try again or visit our nearest pharmacy branch.",
         timestamp: new Date()
       }
       setMessages(prev => [...prev, errorMessage])
@@ -118,26 +119,26 @@ export default function AssistantPage() {
           <div>
             <h1 className="text-3xl font-bold flex items-center gap-2 text-foreground">
               <Stethoscope className="h-8 w-8 text-primary" />
-              Pharma Doctor AI
+              Pharma Doctor AI Agent
             </h1>
-            <p className="text-muted-foreground">Clinical Consultation Agent</p>
+            <p className="text-muted-foreground">Clinical Consultation & Medication Matching</p>
           </div>
-          <Button variant="outline" size="sm" onClick={clearChat} className="rounded-full gap-2 border-primary/20 hover:bg-primary/5">
+          <Button variant="outline" size="sm" onClick={clearChat} className="rounded-full gap-2 border-primary/20 hover:bg-primary/5 shadow-sm">
             <RefreshCcw className="h-4 w-4" />
-            New Consultation
+            Restart Consultation
           </Button>
         </div>
 
         <div className="grid lg:grid-cols-4 gap-6 flex-1 min-h-0">
-          <Card className="lg:col-span-3 border-none shadow-xl flex flex-col overflow-hidden bg-white/60 backdrop-blur-md rounded-[2.5rem]">
-            <CardHeader className="border-b bg-primary/5 py-4 px-8">
+          <Card className="lg:col-span-3 border-none shadow-2xl flex flex-col overflow-hidden bg-white/70 backdrop-blur-xl rounded-[2.5rem]">
+            <CardHeader className="border-b bg-primary/5 py-5 px-8">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center text-primary-foreground shadow-lg shadow-primary/30">
                     <Sparkles className="h-6 w-6" />
                   </div>
                   <div>
-                    <CardTitle className="text-lg font-bold">Live AI Pharmacist</CardTitle>
+                    <CardTitle className="text-lg font-bold">Pharmacist Online</CardTitle>
                     <CardDescription className="flex items-center gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
                       Protocol Active
@@ -158,10 +159,10 @@ export default function AssistantPage() {
                     <button
                       key={idx}
                       onClick={() => handleSendMessage(query.text)}
-                      className="p-4 bg-white/80 hover:bg-primary hover:text-white rounded-2xl border text-left transition-all group shadow-sm"
+                      className="p-5 bg-white/90 hover:bg-primary hover:text-white rounded-2xl border border-muted text-left transition-all group shadow-sm hover:shadow-lg hover:-translate-y-1"
                     >
                       <query.icon className="h-6 w-6 mb-3 text-primary group-hover:text-white" />
-                      <p className="text-sm font-medium">{query.text}</p>
+                      <p className="text-sm font-bold">{query.text}</p>
                     </button>
                   ))}
                 </div>
@@ -175,17 +176,17 @@ export default function AssistantPage() {
                         <Sparkles className="h-5 w-5" />
                       </AvatarFallback>
                     ) : (
-                      <AvatarImage src="https://picsum.photos/seed/user-clinical/100/100" />
+                      <AvatarImage src="https://picsum.photos/seed/user-consult/100/100" />
                     )}
                     <AvatarFallback className="bg-muted text-muted-foreground">
                       <User className="h-5 w-5" />
                     </AvatarFallback>
                   </Avatar>
-                  <div className={`flex flex-col space-y-2 max-w-[80%] ${msg.role === "user" ? "items-end" : ""}`}>
-                    <div className={`px-6 py-4 rounded-3xl text-[14px] leading-relaxed shadow-sm whitespace-pre-wrap font-mono ${
+                  <div className={`flex flex-col space-y-2 max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
+                    <div className={`px-6 py-4 rounded-3xl text-[14px] leading-relaxed shadow-sm whitespace-pre-wrap ${
                       msg.role === "assistant" 
-                      ? "bg-white text-foreground rounded-tl-none border border-muted" 
-                      : "bg-primary text-primary-foreground rounded-tr-none font-sans"
+                      ? "bg-white text-foreground rounded-tl-none border border-muted font-mono" 
+                      : "bg-primary text-primary-foreground rounded-tr-none font-sans font-medium"
                     }`}>
                       {msg.content}
                     </div>
@@ -203,9 +204,9 @@ export default function AssistantPage() {
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex space-x-2 p-5 bg-white border border-muted rounded-3xl rounded-tl-none shadow-sm">
-                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <div className="h-2.5 w-2.5 bg-primary/30 rounded-full animate-bounce" />
+                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div className="h-2 w-2 bg-primary/40 rounded-full animate-bounce" />
                   </div>
                 </div>
               )}
@@ -220,10 +221,10 @@ export default function AssistantPage() {
                 }}
               >
                 <Input
-                  placeholder="Describe your symptoms (e.g., dry cough, fever)..."
+                  placeholder="Describe your symptoms (e.g., acid reflux, dry cough)..."
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  className="flex-1 bg-white border-none shadow-lg h-16 rounded-[1.5rem] px-8 text-base focus-visible:ring-primary/30"
+                  className="flex-1 bg-white border-none shadow-xl h-16 rounded-[1.5rem] px-8 text-base focus-visible:ring-primary/30"
                   disabled={isLoading}
                 />
                 <Button 
@@ -248,9 +249,22 @@ export default function AssistantPage() {
               </CardHeader>
               <CardContent className="text-xs leading-relaxed text-muted-foreground space-y-4">
                 <p>Pharma Doctor provides clinical matching across our verified 20-item pharmaceutical inventory.</p>
-                <div className="p-4 bg-white/50 rounded-2xl border border-accent/20 italic">
-                  "Emergency? Call 000 or visit ER immediately."
+                <div className="p-4 bg-white/60 rounded-2xl border border-accent/20 italic font-medium">
+                  "Emergency? Call 000 or visit your nearest ER immediately."
                 </div>
+                <p className="opacity-70">Always consult with a human doctor for a formal diagnosis before medication use.</p>
+              </CardContent>
+            </Card>
+
+            <Card className="border-none shadow-lg bg-primary/5 rounded-[2rem] overflow-hidden">
+              <CardHeader className="pb-2">
+                <div className="flex items-center gap-2 text-primary font-black uppercase text-[10px] tracking-widest">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Inventory Match</span>
+                </div>
+              </CardHeader>
+              <CardContent className="text-[11px] text-muted-foreground">
+                <p>Matching symptoms against our verified clinical repository including Amoxicillin, Ibuprofen, and 18 other essentials.</p>
               </CardContent>
             </Card>
           </div>
