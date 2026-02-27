@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2 } from "lucide-react"
+import { Search, Plus, Filter, MoreHorizontal, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Check } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,6 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
 } from "@/components/ui/dropdown-menu"
 import {
   Dialog,
@@ -43,6 +44,7 @@ const initialInventoryData = [
 export default function InventoryPage() {
   const { toast } = useToast()
   const [searchTerm, setSearchTerm] = useState("")
+  const [categoryFilter, setCategoryFilter] = useState<string>("All")
   const [now, setNow] = useState<Date | null>(null)
   const [medicines, setMedicines] = useState(initialInventoryData)
   const [isAdding, setIsAdding] = useState(false)
@@ -62,10 +64,14 @@ export default function InventoryPage() {
     setNow(new Date())
   }, [])
 
-  const filteredData = medicines.filter(item => 
-    item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    item.category.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  const categories = ["All", ...Array.from(new Set(medicines.map(m => m.category)))]
+
+  const filteredData = medicines.filter(item => {
+    const matchesSearch = item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         item.category.toLowerCase().includes(searchTerm.toLowerCase())
+    const matchesCategory = categoryFilter === "All" || item.category === categoryFilter
+    return matchesSearch && matchesCategory
+  })
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -231,10 +237,27 @@ export default function InventoryPage() {
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
-            <Button variant="outline" size="sm" className="flex-1 md:flex-none">
-              <Filter className="h-4 w-4 mr-2" />
-              Filter
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="flex-1 md:flex-none">
+                  <Filter className="h-4 w-4 mr-2" />
+                  Filter: {categoryFilter}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuLabel>Category</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {categories.map(cat => (
+                  <DropdownMenuCheckboxItem
+                    key={cat}
+                    checked={categoryFilter === cat}
+                    onCheckedChange={() => setCategoryFilter(cat)}
+                  >
+                    {cat}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <Button variant="outline" size="sm" className="flex-1 md:flex-none">
               <ArrowUpDown className="h-4 w-4 mr-2" />
               Sort
