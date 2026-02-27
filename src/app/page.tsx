@@ -16,7 +16,8 @@ import {
   Loader2,
   TrendingUp,
   AlertTriangle,
-  Pill
+  Pill,
+  CheckCircle2
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -90,11 +91,41 @@ export default function InventoryHub() {
 
   if (!mounted) return null;
 
+  const lowStockCount = medicines.filter(m => m.status === "Low Stock").length;
+
   const stats = [
-    { title: "Active Inventory", value: medicines.length, change: "+2", trending: "up", icon: Pill, color: "text-primary" },
-    { title: "Low Stock Items", value: medicines.filter(m => m.status === "Low Stock").length, change: "Review Required", trending: "none", icon: AlertTriangle, color: "text-amber-500" },
-    { title: "Out of Stock", value: medicines.filter(m => m.status === "Out of Stock").length, change: "-1", trending: "down", icon: Package, color: "text-destructive" },
-    { title: "Total Units", value: medicines.reduce((acc, curr) => acc + curr.stock, 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
+    { 
+      title: "Active Inventory", 
+      value: medicines.length, 
+      change: "+2", 
+      trending: "up", 
+      icon: Pill, 
+      color: "text-primary" 
+    },
+    { 
+      title: "Low Stock Items", 
+      value: lowStockCount, 
+      change: lowStockCount > 0 ? "Review Required" : "All Clear", 
+      trending: lowStockCount > 0 ? "none" : "up", 
+      icon: lowStockCount > 0 ? AlertTriangle : CheckCircle2, 
+      color: lowStockCount > 0 ? "text-amber-500" : "text-green-500" 
+    },
+    { 
+      title: "Out of Stock", 
+      value: medicines.filter(m => m.status === "Out of Stock").length, 
+      change: "-1", 
+      trending: "down", 
+      icon: Package, 
+      color: "text-destructive" 
+    },
+    { 
+      title: "Total Units", 
+      value: medicines.reduce((acc, curr) => acc + curr.stock, 0), 
+      change: "+120", 
+      trending: "up", 
+      icon: TrendingUp, 
+      color: "text-green-600" 
+    },
   ];
 
   return (
@@ -153,7 +184,7 @@ export default function InventoryHub() {
                       {stat.change}
                     </div>
                   ) : (
-                    <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-none font-bold" suppressHydrationWarning>{stat.change}</Badge>
+                    <Badge variant="secondary" className={`${stat.color === 'text-green-500' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'} border-none font-bold`} suppressHydrationWarning>{stat.change}</Badge>
                   )}
                 </div>
                 <div className="mt-5">

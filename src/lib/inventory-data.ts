@@ -79,9 +79,9 @@ export const medicines: Medicine[] = [
     description: "Preservative-free antiallergic eye drops, itching and redness.",
     category: "Allergy",
     imageId: "medicine-bottle",
-    stock: 8,
+    stock: 18,
     expiry: "2025-11-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "202796",
@@ -118,9 +118,9 @@ export const medicines: Medicine[] = [
     description: "Herbal treatment for acute urinary tract infections.",
     category: "Bladder",
     imageId: "medicine-tablets-blue",
-    stock: 12,
+    stock: 32,
     expiry: "2026-08-22",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "30955",
@@ -131,9 +131,9 @@ export const medicines: Medicine[] = [
     description: "Antiallergic eye drops for allergic eye complaints.",
     category: "Allergy",
     imageId: "medicine-bottle",
-    stock: 18,
+    stock: 25,
     expiry: "2025-09-12",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1162261",
@@ -170,9 +170,9 @@ export const medicines: Medicine[] = [
     description: "Probiotic with B-vitamins for gut flora and energy.",
     category: "Digestion",
     imageId: "medicine-syrup",
-    stock: 14,
+    stock: 24,
     expiry: "2025-11-20",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1245942",
@@ -222,9 +222,9 @@ export const medicines: Medicine[] = [
     description: "Vaginal gel to support cervical mucus health.",
     category: "Skin",
     imageId: "medicine-syrup",
-    stock: 10,
+    stock: 20,
     expiry: "2025-12-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1293377",
@@ -313,9 +313,9 @@ export const medicines: Medicine[] = [
     description: "Probiotic capsules for healthy gut flora.",
     category: "Digestion",
     imageId: "medicine-capsules-yellow",
-    stock: 12,
+    stock: 30,
     expiry: "2025-07-15",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1363580",
@@ -339,9 +339,9 @@ export const medicines: Medicine[] = [
     description: "Gentle cradle cap removal for babies.",
     category: "Baby Care",
     imageId: "medicine-bottle",
-    stock: 5,
+    stock: 15,
     expiry: "2029-01-01",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1383626",
@@ -378,9 +378,9 @@ export const medicines: Medicine[] = [
     description: "Probiotic supplement for gut and immune support.",
     category: "Digestion",
     imageId: "medicine-syrup",
-    stock: 18,
+    stock: 25,
     expiry: "2025-09-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "1403860",
@@ -456,9 +456,9 @@ export const medicines: Medicine[] = [
     description: "Fast-acting eye drops for allergic eye complaints.",
     category: "Allergy",
     imageId: "medicine-bottle",
-    stock: 12,
+    stock: 22,
     expiry: "2025-10-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "185422",
@@ -534,9 +534,9 @@ export const medicines: Medicine[] = [
     description: "Herbal medicine for sinus and nasal inflammation.",
     category: "Cough",
     imageId: "medicine-syrup",
-    stock: 18,
+    stock: 28,
     expiry: "2025-09-12",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "335765",
@@ -638,9 +638,9 @@ export const medicines: Medicine[] = [
     description: "Scalp treatment for hereditary hair loss.",
     category: "Hair Loss",
     imageId: "medicine-syrup",
-    stock: 14,
+    stock: 24,
     expiry: "2025-07-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "790415",
@@ -664,9 +664,9 @@ export const medicines: Medicine[] = [
     description: "Cortisone cream for mild skin inflammation and itching.",
     category: "Skin",
     imageId: "medicine-pills",
-    stock: 18,
+    stock: 25,
     expiry: "2025-09-30",
-    status: "Low Stock"
+    status: "In Stock"
   },
   {
     id: "879236",
