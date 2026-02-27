@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -17,16 +16,21 @@ interface Message {
 }
 
 export default function AssistantPage() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "assistant",
-      content: "Hello! I'm your AI Pharmacy Assistant. I can help you with medication dosages, potential side effects, and interaction information. What can I help you with today?",
-      timestamp: new Date()
-    }
-  ])
+  const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    // Initialize with a welcome message on client mount to avoid hydration mismatch with new Date()
+    setMessages([
+      {
+        role: "assistant",
+        content: "Hello! I'm your AI Pharmacy Assistant. I can help you with medication dosages, potential side effects, and interaction information. What can I help you with today?",
+        timestamp: new Date()
+      }
+    ])
+  }, [])
 
   useEffect(() => {
     if (scrollRef.current) {
