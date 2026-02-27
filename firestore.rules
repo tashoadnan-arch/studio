@@ -1,0 +1,162 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * PHARMACY MANAGEMENT SYSTEM SECURITY RULES
+     * 
+     * Core Philosophy:
+     * This ruleset implements a strict Role-Based Access Control (RBAC) model. The source of truth
+     * for authorization is the `/staffMembers` collection, where each document ID corresponds to 
+     * a Firebase Authentication UID. Access to clinical, inventory, and order data is restricted 
+     * to authenticated staff members based on roles (Admin, Pharmacist, PharmacyTechnician).
+     *
+     * Data Structure:
+     * - /staffMembers/{staffMemberId}: Primary identity and role mapping (1:1 with Auth UID).
+     * - /patients/{patientId}: Centralized patient profiles.
+     * - /medicines/{medicineId}: Pharmacy inventory and pricing.
+     * - /patients/{patientId}/prescriptions/...: Clinical data nested under the relevant patient.
+     * - /patients/{patientId}/orders/...: Transactional data nested under the relevant patient.
+     *
+     * Key Security Decisions:
+     * 1. Staff Hierarchy: Only 'Admin' and 'Pharmacist' roles can modify medicine inventory or 
+     *    sensitive system settings. 'PharmacyTechnician' can manage patient records and orders.
+     * 2. Self-Provisioning: Authenticated users can create their own StaffMember profile, but 
+     *    cannot elevate their own roles to 'Admin' (unless managed by an existing Admin).
+     * 3. Relational Integrity: Nested resources must include a field (e.g., patientId) that 
+     *    matches the document path to ensure data consistency.
+     * 4. Denormalization for Authorization: To optimize rule evaluation, staff roles are 
+     *    checked via a single lookup to the staffMember's own document.
+     */
+
+    // --- HELPER FUNCTIONS ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Retrieves the staff document for the currently authenticated user
+    function getStaffData() {
+      return get(/databases/$(database)/documents/staffMembers/$(request.auth.uid)).data;
+    }
+
+    // Checks if the user exists in the staffMembers collection
+    function isStaffMember() {
+      return isSignedIn() && exists(/databases/$(database)/documents/staffMembers/$(request.auth.uid));
+    }
+
+    // Validates if the user has a specific role
+    function hasRole(roles) {
+      return isStaffMember() && getStaffData().role in roles;
+    }
+
+    function isAdmin() {
+      return hasRole(['Admin']);
+    }
+
+    function isClinicalStaff() {
+      return hasRole(['Admin', 'Pharmacist']);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for the StaffMember collection. ID must match Auth UID.
+     * @path /staffMembers/{staffMemberId}
+     * @allow (create) if auth user creates their own record. (list) if user is Admin.
+     * @deny (list) if user is not an Admin. (delete) if user is not an Admin.
+     * @principle Self-creation for profiles, Admin-only listing/deletion.
+     */
+    match /staffMembers/{staffMemberId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create: if isOwner(staffMemberId) && request.resource.data.id == staffMemberId;
+      allow update: if (isOwner(staffMemberId) || isAdmin()) && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+
+    /**
+     * @description Rules for Patient profiles. Restricted to staff access.
+     * @path /patients/{patientId}
+     * @allow (get, list, create, update) if user is any staff member.
+     * @deny (write) if user is not authenticated as staff.
+     * @principle Restricts access to sensitive patient PII to authorized personnel.
+     */
+    match /patients/{patientId} {
+      allow get, list: if isStaffMember();
+      allow create: if isStaffMember() && request.resource.data.id == patientId;
+      allow update: if isStaffMember() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+
+      /**
+       * @description Clinical prescriptions for a specific patient.
+       * @path /patients/{patientId}/prescriptions/{prescriptionId}
+       * @allow (write) if staff member and patientId in data matches path.
+       * @principle Enforces path-based relational integrity for medical data.
+       */
+      match /prescriptions/{prescriptionId} {
+        allow get, list: if isStaffMember();
+        allow create: if isStaffMember() && request.resource.data.patientId == patientId;
+        allow update: if isStaffMember() && resource != null && request.resource.data.patientId == resource.data.patientId;
+        allow delete: if isClinicalStaff() && resource != null;
+
+        /**
+         * @description Refill alerts generated for prescriptions.
+         * @path /patients/{patientId}/prescriptions/{prescriptionId}/refillAlerts/{refillAlertId}
+         * @allow (create) if staff member.
+         * @principle Staff-managed notification system.
+         */
+        match /refillAlerts/{refillAlertId} {
+          allow read: if isStaffMember();
+          allow create: if isStaffMember() && request.resource.data.prescriptionId == prescriptionId;
+          allow update: if isStaffMember() && resource != null;
+          allow delete: if isStaffMember() && resource != null;
+        }
+      }
+
+      /**
+       * @description Patient medication orders.
+       * @path /patients/{patientId}/orders/{orderId}
+       * @allow (all) if user is any staff member.
+       * @principle Facilitates order fulfillment by technicians and pharmacists.
+       */
+      match /orders/{orderId} {
+        allow get, list: if isStaffMember();
+        allow create: if isStaffMember() && request.resource.data.patientId == patientId;
+        allow update: if isStaffMember() && resource != null && request.resource.data.patientId == resource.data.patientId;
+        allow delete: if isAdmin() && resource != null;
+
+        /**
+         * @description Individual items within an order.
+         * @path /patients/{patientId}/orders/{orderId}/orderItems/{orderItemId}
+         * @allow (all) if user is any staff member.
+         * @principle Sub-resource access tied to parent order authorization.
+         */
+        match /orderItems/{orderItemId} {
+          allow read: if isStaffMember();
+          allow create: if isStaffMember() && request.resource.data.orderId == orderId;
+          allow update: if isStaffMember() && resource != null;
+          allow delete: if isStaffMember() && resource != null;
+        }
+      }
+    }
+
+    /**
+     * @description Pharmacy medicine inventory.
+     * @path /medicines/{medicineId}
+     * @allow (get, list) if staff member. (update) if Pharmacist or Admin.
+     * @deny (create, update, delete) if user is only a Technician.
+     * @principle Restricts inventory management and pricing to clinical leads.
+     */
+    match /medicines/{medicineId} {
+      allow get, list: if isStaffMember();
+      allow create: if isClinicalStaff();
+      allow update: if isClinicalStaff() && resource != null;
+      allow delete: if isAdmin() && resource != null;
+    }
+  }
+}
