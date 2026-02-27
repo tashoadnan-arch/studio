@@ -14,27 +14,45 @@
     },
     {
       "id": "medicine-pills",
-      "description": "Pills and capsules",
+      "description": "White pills and capsules",
       "imageUrl": "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&q=80&w=600&h=400",
       "imageHint": "pills capsules"
     },
     {
       "id": "medicine-bottle",
-      "description": "Prescription medicine bottle",
+      "description": "Amber prescription medicine bottle",
       "imageUrl": "https://images.unsplash.com/photo-1587854692152-cbe660dbbb88?auto=format&fit=crop&q=80&w=600&h=400",
       "imageHint": "medicine bottle"
     },
     {
       "id": "medicine-inhaler",
-      "description": "Asthma inhaler",
+      "description": "Asthma inhaler tool",
       "imageUrl": "https://images.unsplash.com/photo-1598043595476-7c6a862bd93b?auto=format&fit=crop&q=80&w=600&h=400",
       "imageHint": "asthma inhaler"
     },
     {
       "id": "medicine-boxes",
-      "description": "Medicine boxes on shelf",
+      "description": "Cardboard medicine boxes on shelf",
       "imageUrl": "https://images.unsplash.com/photo-1576602976047-174e57a47881?auto=format&fit=crop&q=80&w=600&h=400",
       "imageHint": "medicine boxes"
+    },
+    {
+      "id": "medicine-tablets-blue",
+      "description": "Blue colored medicinal tablets",
+      "imageUrl": "https://images.unsplash.com/photo-1550572017-ed20bb7f0475?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "blue pills"
+    },
+    {
+      "id": "medicine-capsules-yellow",
+      "description": "Yellow and white medicinal capsules",
+      "imageUrl": "https://images.unsplash.com/photo-1550572017-4f1805898ca4?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "yellow capsules"
+    },
+    {
+      "id": "medicine-syrup",
+      "description": "Cough syrup or liquid medicine",
+      "imageUrl": "https://images.unsplash.com/photo-1631549916768-4119b295f136?auto=format&fit=crop&q=80&w=600&h=400",
+      "imageHint": "liquid medicine"
     }
   ]
 }

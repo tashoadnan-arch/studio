@@ -34,10 +34,10 @@ import { useToast } from "@/hooks/use-toast"
 
 const initialInventoryData = [
   { id: "1", name: "Amoxicillin 500mg", category: "Antibiotic", stock: 120, unit: "Capsules", expiry: "2025-08-12", status: "In Stock", imageId: "medicine-pills" },
-  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2026-12-05", status: "Low Stock", imageId: "medicine-bottle" },
+  { id: "2", name: "Ibuprofen 200mg", category: "Analgesic", stock: 15, unit: "Tablets", expiry: "2026-12-05", status: "Low Stock", imageId: "medicine-tablets-blue" },
   { id: "3", name: "Lisinopril 10mg", category: "Antihypertensive", stock: 85, unit: "Tablets", expiry: "2026-02-15", status: "In Stock", imageId: "medicine-bottle" },
   { id: "4", name: "Atorvastatin 20mg", category: "Statin", stock: 0, unit: "Tablets", expiry: "2026-10-30", status: "Out of Stock", imageId: "medicine-boxes" },
-  { id: "5", name: "Metformin 500mg", category: "Antidiabetic", stock: 240, unit: "Tablets", expiry: "2025-11-20", status: "In Stock", imageId: "medicine-pills" },
+  { id: "5", name: "Metformin 500mg", category: "Antidiabetic", stock: 240, unit: "Tablets", expiry: "2025-11-20", status: "In Stock", imageId: "medicine-capsules-yellow" },
   { id: "6", name: "Salbutamol Inhaler", category: "Bronchodilator", stock: 42, unit: "Units", expiry: "2025-05-18", status: "In Stock", imageId: "medicine-inhaler" },
 ]
 
@@ -70,10 +70,10 @@ export default function InventoryPage() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">In Stock</Badge>
-      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">Low Stock</Badge>
-      case "Out of Stock": return <Badge variant="destructive" className="border-none">Out of Stock</Badge>
-      default: return <Badge variant="outline">{status}</Badge>
+      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none" suppressHydrationWarning>In Stock</Badge>
+      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none" suppressHydrationWarning>Low Stock</Badge>
+      case "Out of Stock": return <Badge variant="destructive" className="border-none" suppressHydrationWarning>Out of Stock</Badge>
+      default: return <Badge variant="outline" suppressHydrationWarning>{status}</Badge>
     }
   }
 
@@ -137,7 +137,7 @@ export default function InventoryPage() {
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-primary text-white hover:bg-primary/90">
+              <Button className="bg-primary text-white hover:bg-primary/90" suppressHydrationWarning>
                 <Plus className="h-4 w-4 mr-2" />
                 Add New Medicine
               </Button>
@@ -207,11 +207,12 @@ export default function InventoryPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)} suppressHydrationWarning>Cancel</Button>
                 <Button 
                   className="bg-primary text-white hover:bg-primary/90" 
                   onClick={handleAddMedicine}
                   disabled={isAdding}
+                  suppressHydrationWarning
                 >
                   {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Plus className="h-4 w-4 mr-2" />}
                   Add to Inventory
@@ -229,12 +230,13 @@ export default function InventoryPage() {
               className="pl-9 bg-white border-none shadow-sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
+              suppressHydrationWarning
             />
           </div>
           <div className="flex items-center gap-2 w-full md:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="flex-1 md:flex-none">
+                <Button variant="outline" size="sm" className="flex-1 md:flex-none" suppressHydrationWarning>
                   <Filter className="h-4 w-4 mr-2" />
                   Filter: {categoryFilter}
                 </Button>
@@ -253,7 +255,7 @@ export default function InventoryPage() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="outline" size="sm" className="flex-1 md:flex-none">
+            <Button variant="outline" size="sm" className="flex-1 md:flex-none" suppressHydrationWarning>
               <ArrowUpDown className="h-4 w-4 mr-2" />
               Sort
             </Button>
