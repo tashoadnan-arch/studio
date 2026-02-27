@@ -142,7 +142,7 @@ export default function InventoryHub() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
-            <Card key={stat.title} className="overflow-hidden border-none shadow-sm bg-card">
+            <Card key={stat.title} className="overflow-hidden border-none shadow-sm bg-card" suppressHydrationWarning>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className={`p-3 bg-muted rounded-2xl ${stat.color}`}>
@@ -185,7 +185,7 @@ export default function InventoryHub() {
                     Category: {categoryFilter}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2" suppressHydrationWarning>
                   <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase" suppressHydrationWarning>Filter</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   {categories.map(cat => (
@@ -211,7 +211,7 @@ export default function InventoryHub() {
             {filteredData.map((item) => {
               const imageData = getImage(item.imageId);
               return (
-                <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col group bg-white rounded-[2rem]">
+                <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 flex flex-col group bg-white rounded-[2rem]" suppressHydrationWarning>
                   <div className="relative h-48 w-full overflow-hidden">
                     <Image
                       src={imageData.imageUrl}

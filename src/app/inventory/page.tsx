@@ -136,7 +136,7 @@ export default function ClinicalWarehouse() {
                   Filter: {categoryFilter}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuContent align="end" className="w-48" suppressHydrationWarning>
                 <DropdownMenuLabel suppressHydrationWarning>Category</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {categories.map(cat => (
@@ -161,7 +161,7 @@ export default function ClinicalWarehouse() {
           {filteredData.map((item) => {
             const imageData = getImage(item.imageId);
             return (
-              <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col group bg-white rounded-3xl">
+              <Card key={item.id} className="border-none shadow-sm overflow-hidden hover:shadow-md transition-all duration-300 flex flex-col group bg-white rounded-3xl" suppressHydrationWarning>
                 <div className="relative h-40 w-full overflow-hidden">
                   <Image
                     src={imageData.imageUrl}
