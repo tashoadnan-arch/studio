@@ -1,0 +1,130 @@
+
+"use client"
+
+import * as React from "react"
+import {
+  LayoutDashboard,
+  Pill,
+  ShoppingCart,
+  MessageSquare,
+  Bell,
+  Settings,
+  Heart,
+  LogOut,
+  User
+} from "lucide-react"
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupContent,
+} from "@/components/ui/sidebar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+
+const data = {
+  navMain: [
+    {
+      title: "Dashboard",
+      url: "/",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "Inventory",
+      url: "/inventory",
+      icon: Pill,
+    },
+    {
+      title: "Orders",
+      url: "/orders",
+      icon: ShoppingCart,
+    },
+    {
+      title: "AI Assistant",
+      url: "/assistant",
+      icon: MessageSquare,
+    },
+    {
+      title: "Refill Alerts",
+      url: "/refills",
+      icon: Bell,
+    },
+  ],
+  user: {
+    name: "Dr. Sarah Smith",
+    email: "sarah.smith@pharmacy.com",
+    avatar: "https://picsum.photos/seed/sarah/100/100",
+    role: "Lead Pharmacist"
+  }
+}
+
+export function AppSidebar() {
+  const pathname = usePathname()
+
+  return (
+    <Sidebar className="border-r">
+      <SidebarHeader className="h-16 flex items-center px-6">
+        <Link href="/" className="flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <Heart className="h-5 w-5 fill-current" />
+          </div>
+          <span className="font-headline font-bold text-lg tracking-tight text-primary">Agentic AI</span>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            Pharmacy Management
+          </SidebarGroupLabel>
+          <SidebarGroupContent className="px-2">
+            <SidebarMenu>
+              {data.navMain.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton 
+                    asChild 
+                    isActive={pathname === item.url}
+                    tooltip={item.title}
+                    className="h-11"
+                  >
+                    <Link href={item.url}>
+                      <item.icon className="h-5 w-5" />
+                      <span className="font-medium">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-4 border-t bg-muted/30">
+        <div className="flex items-center gap-3 mb-4">
+          <Avatar className="h-10 w-10 border-2 border-primary/20">
+            <AvatarImage src={data.user.avatar} />
+            <AvatarFallback>SS</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col min-w-0">
+            <span className="text-sm font-semibold truncate leading-none mb-1">{data.user.name}</span>
+            <span className="text-xs text-muted-foreground truncate">{data.user.role}</span>
+          </div>
+        </div>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
+              <LogOut className="h-4 w-4 mr-2" />
+              <span>Sign Out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  )
+}
