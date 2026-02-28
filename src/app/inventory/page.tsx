@@ -238,21 +238,12 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">{t('table_name')} (English)</Label>
+                    <Label htmlFor="name">{t('table_name')}</Label>
                     <Input 
                       id="name" 
                       placeholder="e.g. Panthenol Spray" 
                       value={formValues.name}
                       onChange={(e) => setFormValues({...formValues, name: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name_mr">{t('table_name')} (Marathi)</Label>
-                    <Input 
-                      id="name_mr" 
-                      placeholder="उदा. पॅंथेनॉल स्प्रे" 
-                      value={formValues.name_mr}
-                      onChange={(e) => setFormValues({...formValues, name_mr: e.target.value})}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -299,23 +290,13 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="description">{t('table_desc')} (English)</Label>
+                    <Label htmlFor="description">{t('table_desc')}</Label>
                     <Textarea 
                       id="description" 
                       placeholder="Enter usage..." 
                       className="min-h-[80px]"
                       value={formValues.description}
                       onChange={(e) => setFormValues({...formValues, description: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description_mr">{t('table_desc')} (Marathi)</Label>
-                    <Textarea 
-                      id="description_mr" 
-                      placeholder="वापर प्रविष्ट करा..." 
-                      className="min-h-[80px]"
-                      value={formValues.description_mr}
-                      onChange={(e) => setFormValues({...formValues, description_mr: e.target.value})}
                     />
                   </div>
                 </div>

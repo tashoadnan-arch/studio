@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -215,12 +214,8 @@ export default function InventoryDashboard() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">{t('table_name')} (English)</Label>
+                    <Label htmlFor="name">{t('table_name')}</Label>
                     <Input id="name" value={formValues.name} onChange={(e) => setFormValues({...formValues, name: e.target.value})} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name_mr">{t('table_name')} (Marathi)</Label>
-                    <Input id="name_mr" value={formValues.name_mr} onChange={(e) => setFormValues({...formValues, name_mr: e.target.value})} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
@@ -248,7 +243,7 @@ export default function InventoryDashboard() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
-            <Card key={stat.title} className="border-none shadow-sm bg-card hover:shadow-lg transition-all duration-300 group">
+            <Card key={stat.title} className="border-none shadow-sm bg-card hover:shadow-xl transition-all duration-300 group">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className={`p-3 bg-muted rounded-2xl transition-colors duration-300 group-hover:bg-primary group-hover:text-white ${stat.color}`}>
