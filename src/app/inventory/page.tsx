@@ -102,8 +102,8 @@ export default function ClinicalWarehouse() {
 
   const filteredAndSortedData = useMemo(() => {
     let result = medicines.filter(item => {
-      const name = language === 'mr' ? item.name_mr : item.name;
-      const category = language === 'mr' ? item.category_mr : item.category;
+      const name = (language === 'mr' ? item.name_mr : item.name) || "";
+      const category = (language === 'mr' ? item.category_mr : item.category) || "";
       const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            category.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
@@ -115,8 +115,8 @@ export default function ClinicalWarehouse() {
       let valB = b[sortBy];
 
       if (sortBy === 'name' && language === 'mr') {
-        valA = a.name_mr;
-        valB = b.name_mr;
+        valA = a.name_mr || "";
+        valB = b.name_mr || "";
       }
 
       if (typeof valA === 'string') valA = valA.toLowerCase();
@@ -344,6 +344,53 @@ export default function ClinicalWarehouse() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
+          <div className="flex items-center gap-2 w-full md:w-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
+                  <Filter className="h-4 w-4 mr-2" />
+                  {t('filter_label')}: {categoryFilter}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                <DropdownMenuLabel>Filter by Category</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {categories.map(cat => (
+                  <DropdownMenuCheckboxItem
+                    key={cat}
+                    checked={categoryFilter === cat}
+                    onCheckedChange={() => setCategoryFilter(cat)}
+                  >
+                    {cat}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
+                  <ArrowUpDown className="h-4 w-4 mr-2" />
+                  {t('sort_label')}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                <DropdownMenuLabel>Sort Options</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
+                  <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="price">Price</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="stock">Stock Level</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="expiry">Expiry Date</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrder)}>
+                  <DropdownMenuRadioItem value="asc">Ascending</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="desc">Descending</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         {isLoading ? (
@@ -385,7 +432,7 @@ export default function ClinicalWarehouse() {
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-muted/20">
                     <div className="space-y-0.5">
                       <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{t('table_price')}</p>
-                      <p className="text-xl font-black text-primary">${item.price.toFixed(2)}</p>
+                      <p className="text-xl font-black text-primary">${(item.price || 0).toFixed(2)}</p>
                     </div>
                     <div className="space-y-0.5">
                       <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Expiry</p>
@@ -421,7 +468,7 @@ export default function ClinicalWarehouse() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-xl font-headline font-bold">
                 <Info className="h-5 w-5 text-primary" />
-                {t('analysis_btn')}: {language === 'mr' ? analysisMedicine?.name_mr : analysisMedicine?.name}
+                {t('analysis_btn')}: {language === 'mr' ? (analysisMedicine?.name_mr || analysisMedicine?.name) : analysisMedicine?.name}
               </DialogTitle>
               <DialogDescription>
                 Detailed pharmaceutical profile and inventory status.
@@ -433,7 +480,7 @@ export default function ClinicalWarehouse() {
                    <div className="space-y-1">
                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Category</p>
                      <p className="text-sm font-bold text-foreground">
-                       {language === 'mr' ? analysisMedicine.category_mr : analysisMedicine.category}
+                       {language === 'mr' ? (analysisMedicine.category_mr || analysisMedicine.category) : analysisMedicine.category}
                      </p>
                    </div>
                    <div className="space-y-1">
@@ -444,7 +491,7 @@ export default function ClinicalWarehouse() {
                 <div className="space-y-2">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('table_desc')}</p>
                   <div className="p-4 bg-muted/30 rounded-2xl text-xs leading-relaxed text-foreground border border-muted/50">
-                    {language === 'mr' ? analysisMedicine.description_mr : analysisMedicine.description}
+                    {language === 'mr' ? (analysisMedicine.description_mr || analysisMedicine.description) : analysisMedicine.description}
                   </div>
                 </div>
               </div>

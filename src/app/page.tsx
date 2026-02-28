@@ -100,8 +100,8 @@ export default function InventoryDashboard() {
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
   const filteredData = useMemo(() => medicines.filter(item => {
-    const name = language === 'mr' ? item.name_mr : item.name;
-    const category = language === 'mr' ? item.category_mr : item.category;
+    const name = (language === 'mr' ? item.name_mr : item.name) || "";
+    const category = (language === 'mr' ? item.category_mr : item.category) || "";
     const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          category.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
@@ -269,7 +269,7 @@ export default function InventoryDashboard() {
               {filteredData.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-mono">{item.id}</TableCell>
-                  <TableCell className="font-bold">{language === 'mr' ? item.name_mr : item.name}</TableCell>
+                  <TableCell className="font-bold">{language === 'mr' ? (item.name_mr || item.name) : item.name}</TableCell>
                   <TableCell>{item.stock}</TableCell>
                   <TableCell>{getStatusBadge(item.status)}</TableCell>
                 </TableRow>

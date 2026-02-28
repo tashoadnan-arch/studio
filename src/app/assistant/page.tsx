@@ -153,12 +153,14 @@ export default function AssistantPage() {
     // Update stock levels
     rawItems.forEach(itemString => {
       const cleanName = itemString.split('(')[0].trim().toLowerCase();
-      const medMatch = allMedicines.find(m => 
-        cleanName.includes(m.name.toLowerCase()) || 
-        m.name.toLowerCase().includes(cleanName) ||
-        cleanName.includes(m.name_mr.toLowerCase()) ||
-        m.name_mr.toLowerCase().includes(cleanName)
-      );
+      const medMatch = allMedicines.find(m => {
+        const nameEn = (m.name || "").toLowerCase();
+        const nameMr = (m.name_mr || "").toLowerCase();
+        return cleanName.includes(nameEn) || 
+               nameEn.includes(cleanName) ||
+               cleanName.includes(nameMr) ||
+               nameMr.includes(cleanName);
+      });
       
       if (medMatch) {
         const medRef = doc(db, 'medicines', medMatch.id);
@@ -363,6 +365,6 @@ export default function AssistantPage() {
           </div>
         </div>
       </div>
-    </Shell>
+    </Shell()
   )
 }
