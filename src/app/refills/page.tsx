@@ -25,6 +25,7 @@ export default function RefillsPage() {
   const [generatedMessage, setGeneratedMessage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSending, setIsSending] = useState(false)
+  const [remindersSent, setRemindersSent] = useState(142)
 
   const handleGenerateReminder = async (patient: any) => {
     setSelectedPatient(patient)
@@ -55,6 +56,7 @@ export default function RefillsPage() {
     // Simulate sending
     setTimeout(() => {
       setIsSending(false)
+      setRemindersSent(prev => prev + 1)
       toast({
         title: "Reminder Sent",
         description: `Successfully sent reminder to ${selectedPatient.patient} via ${selectedPatient.preference}.`,
@@ -97,7 +99,7 @@ export default function RefillsPage() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Reminders Sent</p>
-                  <p className="text-3xl font-bold text-accent">142</p>
+                  <p className="text-3xl font-bold text-accent">{remindersSent}</p>
                 </div>
               </div>
             </CardContent>
