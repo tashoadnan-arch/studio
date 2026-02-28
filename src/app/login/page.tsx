@@ -20,7 +20,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
-  // Form states
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [firstName, setFirstName] = useState("")
@@ -28,7 +27,6 @@ export default function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState("")
 
   useEffect(() => {
-    // If user is already a full staff member (not anonymous or has email), redirect
     if (user && !user.isAnonymous) {
       router.push("/")
     }
@@ -42,7 +40,6 @@ export default function LoginPage() {
     }
     setIsLoading(true)
     initiateEmailSignIn(auth, email, password)
-    // Non-blocking call. Redirect is handled by the useEffect above when user state updates
     toast({ title: "Authenticating", description: "Verifying your clinical credentials..." })
   }
 
@@ -63,14 +60,12 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-[#040F0A] overflow-hidden">
-      {/* Background elements */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_10%_20%,rgba(14,138,110,0.16)_0%,transparent_55%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_90%_85%,rgba(11,61,46,0.22)_0%,transparent_55%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(14,138,110,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(14,138,110,0.045)_1px,transparent_1px)] bg-[size:56px_56px]" />
       </div>
 
-      {/* Left Panel: Brand & Hero */}
       <div className="relative z-10 hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-[#0B3D2E]/95 to-[#040F0A]/98 border-r border-[#0E8A6E]/20">
         <div className="flex items-center gap-4 animate-fade-up">
           <div className="w-12 h-12 bg-gradient-to-br from-[#0E8A6E] to-[#0B3D2E] [clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)] flex items-center justify-center text-2xl shadow-[0_0_28px_rgba(14,138,110,0.45)]">
@@ -116,10 +111,8 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Right Panel: Form Card */}
       <div className="relative z-10 flex items-center justify-center p-6 md:p-12">
         <div className="w-full max-w-[420px] animate-fade-up">
-          {/* Tabs */}
           <div className="flex bg-black/30 border border-[#0E8A6E]/20 rounded-2xl p-1 mb-8">
             <button
               onClick={() => setMode('login')}
