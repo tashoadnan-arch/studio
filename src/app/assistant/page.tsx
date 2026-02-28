@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -138,22 +139,22 @@ export default function AssistantPage() {
 
         {/* Main Chat Workstation */}
         <Card className="flex flex-col overflow-hidden bg-white/90 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border-muted/60 shadow-2xl relative min-h-[750px] md:h-[850px]">
-          <CardHeader className="border-b bg-white/95 p-4 md:p-6 z-10 shrink-0">
+          <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="h-8 w-8 md:h-12 md:w-12 rounded-lg md:rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                  <Sparkles className="h-4 w-4 md:h-6 md:w-6" />
+              <div className="flex items-center gap-2 md:gap-3">
+                <div className="h-7 w-7 md:h-9 md:w-9 rounded-lg md:rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Sparkles className="h-3 w-3 md:h-5 md:w-5" />
                 </div>
                 <div>
-                  <p className="text-xs md:text-base font-black tracking-tight uppercase">Pharmacist AI Online</p>
-                  <p className="text-[9px] md:text-[11px] text-green-600 font-bold flex items-center gap-1.5 uppercase tracking-widest">
-                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <p className="text-[10px] md:text-sm font-black tracking-tight uppercase">Pharmacist AI Online</p>
+                  <p className="text-[8px] md:text-[10px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
+                    <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
                     Verified Protocol Active
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[9px] md:text-[11px] tracking-widest px-3 md:px-4 py-1.5">
-                <ShieldCheck className="h-4 w-4 mr-2" />
+              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[8px] md:text-[10px] tracking-widest px-2 md:px-3 py-1">
+                <ShieldCheck className="h-3 w-3 mr-1.5" />
                 SECURE
               </Badge>
             </div>
@@ -169,10 +170,10 @@ export default function AssistantPage() {
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(query.text)}
-                    className="p-6 md:p-10 bg-white hover:bg-primary hover:text-white rounded-xl md:rounded-[3rem] border border-muted/60 text-left transition-all group shadow-sm hover:shadow-2xl active:scale-95 border-none"
+                    className="p-4 md:p-6 bg-white hover:bg-primary hover:text-white rounded-xl md:rounded-[2rem] border border-muted/60 text-left transition-all group shadow-sm hover:shadow-2xl active:scale-95 border-none"
                   >
-                    <query.icon className="h-6 w-6 md:h-10 md:w-10 mb-4 md:mb-6 text-primary group-hover:text-white" />
-                    <p className="text-xs md:text-xl font-black leading-tight">{query.text}</p>
+                    <query.icon className="h-5 w-5 md:h-8 md:w-8 mb-2 md:mb-3 text-primary group-hover:text-white" />
+                    <p className="text-xs md:text-lg font-black leading-tight">{query.text}</p>
                   </button>
                 ))}
               </div>
@@ -223,7 +224,7 @@ export default function AssistantPage() {
             )}
           </CardContent>
 
-          <CardFooter className="p-6 md:p-14 border-t bg-white shrink-0">
+          <CardFooter className="p-6 md:p-10 border-t bg-white shrink-0">
             <form 
               className="flex w-full items-center gap-4 md:gap-10"
               onSubmit={(e) => {
@@ -235,16 +236,16 @@ export default function AssistantPage() {
                 placeholder="Describe your symptoms for the AI pharmacist..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="flex-1 bg-muted/30 h-16 md:h-28 rounded-xl md:rounded-[4rem] px-8 md:px-14 text-sm md:text-2xl border-none focus-visible:ring-primary/20 shadow-inner"
+                className="flex-1 bg-muted/30 h-16 md:h-24 rounded-xl md:rounded-[3rem] px-8 md:px-14 text-sm md:text-xl border-none focus-visible:ring-primary/20 shadow-inner"
                 disabled={isLoading}
               />
               <Button 
                 type="submit" 
                 size="icon" 
                 disabled={!input.trim() || isLoading}
-                className="h-16 w-16 md:h-28 md:w-28 bg-primary text-white hover:bg-primary/90 rounded-xl md:rounded-[4rem] shadow-2xl shadow-primary/30 transition-transform active:scale-95 shrink-0"
+                className="h-16 w-16 md:h-24 md:w-24 bg-primary text-white hover:bg-primary/90 rounded-xl md:rounded-[3rem] shadow-2xl shadow-primary/30 transition-transform active:scale-95 shrink-0"
               >
-                <Send className="h-8 w-8 md:h-14 md:w-14" />
+                <Send className="h-8 w-8 md:h-12 md:w-12" />
               </Button>
             </form>
           </CardFooter>
