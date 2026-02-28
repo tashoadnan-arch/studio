@@ -239,10 +239,10 @@ export default function InventoryDashboard() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
-            <Card key={stat.title} className="border-none shadow-sm bg-card">
+            <Card key={stat.title} className="border-none shadow-sm bg-card hover:shadow-lg transition-all duration-300 group">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className={`p-3 bg-muted rounded-2xl ${stat.color}`}>
+                  <div className={`p-3 bg-muted rounded-2xl transition-colors duration-300 group-hover:bg-primary group-hover:text-white ${stat.color}`}>
                     <stat.icon className="h-6 w-6" />
                   </div>
                 </div>
@@ -267,7 +267,7 @@ export default function InventoryDashboard() {
             </TableHeader>
             <TableBody>
               {filteredData.map((item) => (
-                <TableRow key={item.id}>
+                <TableRow key={item.id} className="hover:bg-muted/30 transition-colors">
                   <TableCell className="font-mono">{item.id}</TableCell>
                   <TableCell className="font-bold">{language === 'mr' ? (item.name_mr || item.name) : item.name}</TableCell>
                   <TableCell>{item.stock}</TableCell>
