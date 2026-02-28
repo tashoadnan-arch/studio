@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -116,7 +115,7 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-130px)] gap-4 pb-2">
+      <div className="max-w-5xl mx-auto w-full flex flex-col gap-8 pb-10">
         {/* Header Section with Responsive Sizing */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-1 shrink-0">
           <div>
@@ -138,23 +137,23 @@ export default function AssistantPage() {
         </div>
 
         {/* Main Chat Workstation */}
-        <Card className="flex-1 flex flex-col overflow-hidden bg-white/90 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border-muted/60 shadow-2xl relative">
-          <CardHeader className="border-b bg-white/95 p-4 md:p-6 z-10 shrink-0">
+        <Card className="flex flex-col overflow-hidden bg-white/90 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border-muted/60 shadow-2xl relative min-h-[700px] md:h-[800px]">
+          <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="h-10 w-10 md:h-12 md:w-12 rounded-lg md:rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                  <Sparkles className="h-5 w-5 md:h-6 md:w-6" />
+              <div className="flex items-center gap-3 md:gap-4">
+                <div className="h-8 w-8 md:h-10 md:w-10 rounded-lg md:rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
                 </div>
                 <div>
-                  <p className="text-sm md:text-base font-black tracking-tight">Pharmacist AI Online</p>
-                  <p className="text-[10px] md:text-xs text-green-600 font-bold flex items-center gap-1.5 uppercase tracking-widest">
-                    <span className="h-1.5 w-1.5 md:h-2 md:w-2 rounded-full bg-green-500 animate-pulse" />
+                  <p className="text-xs md:text-sm font-black tracking-tight">Pharmacist AI Online</p>
+                  <p className="text-[9px] md:text-[10px] text-green-600 font-bold flex items-center gap-1.5 uppercase tracking-widest">
+                    <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-pulse" />
                     Verified Protocol Active
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[10px] tracking-widest px-3 py-1">
-                <ShieldCheck className="h-3 w-3 mr-1.5" />
+              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[9px] md:text-[10px] tracking-widest px-2 md:px-3 py-1">
+                <ShieldCheck className="h-3 w-3 mr-1 md:mr-1.5" />
                 SECURE
               </Badge>
             </div>
@@ -162,7 +161,7 @@ export default function AssistantPage() {
           
           <CardContent 
             ref={scrollRef} 
-            className="flex-1 overflow-y-auto p-4 md:p-12 space-y-10 md:space-y-16 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
+            className="flex-1 overflow-y-auto p-4 md:p-12 space-y-12 md:space-y-16 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -180,7 +179,7 @@ export default function AssistantPage() {
             )}
 
             {messages.map((msg, idx) => (
-              <div key={idx} className={`flex gap-4 md:gap-6 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
+              <div key={idx} className={`flex gap-3 md:gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
                 <Avatar className="h-10 w-10 md:h-14 md:w-14 shrink-0 shadow-md">
                   {msg.role === "assistant" ? (
                     <AvatarFallback className="bg-primary text-white">
