@@ -12,8 +12,9 @@ import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-in
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { useFirestore, useUser, addDocumentNonBlocking } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase"
+import { collection, doc, increment } from "firebase/firestore"
+import { medicines as allMedicines } from "@/lib/inventory-data"
 
 interface Message {
   role: "user" | "assistant"
@@ -120,24 +121,47 @@ export default function AssistantPage() {
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
     
+    // Parse items from the AI message
+    const rawItems = lastAiMessage?.content.split('\n')
+      .filter(l => l.includes('Medicine'))
+      .map(l => l.replace(/Medicine \d+:|Medicine:/, '').trim()) || [];
+
     // Create a real order in Firestore
     const ordersRef = collection(db, 'patients', user.uid, 'orders');
     const orderData = {
       patientId: user.uid,
+      customerName: user.displayName || "Dr. Sarah Smith",
       orderDate: new Date().toISOString(),
-      status: "Pending Verification",
+      status: "Processing",
       totalAmount: total,
-      items: lastAiMessage?.content.split('\n').filter(l => l.includes('Medicine')).map(l => l.replace('Medicine', '').trim()) || [],
+      items: rawItems,
       source: "AI Assistant"
     };
 
     addDocumentNonBlocking(ordersRef, orderData);
 
+    // Functionality: Deduct stock from Firestore for each item purchased
+    rawItems.forEach(itemString => {
+      // Clean up the string to find a matching medicine name
+      const cleanName = itemString.split('(')[0].trim().toLowerCase();
+      const medMatch = allMedicines.find(m => cleanName.includes(m.name.toLowerCase()) || m.name.toLowerCase().includes(cleanName));
+      
+      if (medMatch) {
+        const medRef = doc(db, 'medicines', medMatch.id);
+        // Use non-blocking update to decrement stock by 1
+        updateDocumentNonBlocking(medRef, {
+          stock: increment(-1),
+          lastUpdated: new Date().toISOString()
+        });
+      }
+    });
+
     toast({
       title: "Order Processed",
-      description: `Your order for $${grandTotal} has been sent to the pharmacist for verification.`,
+      description: `Stock has been updated. Your order for $${grandTotal} has been sent for verification.`,
     })
-    handleSendMessage("YES")
+    handleSendMessage("YES - Purchase Confirmed")
+    setGrandTotal(null) // Hide purchase button after transaction
   }
 
   const clearChat = () => {
