@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo, useEffect, type ReactNode } from 'react';
@@ -24,38 +23,45 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       if (!user) {
         try {
           await signInAnonymously(auth);
-        } catch (error) {}
-      } else {
+        } catch (error) {
+          console.error("Auth: Anonymous sign-in failed", error);
+        }
+      } else if (!user.isAnonymous) {
+        // Only attempt to set role for non-anonymous users
         const userRef = doc(firestore, 'users', user.uid);
         const userSnap = await getDoc(userRef);
 
         if (!userSnap.exists()) {
           try {
-            // Default role is "user" unless it's the predefined admin
+            // Elevation logic for the predefined admin email
             const role = user.email === 'admin@pharmacortex.com' ? 'admin' : 'user';
+            
             await setDoc(userRef, {
               uid: user.uid,
-              email: user.email || "anonymous@pharmacortex.com",
+              email: user.email || "user@pharmacortex.com",
               role: role,
               createdAt: new Date().toISOString()
             });
-          } catch (e) {}
+          } catch (e) {
+            console.error("Firestore: User role assignment failed", e);
+          }
         }
 
-        // Seed inventory if empty (Admins or System only usually, but fine for prototype)
+        // Seed inventory if empty
         const medicinesRef = collection(firestore, 'medicines');
         const q = query(medicinesRef, limit(1));
         const medicinesSnap = await getDocs(q);
 
         if (medicinesSnap.empty) {
-          initialMedicines.forEach((medicine) => {
+          const batchPromises = initialMedicines.map((medicine) => {
             const medDocRef = doc(firestore, 'medicines', medicine.id);
-            setDoc(medDocRef, {
+            return setDoc(medDocRef, {
               ...medicine,
               lastUpdated: new Date().toISOString(),
               reorderThreshold: 10
             });
           });
+          await Promise.all(batchPromises);
         }
       }
     });

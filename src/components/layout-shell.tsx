@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -9,7 +8,7 @@ import { useEffect, useState } from "react"
 import { useLanguage } from "@/context/language-context"
 import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from "@/firebase"
 import { doc } from "firebase/firestore"
-import { LogIn, LogOut } from "lucide-react"
+import { LogIn, LogOut, Heart } from "lucide-react"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
@@ -38,7 +37,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (mounted && !isRoleLoading && userData) {
       const isAdmin = userData.role === 'admin';
-      const adminRoutes = ['/', '/dashboard']; // Root is dashboard
+      const adminRoutes = ['/']; // Root dashboard is admin-only
       
       if (!isAdmin && adminRoutes.includes(pathname)) {
         router.push('/assistant');
@@ -68,166 +67,59 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }
 
   const isAdmin = userData?.role === 'admin';
+  const isGuest = !user || user.isAnonymous;
 
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen w-full bg-background font-body flex-col" suppressHydrationWarning>
-        <nav style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          padding: '0 40px',
-          height: '70px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          background: 'rgba(255, 255, 255, 0.95)',
-          backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(14, 138, 110, 0.1)',
-          fontFamily: "'Inter', sans-serif"
-        }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-            <div style={{
-              width: '42px',
-              height: '42px',
-              background: 'linear-gradient(145deg, #0E8A6E, #0B3D2E)',
-              clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '20px',
-              boxShadow: '0 0 20px rgba(14, 138, 110, 0.2)'
-            }}>
-              💊
+        <nav className="fixed top-0 left-0 right-0 z-[100] h-[70px] flex items-center justify-between px-10 bg-white/95 backdrop-blur-xl border-b border-primary/10 shadow-sm">
+          <Link href="/" className="flex items-center gap-3">
+            <div className="w-[42px] h-[42px] bg-gradient-to-br from-primary to-pctx-forest [clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)] flex items-center justify-center text-xl shadow-lg shadow-primary/20">
+              <Heart className="h-5 w-5 text-white fill-current" />
             </div>
-            <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
-              Pharma<span style={{ color: '#D4A843' }}>CorTex</span>
+            <span className="text-xl font-bold text-pctx-forest tracking-tight">
+              Pharma<span className="text-accent">CorTex</span>
             </span>
           </Link>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+          <div className="hidden md:flex items-center gap-7">
             {isAdmin && (
-              <Link href="/" style={{
-                fontSize: '13px',
-                fontWeight: '600',
-                color: pathname === '/' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-                textDecoration: 'none',
-                transition: 'color 0.2s'
-              }}>
+              <Link href="/" className={`text-[13px] font-bold transition-colors ${pathname === '/' ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}>
                 🏠 {t('nav_home')}
               </Link>
             )}
-            <Link href="/inventory" style={{
-              fontSize: '13px',
-              fontWeight: '600',
-              color: pathname === '/inventory' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s'
-            }}>
+            <Link href="/inventory" className={`text-[13px] font-bold transition-colors ${pathname === '/inventory' ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}>
               🏢 {t('nav_inventory')}
             </Link>
-            <Link href="/refills" style={{
-              fontSize: '13px',
-              fontWeight: '600',
-              color: pathname === '/refills' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s'
-            }}>
+            <Link href="/refills" className={`text-[13px] font-bold transition-colors ${pathname === '/refills' ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}>
               🔔 {isAdmin ? t('nav_refill') : t('nav_my_refills')}
             </Link>
-            <Link href="/orders" style={{
-              fontSize: '13px',
-              fontWeight: '600',
-              color: pathname === '/orders' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s',
-              whiteSpace: 'nowrap'
-            }}>
+            <Link href="/orders" className={`text-[13px] font-bold transition-colors ${pathname === '/orders' ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}>
               🛒 {isAdmin ? t('nav_orders') : t('nav_my_orders')}
             </Link>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <div className="flex items-center gap-5">
             <button 
               onClick={toggleLanguage}
-              style={{ 
-                background: 'rgba(14, 138, 110, 0.05)', 
-                border: '1px solid rgba(14, 138, 110, 0.15)', 
-                color: '#0E8A6E', 
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '6px 12px',
-                borderRadius: '8px',
-                transition: 'all 0.2s'
-              }}
+              className="bg-primary/5 border border-primary/15 text-primary px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-bold text-sm hover:bg-primary/10 transition-all"
             >
-              <div style={{
-                fontSize: '14px',
-                fontWeight: '700',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}>
-                <span>अ</span>
-                <span style={{ fontSize: '10px', opacity: 0.5 }}>/</span>
-                <span>A</span>
-              </div>
+              <span>अ</span>
+              <span className="text-[10px] opacity-40">/</span>
+              <span>A</span>
             </button>
-            <Link href="/assistant" style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '8px 18px',
-              borderRadius: '100px',
-              background: 'linear-gradient(135deg, #D4A843, #B8860B)',
-              color: '#040F0A',
-              fontSize: '13px',
-              fontWeight: '700',
-              textDecoration: 'none',
-              letterSpacing: '0.3px',
-              boxShadow: '0 4px 16px rgba(212, 168, 67, 0.15)',
-              transition: 'all 0.2s'
-            }}>
+            <Link href="/assistant" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-accent to-[#B8860B] text-pctx-deep text-[13px] font-bold shadow-md shadow-accent/20 hover:scale-105 transition-all">
               👨‍⚕️ {t('nav_assistant')}
             </Link>
-            {user?.isAnonymous ? (
-              <Link href="/login" style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '8px 18px',
-                borderRadius: '100px',
-                border: '1px solid #0E8A6E',
-                color: '#0E8A6E',
-                fontSize: '13px',
-                fontWeight: '700',
-                textDecoration: 'none',
-                transition: 'all 0.2s'
-              }}>
+            {isGuest ? (
+              <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary text-primary text-[13px] font-bold hover:bg-primary/5 transition-all">
                 <LogIn className="h-4 w-4" />
                 Login
               </Link>
             ) : (
               <button 
                 onClick={handleSignOut}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  padding: '8px 18px',
-                  borderRadius: '100px',
-                  border: '1px solid #ef4444',
-                  color: '#ef4444',
-                  fontSize: '13px',
-                  fontWeight: '700',
-                  background: 'transparent',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s'
-                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-destructive text-destructive text-[13px] font-bold hover:bg-destructive/5 transition-all"
               >
                 <LogOut className="h-4 w-4" />
                 Logout
@@ -236,7 +128,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        <div style={{ height: '70px' }}></div>
+        <div className="h-[70px]"></div>
 
         <div className="flex flex-1">
           <AppSidebar className="lg:hidden" />
@@ -248,35 +140,36 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#f0fdf4', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
-                <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyItems: 'center', gap: '12px', marginBottom: '20px', justifyContent: 'center' }}>
-                    <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg, #0E8A6E, #0B5345)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
-                    <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
+              <footer className="bg-green-50/50 border-t border-primary/10 py-12 px-6 text-center text-pctx-forest/60">
+                <div className="max-w-[900px] mx-auto">
+                  <div className="flex items-center justify-center gap-3 mb-5">
+                    <div className="w-10 h-10 bg-gradient-to-br from-primary to-pctx-forest [clip-path:polygon(50%_0%,100%_25%,100%_75%,50%_100%,0%_75%,0%_25%)] flex items-center justify-center text-lg shadow-lg shadow-primary/20">
+                      <Heart className="h-4 w-4 text-white fill-current" />
+                    </div>
+                    <span className="text-xl font-bold text-pctx-forest tracking-tight">Pharma<span className="text-accent">CorTex</span></span>
                   </div>
 
-                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(11, 61, 46, 0.4)' }}>{t('footer_tagline')}</p>
+                  <p className="text-[10px] tracking-[2px] uppercase mb-7 opacity-50">{t('footer_tagline')}</p>
 
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '28px', fontSize: '13px' }}>
-                    <Link href="/" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>{t('nav_home')}</Link>
-                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>About</Link>
-                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Services</Link>
-                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Blog</Link>
-                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Contact</Link>
-                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Privacy Policy</Link>
+                  <div className="flex justify-center gap-6 flex-wrap mb-7 text-[13px]">
+                    <Link href="/" className="hover:text-primary transition-colors">{t('nav_home')}</Link>
+                    <Link href="#" className="hover:text-primary transition-colors">About</Link>
+                    <Link href="#" className="hover:text-primary transition-colors">Services</Link>
+                    <Link href="#" className="hover:text-primary transition-colors">Contact</Link>
+                    <Link href="#" className="hover:text-primary transition-colors">Privacy Policy</Link>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '32px' }}>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>⚡ {t('footer_delivery')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🔒 {t('footer_encryption')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>👨‍⚕️ {t('footer_pharmacist')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🤖 {t('footer_interaction')}</span>
+                  <div className="flex justify-center gap-3 flex-wrap mb-8">
+                    <span className="text-[11px] px-3 py-1 rounded-full border border-primary/15 text-primary">⚡ {t('footer_delivery')}</span>
+                    <span className="text-[11px] px-3 py-1 rounded-full border border-primary/15 text-primary">🔒 {t('footer_encryption')}</span>
+                    <span className="text-[11px] px-3 py-1 rounded-full border border-primary/15 text-primary">👨‍⚕️ {t('footer_pharmacist')}</span>
+                    <span className="text-[11px] px-3 py-1 rounded-full border border-primary/15 text-primary">🤖 {t('footer_interaction')}</span>
                   </div>
 
-                  <div style={{ height: '1px', background: 'rgba(14, 138, 110, 0.08)', marginBottom: '24px' }}></div>
+                  <div className="h-px bg-primary/5 mb-6"></div>
 
-                  <p style={{ fontSize: '12px' }}>© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
-                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(11, 61, 46, 0.3)' }}>{t('footer_disclaimer')}</p>
+                  <p className="text-[12px]">© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
+                  <p className="text-[11px] mt-2 opacity-40">{t('footer_disclaimer')}</p>
                 </div>
               </footer>
             </main>
