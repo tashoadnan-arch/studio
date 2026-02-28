@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -9,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { useToast } from "@/hooks/use-toast"
-import { Eye, EyeOff, ShieldCheck, Pill } from "lucide-react"
+import { Eye, EyeOff, ShieldCheck, Pill, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export default function LoginPage() {
@@ -42,6 +41,12 @@ export default function LoginPage() {
     }
     setIsLoading(true)
     initiateEmailSignIn(auth, email, password)
+      .catch((error: any) => {
+        setIsLoading(false)
+        let message = "Invalid email or password."
+        if (error.code === 'auth/user-not-found') message = "Account not found. Please register first."
+        toast({ variant: "destructive", title: "Sign In Failed", description: message })
+      })
   }
 
   const handleRegister = (e: React.FormEvent) => {
@@ -56,6 +61,10 @@ export default function LoginPage() {
     }
     setIsLoading(true)
     initiateEmailSignUp(auth, email, password)
+      .catch((error: any) => {
+        setIsLoading(false)
+        toast({ variant: "destructive", title: "Registration Failed", description: error.message })
+      })
   }
 
   return (
@@ -72,23 +81,78 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <div className="flex bg-muted/30 p-1 rounded-2xl mb-8">
-            <button onClick={() => setMode('login')} className={cn("flex-1 py-2 rounded-xl text-xs font-bold", mode === 'login' ? "bg-white shadow-sm" : "")}>Sign In</button>
-            <button onClick={() => setMode('register')} className={cn("flex-1 py-2 rounded-xl text-xs font-bold", mode === 'register' ? "bg-white shadow-sm" : "")}>Register</button>
+            <button 
+              onClick={() => { setMode('login'); setIsLoading(false); }} 
+              className={cn("flex-1 py-2 rounded-xl text-xs font-bold transition-all", mode === 'login' ? "bg-white shadow-sm" : "hover:bg-white/50")}
+            >
+              Sign In
+            </button>
+            <button 
+              onClick={() => { setMode('register'); setIsLoading(false); }} 
+              className={cn("flex-1 py-2 rounded-xl text-xs font-bold transition-all", mode === 'register' ? "bg-white shadow-sm" : "hover:bg-white/50")}
+            >
+              Register
+            </button>
           </div>
           <form onSubmit={mode === 'login' ? handleLogin : handleRegister} className="space-y-4">
             {mode === 'register' && (
-              <div className="grid grid-cols-2 gap-4">
-                <Input placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                <Input placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+              <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                <Input placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} />
+                <Input placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} />
               </div>
             )}
-            <Input type="email" placeholder="email@pharmacy.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <div className="relative">
-              <Input type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-3"><Eye className="h-4 w-4" /></button>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input 
+                id="email"
+                type="email" 
+                placeholder="admin@pharmacortex.com" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)} 
+                disabled={isLoading}
+              />
             </div>
-            {mode === 'register' && <Input type="password" placeholder="Confirm Password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />}
-            <Button type="submit" className="w-full h-12" disabled={isLoading}>{isLoading ? "Authenticating..." : mode === 'login' ? "Sign In" : "Register Account"}</Button>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input 
+                  id="password"
+                  type={showPassword ? "text" : "password"} 
+                  placeholder="••••••••" 
+                  value={password} 
+                  onChange={(e) => setPassword(e.target.value)} 
+                  disabled={isLoading}
+                />
+                <button 
+                  type="button" 
+                  onClick={() => setShowPassword(!showPassword)} 
+                  className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            {mode === 'register' && (
+              <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
+                <Input 
+                  id="confirmPassword"
+                  type="password" 
+                  placeholder="••••••••" 
+                  value={confirmPassword} 
+                  onChange={(e) => setConfirmPassword(e.target.value)} 
+                  disabled={isLoading}
+                />
+              </div>
+            )}
+            <Button type="submit" className="w-full h-12 rounded-xl shadow-lg transition-all active:scale-[0.98]" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Authenticating...
+                </>
+              ) : mode === 'login' ? "Sign In" : "Register Account"}
+            </Button>
           </form>
         </CardContent>
         <CardFooter className="justify-center text-xs text-muted-foreground">
