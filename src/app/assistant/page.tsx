@@ -11,7 +11,7 @@ import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-in
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, useMemoFirebase } from "@/firebase"
+import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase"
 import { collection, doc, increment } from "firebase/firestore"
 import { medicines as allMedicines } from "@/lib/inventory-data"
 import { useLanguage } from "@/context/language-context"
