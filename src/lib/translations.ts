@@ -7,8 +7,8 @@ export type Language = 'en' | 'mr';
 
 export const translations = {
   en: {
-    nav_inventory: "Warehouse",
-    nav_home: "Inventory",
+    nav_inventory: "Inventory",
+    nav_home: "Dashboard",
     nav_refill: "Refill Alert",
     nav_orders: "Customer Orders",
     nav_confirmation: "Confirmation",
@@ -64,8 +64,8 @@ export const translations = {
     order_source: "Source",
   },
   mr: {
-    nav_inventory: "वेअरहाऊस",
-    nav_home: "इन्व्हेंटरी",
+    nav_inventory: "इन्व्हेंटरी",
+    nav_home: "डॅशबोर्ड",
     nav_refill: "रिफिल अलर्ट",
     nav_orders: "ग्राहक ऑर्डर्स",
     nav_confirmation: "पुष्टीकरण",
