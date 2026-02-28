@@ -1,7 +1,7 @@
 'use server';
 /**
  * @fileOverview Pharma Doctor - The AI pharmacist assistant for PharmaCorTex.
- * - assess symptoms and recommends medications from verified inventory.
+ * - assesses symptoms and recommends medications from verified inventory.
  * - Formats output to trigger system order confirmation UI.
  */
 
