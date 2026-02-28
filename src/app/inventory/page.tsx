@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Plus, Filter, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Info } from 'lucide-react';
+import { Search, Plus, Filter, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Info, SortAsc, SortDesc } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import {
   Dialog,
@@ -33,12 +35,17 @@ import { useFirestore, useCollection, useDoc, useMemoFirebase, addDocumentNonBlo
 import { collection, doc } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
+type SortField = 'name' | 'price' | 'stock' | 'expiry';
+type SortOrder = 'asc' | 'desc';
+
 export default function ClinicalWarehouse() {
   const { toast } = useToast();
   const db = useFirestore();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
+  const [sortBy, setSortBy] = useState<SortField>("name");
+  const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -75,14 +82,30 @@ export default function ClinicalWarehouse() {
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
-  const filteredData = useMemo(() => medicines.filter(item => {
-    const name = item.name || "";
-    const category = item.category || "";
-    const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         category.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  }), [medicines, searchTerm, categoryFilter]);
+  const filteredAndSortedData = useMemo(() => {
+    let result = medicines.filter(item => {
+      const name = item.name || "";
+      const category = item.category || "";
+      const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                           category.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
+      return matchesSearch && matchesCategory;
+    });
+
+    result.sort((a, b) => {
+      let valA = a[sortBy];
+      let valB = b[sortBy];
+
+      if (typeof valA === 'string') valA = valA.toLowerCase();
+      if (typeof valB === 'string') valB = valB.toLowerCase();
+
+      if (valA < valB) return sortOrder === "asc" ? -1 : 1;
+      if (valA > valB) return sortOrder === "asc" ? 1 : -1;
+      return 0;
+    });
+
+    return result;
+  }, [medicines, searchTerm, categoryFilter, sortBy, sortOrder]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -127,9 +150,23 @@ export default function ClinicalWarehouse() {
     setIsAnalysisOpen(true);
   };
 
+  const toggleSortOrder = () => {
+    setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
+  };
+
   if (!mounted) return null;
 
   const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
+
+  const getSortLabel = (field: SortField) => {
+    switch(field) {
+      case 'name': return 'Name';
+      case 'price': return 'Price';
+      case 'stock': return 'Stock';
+      case 'expiry': return 'Expiry';
+      default: return 'Sort';
+    }
+  }
 
   return (
     <Shell>
@@ -201,10 +238,32 @@ export default function ClinicalWarehouse() {
                 ))}
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
-              <ArrowUpDown className="h-4 w-4 mr-2" />
-              Sort
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
+                  <ArrowUpDown className="h-4 w-4 mr-2" />
+                  Sort: {getSortLabel(sortBy)}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Sort By</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
+                  <DropdownMenuRadioItem value="name" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Product Name</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="price" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Retail Price</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="stock" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Stock Level</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="expiry" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Expiry Date</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="rounded-xl px-3 py-2 my-0.5 cursor-pointer flex items-center justify-between" onClick={toggleSortOrder}>
+                  <div className="flex items-center gap-2">
+                    {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
+                    <span>{sortOrder === 'asc' ? 'Ascending' : 'Descending'}</span>
+                  </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
 
@@ -214,7 +273,7 @@ export default function ClinicalWarehouse() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredData.map((item) => (
+            {filteredAndSortedData.map((item) => (
               <Card key={item.id} className="overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 border-none shadow-sm bg-white rounded-[2.5rem]">
                 <div className="relative h-48 w-full overflow-hidden">
                   <img
