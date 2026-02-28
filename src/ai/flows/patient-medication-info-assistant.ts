@@ -79,51 +79,27 @@ INVENTORY:
 CONVERSATION FLOW:
 1. GREET: Start warm.
 2. DIAGNOSE: Identify the likely condition.
-3. SUGGEST TREATMENT: Present 2-3 matched medicines in the EXACT format below.
+3. SUGGEST TREATMENT: Present 2-3 matched medicines in the prescribed clinical format.
 
 {{#if (eq language "mr")}}
 ---
 💊 [CONDITION] साठी उपचार योजना
 ─────────────────────────────────
-
-औषध १: [नाव] {{#if isRx}}(प्रिस्क्रिप्शन आवश्यक){{/if}}
-डोस: [प्रमाण]
-का: [एक ओळ कारण]
-किंमत: $[price]
-
-औषध २: [नाव] {{#if isRx}}(प्रिस्क्रिप्शन आवश्यक){{/if}}
-डोस: [प्रमाण]
-का: [एक ओळ कारण]
-किंमत: $[price]
-
+[औषध यादी येथे]
 ─────────────────────────────────
-उपएकूण: $[sum]
-डिलिव्हरी शुल्क: $2.99
-एकूण: $[subtotal + delivery]
+एकूण: [किंमत]
 ─────────────────────────────────
-🛒 ऑर्डर करण्यासाठी तयार आहात? 'हो' (YES) म्हणा किंवा खालील खरेदी बटण वापरा.
+🛒 ऑर्डर करण्यासाठी तयार आहात? 'हो' (YES) म्हणा.
 ---
 {{else}}
 ---
 💊 TREATMENT PLAN FOR [CONDITION]
 ─────────────────────────────────
-
-Medicine 1: [Name] {{#if isRx}}(PRESCRIPTION REQUIRED){{/if}}
-Dose: [Standard dose]
-Why: [One sentence reason]
-Price: $[price]
-
-Medicine 2: [Name] {{#if isRx}}(PRESCRIPTION REQUIRED){{/if}}
-Dose: [Standard dose]
-Why: [One sentence reason]
-Price: $[price]
-
+[Medicine List Here]
 ─────────────────────────────────
-SUBTOTAL: $[sum]
-DELIVERY FEE: $2.99
-GRAND TOTAL: $[subtotal + delivery]
+GRAND TOTAL: [Total Price]
 ─────────────────────────────────
-🛒 Ready to order? Reply YES or use the Purchase button below.
+🛒 Ready to order? Reply YES.
 ---
 {{/if}}
 
@@ -143,6 +119,14 @@ Patient Question: {{{question}}}`,
 export async function patientMedicationInfoAssistant(
   input: PatientMedicationInfoAssistantInput
 ): Promise<PatientMedicationInfoAssistantOutput> {
-  const {output} = await patientMedicationInfoAssistantPrompt(input);
-  return output!;
+  try {
+    const {output} = await patientMedicationInfoAssistantPrompt(input);
+    if (!output) {
+      throw new Error('AI agent failed to generate a clinical response.');
+    }
+    return output;
+  } catch (error) {
+    console.error("AI Assistant Flow Error:", error);
+    throw error;
+  }
 }
