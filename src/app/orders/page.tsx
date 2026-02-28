@@ -1,20 +1,46 @@
 
 "use client"
 
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { Shell } from "@/components/layout-shell"
 import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ShoppingCart, Search, Eye, CheckCircle2, Truck, Clock, Loader2, Bot } from "lucide-react"
+import { ShoppingCart, Search, Eye, CheckCircle2, Truck, Clock, Loader2, Bot, Plus } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
+import { useFirestore, useUser, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase"
 import { collection } from "firebase/firestore"
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
+} from "@/components/ui/dialog"
+import { Label } from "@/components/ui/label"
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select"
+import { medicines } from "@/lib/inventory-data"
+import { useToast } from "@/hooks/use-toast"
 
 export default function OrdersPage() {
   const { user } = useUser()
   const db = useFirestore()
+  const { toast } = useToast()
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [customerName, setCustomerName] = useState("")
+  const [selectedMedicineId, setSelectedMedicineId] = useState("")
+  const [quantity, setQuantity] = useState("1")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
@@ -33,15 +59,49 @@ export default function OrdersPage() {
   const allOrders = useMemo(() => {
     const formattedDbOrders = (dbOrders || []).map(order => ({
       id: order.id.substring(0, 8).toUpperCase(),
-      customer: user?.displayName || "Dr. Sarah Smith",
+      customer: order.customerName || user?.displayName || "Dr. Sarah Smith",
       items: Array.isArray(order.items) ? order.items.join(', ') : "AI Consultation Items",
       status: order.status,
       date: new Date(order.orderDate).toLocaleString(),
-      amount: `$${order.totalAmount.toFixed(2)}`,
-      source: "AI Assistant"
+      amount: `$${(order.totalAmount || 0).toFixed(2)}`,
+      source: order.source || "AI Assistant"
     }));
     return [...formattedDbOrders, ...staticOrders];
   }, [dbOrders, user]);
+
+  const handleCreateOrder = () => {
+    if (!db || !user || !selectedMedicineId) return;
+    
+    setIsSubmitting(true)
+    const medicine = medicines.find(m => m.id === selectedMedicineId)
+    const qty = parseInt(quantity) || 1
+    const total = (medicine?.price || 0) * qty
+
+    const ordersRef = collection(db, 'patients', user.uid, 'orders')
+    const orderData = {
+      patientId: user.uid,
+      customerName: customerName || user?.displayName || "Dr. Sarah Smith",
+      orderDate: new Date().toISOString(),
+      status: "Processing",
+      totalAmount: total,
+      items: [medicine?.name || "Unknown Medicine"],
+      source: "Manual Entry"
+    }
+
+    addDocumentNonBlocking(ordersRef, orderData)
+    
+    setTimeout(() => {
+      setIsSubmitting(false)
+      setIsDialogOpen(false)
+      setCustomerName("")
+      setSelectedMedicineId("")
+      setQuantity("1")
+      toast({
+        title: "Order Created",
+        description: `Manual order for ${orderData.customerName} has been recorded.`,
+      })
+    }, 800)
+  }
 
   const getStatusIcon = (status: string) => {
     switch (status) {
@@ -75,7 +135,67 @@ export default function OrdersPage() {
             </h1>
             <p className="text-muted-foreground mt-1">Manage customer orders and prescription fulfillments.</p>
           </div>
-          <Button className="bg-primary text-white hover:bg-primary/90">New Order</Button>
+          
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-primary text-white hover:bg-primary/90">
+                <Plus className="h-4 w-4 mr-2" />
+                New Order
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Create New Order</DialogTitle>
+                <DialogDescription>Manually enter a customer order into the system.</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="customer">Customer Name</Label>
+                  <Input 
+                    id="customer" 
+                    placeholder="e.g. John Doe" 
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                  />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="medicine">Medicine</Label>
+                  <Select value={selectedMedicineId} onValueChange={setSelectedMedicineId}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a medicine" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {medicines.map((med) => (
+                        <SelectItem key={med.id} value={med.id}>
+                          {med.name} - ${med.price.toFixed(2)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="qty">Quantity</Label>
+                  <Input 
+                    id="qty" 
+                    type="number" 
+                    min="1"
+                    value={quantity}
+                    onChange={(e) => setQuantity(e.target.value)}
+                  />
+                </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button 
+                  className="bg-primary text-white" 
+                  onClick={handleCreateOrder}
+                  disabled={isSubmitting || !selectedMedicineId}
+                >
+                  {isSubmitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Create Order"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="relative">
