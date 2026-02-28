@@ -51,8 +51,10 @@ INSTRUCTIONS:
 4. SYSTEM FORMATTING (CRITICAL):
    - For EACH medicine, use this line: "Medicine: [Name] ($[Price])"
    - For Marathi: "औषध: [नाव] ($[किंमत])"
-   - At the end of the recommendation, include: "GRAND TOTAL: $[Amount]"
+   - At the end of the recommendation, include the TOTAL sum.
+   - For English: "GRAND TOTAL: $[Amount]"
    - For Marathi: "एकूण: $[किंमत]"
+   - This "GRAND TOTAL" line is REQUIRED to trigger the purchase system. Do not skip it.
 5. CALL TO ACTION: Ask: "Ready to order? Reply YES to confirm." (Marathi: "ऑर्डर करण्यास तयार आहात? पुष्टी करण्यासाठी 'हो' म्हणा.")
 
 LANGUAGE PROTOCOL:
@@ -72,14 +74,9 @@ Patient Query: {{{question}}}`,
 export async function patientMedicationInfoAssistant(
   input: PatientMedicationInfoAssistantInput
 ): Promise<PatientMedicationInfoAssistantOutput> {
-  try {
-    const { output } = await patientMedicationInfoAssistantPrompt(input);
-    if (!output) {
-      throw new Error('AI agent failed to generate a response.');
-    }
-    return output;
-  } catch (error) {
-    console.error("Pharma Doctor AI Error:", error);
-    throw error;
+  const { output } = await patientMedicationInfoAssistantPrompt(input);
+  if (!output) {
+    throw new Error('AI agent failed to generate a response.');
   }
+  return output;
 }
