@@ -7,8 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Bell, RefreshCw, MessageSquare, Mail, Smartphone, ArrowRight, CheckCircle2, Loader2, AlertTriangle } from "lucide-react"
+import { Bell, RefreshCw, MessageSquare, Mail, Smartphone, ArrowRight, CheckCircle2, Loader2, AlertTriangle, Info } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { Progress } from "@/components/ui/progress"
 import { automatedRefillReminderGeneration } from "@/ai/flows/automated-refill-reminder-generation"
 import { useToast } from "@/hooks/use-toast"
 import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
@@ -27,6 +29,8 @@ export default function RefillsPage() {
   const [remindersSent, setRemindersSent] = useState(142)
   const [scanTime, setScanTime] = useState("")
   const [isRefreshing, setIsRefreshing] = useState(false)
+
+  const DAILY_GOAL = 200;
 
   // Set initial scan time
   useEffect(() => {
@@ -157,7 +161,7 @@ export default function RefillsPage() {
                 <div className={cn("p-3 rounded-xl", criticalCount > 0 ? 'bg-red-500 text-white shadow-lg shadow-red-200' : 'bg-primary text-white shadow-lg shadow-primary/20')}>
                   {criticalCount > 0 ? <AlertTriangle className="h-6 w-6" /> : <Bell className="h-6 w-6" />}
                 </div>
-                <div>
+                <div className="flex-1">
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Critical Alerts</p>
                   <p className={cn("text-3xl font-black", criticalCount > 0 ? 'text-red-600' : 'text-primary')}>
                     {isOrdersLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : criticalCount}
@@ -167,15 +171,36 @@ export default function RefillsPage() {
             </CardContent>
           </Card>
 
-          <Card className="border-none shadow-sm bg-accent/5">
+          <Card className="border-none shadow-sm bg-accent/5 overflow-hidden">
             <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-accent text-white rounded-xl shadow-lg shadow-accent/20">
-                  <CheckCircle2 className="h-6 w-6" />
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-accent text-white rounded-xl shadow-lg shadow-accent/20">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Reminders Sent</p>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Info className="h-3 w-3 text-muted-foreground cursor-help" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p className="text-[10px] w-48 leading-relaxed">Total volume of proactive clinical outreach completed in the current cycle.</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
+                    <p className="text-3xl font-black text-accent">{remindersSent}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Reminders Sent</p>
-                  <p className="text-3xl font-black text-accent">{remindersSent}</p>
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[10px] font-bold text-muted-foreground uppercase">
+                    <span>Goal Progress</span>
+                    <span>{Math.round((remindersSent / DAILY_GOAL) * 100)}%</span>
+                  </div>
+                  <Progress value={(remindersSent / DAILY_GOAL) * 100} className="h-1.5" />
                 </div>
               </div>
             </CardContent>
@@ -194,7 +219,7 @@ export default function RefillsPage() {
                 >
                   <RefreshCw className={cn("h-6 w-6", isRefreshing && "animate-spin")} />
                 </button>
-                <div>
+                <div className="flex-1">
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Last Scanned</p>
                   <p className="text-2xl font-black text-muted-foreground truncate">{scanTime}</p>
                 </div>
