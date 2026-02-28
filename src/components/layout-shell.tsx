@@ -8,7 +8,7 @@ import { useEffect, useState } from "react"
 import { useLanguage } from "@/context/language-context"
 import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from "@/firebase"
 import { doc } from "firebase/firestore"
-import { LogIn, LogOut, Heart, Zap } from "lucide-react"
+import { LogIn, LogOut, Heart } from "lucide-react"
 import { signOut } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
@@ -110,9 +110,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <div className="flex gap-2">
               <Link href="/assistant" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-white text-[13px] font-bold shadow-md hover:scale-105 transition-all">
                 👨‍⚕️ {t('nav_assistant')}
-              </Link>
-              <Link href="/assistant-2" className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-accent to-[#B8860B] text-pctx-deep text-[13px] font-bold shadow-md shadow-accent/20 hover:scale-105 transition-all">
-                <Zap className="h-4 w-4" /> {t('nav_assistant_2')}
               </Link>
             </div>
             {isGuest ? (
