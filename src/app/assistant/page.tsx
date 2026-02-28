@@ -115,7 +115,7 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-120px)] gap-4">
+      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-160px)] gap-4">
         {/* Header Section with Responsive Sizing */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2 shrink-0">
           <div>
