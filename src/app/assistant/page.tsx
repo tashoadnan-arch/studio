@@ -138,22 +138,22 @@ export default function AssistantPage() {
 
         {/* Main Chat Workstation */}
         <Card className="flex-1 flex flex-col overflow-hidden bg-white/90 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border-muted/60 shadow-2xl relative">
-          <CardHeader className="border-b bg-white/95 p-4 md:p-6 z-10 shrink-0">
+          <CardHeader className="border-b bg-white/95 p-2 md:p-3 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="h-8 w-8 md:h-12 md:w-12 rounded-lg md:rounded-2xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                  <Sparkles className="h-4 w-4 md:h-6 md:w-6" />
+                <div className="h-7 w-7 md:h-9 md:w-9 rounded-lg md:rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Sparkles className="h-4 w-4 md:h-5 md:w-5" />
                 </div>
                 <div>
-                  <p className="text-xs md:text-sm font-bold tracking-tight">Pharmacist AI Online</p>
-                  <p className="text-[9px] md:text-[10px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-tighter">
-                    <span className="h-1 w-1 md:h-2 md:w-2 rounded-full bg-green-500 animate-pulse" />
+                  <p className="text-xs font-bold tracking-tight">Pharmacist AI Online</p>
+                  <p className="text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-tighter">
+                    <span className="h-1 w-1 md:h-1.5 md:w-1.5 rounded-full bg-green-500 animate-pulse" />
                     Verified Protocol Active
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[9px] md:text-[11px] tracking-widest px-2 md:px-4 py-1">
-                <ShieldCheck className="h-2.5 w-2.5 md:h-3.5 md:w-3.5 mr-1.5" />
+              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[9px] tracking-widest px-2 py-0.5">
+                <ShieldCheck className="h-2.5 w-2.5 mr-1" />
                 SECURE
               </Badge>
             </div>
