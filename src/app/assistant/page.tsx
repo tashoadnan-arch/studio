@@ -379,6 +379,7 @@ export default function AssistantPage() {
                   onChange={(e) => setInput(e.target.value)}
                   className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
                   disabled={isLoading}
+                  suppressHydrationWarning
                 />
                 <Button 
                   type="submit" 
