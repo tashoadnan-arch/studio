@@ -13,6 +13,7 @@ import { automatedRefillReminderGeneration } from "@/ai/flows/automated-refill-r
 import { useToast } from "@/hooks/use-toast"
 import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
 import { collection } from "firebase/firestore"
+import { cn } from "@/lib/utils"
 
 export default function RefillsPage() {
   const { toast } = useToast()
@@ -25,6 +26,7 @@ export default function RefillsPage() {
   const [isSending, setIsSending] = useState(false)
   const [remindersSent, setRemindersSent] = useState(142)
   const [scanTime, setScanTime] = useState("")
+  const [isRefreshing, setIsRefreshing] = useState(false)
 
   // Set initial scan time
   useEffect(() => {
@@ -111,11 +113,18 @@ export default function RefillsPage() {
   }
 
   const handleManualRefresh = () => {
-    setScanTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
-    toast({
-      title: "Clinical Scan Complete",
-      description: "Patient prescriptions and order history re-analyzed for refill opportunities.",
-    })
+    if (isRefreshing) return;
+    setIsRefreshing(true)
+    
+    // Simulate a clinical scan delay
+    setTimeout(() => {
+      setScanTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
+      setIsRefreshing(false)
+      toast({
+        title: "Clinical Scan Complete",
+        description: "Patient prescriptions and order history re-analyzed for refill opportunities.",
+      })
+    }, 1000)
   }
 
   return (
@@ -129,22 +138,28 @@ export default function RefillsPage() {
             </h1>
             <p className="text-muted-foreground mt-1">Smart identification of patients who need medication refills based on purchase history.</p>
           </div>
-          <Button variant="outline" size="sm" onClick={handleManualRefresh} className="rounded-full gap-2 px-4">
-            <RefreshCw className="h-4 w-4" />
-            Refresh Scan
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={handleManualRefresh} 
+            disabled={isRefreshing}
+            className="rounded-full gap-2 px-4 h-9"
+          >
+            <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
+            {isRefreshing ? "Scanning..." : "Refresh Scan"}
           </Button>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          <Card className={`border-none shadow-sm transition-all ${criticalCount > 0 ? 'bg-red-50 border-red-100' : 'bg-primary/5'}`}>
+          <Card className={cn("border-none shadow-sm transition-all", criticalCount > 0 ? 'bg-red-50 border-red-100' : 'bg-primary/5')}>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className={`p-3 rounded-xl ${criticalCount > 0 ? 'bg-red-500 text-white shadow-lg shadow-red-200' : 'bg-primary text-white shadow-lg shadow-primary/20'}`}>
+                <div className={cn("p-3 rounded-xl", criticalCount > 0 ? 'bg-red-500 text-white shadow-lg shadow-red-200' : 'bg-primary text-white shadow-lg shadow-primary/20')}>
                   {criticalCount > 0 ? <AlertTriangle className="h-6 w-6" /> : <Bell className="h-6 w-6" />}
                 </div>
                 <div>
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Critical Alerts</p>
-                  <p className={`text-3xl font-black ${criticalCount > 0 ? 'text-red-600' : 'text-primary'}`}>
+                  <p className={cn("text-3xl font-black", criticalCount > 0 ? 'text-red-600' : 'text-primary')}>
                     {isOrdersLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : criticalCount}
                   </p>
                 </div>
@@ -169,9 +184,16 @@ export default function RefillsPage() {
           <Card className="border-none shadow-sm bg-muted/40">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-muted text-muted-foreground rounded-xl shadow-sm">
-                  <RefreshCw className="h-6 w-6" />
-                </div>
+                <button 
+                  onClick={handleManualRefresh}
+                  disabled={isRefreshing}
+                  className={cn(
+                    "p-3 bg-muted text-muted-foreground rounded-xl shadow-sm transition-all",
+                    !isRefreshing && "hover:bg-muted/80 cursor-pointer active:scale-95"
+                  )}
+                >
+                  <RefreshCw className={cn("h-6 w-6", isRefreshing && "animate-spin")} />
+                </button>
                 <div>
                   <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Last Scanned</p>
                   <p className="text-2xl font-black text-muted-foreground truncate">{scanTime}</p>
@@ -222,7 +244,7 @@ export default function RefillsPage() {
                     <TableCell className="font-bold px-6 py-4 text-sm">{patient.patient}</TableCell>
                     <TableCell className="px-6 py-4 text-sm text-muted-foreground">{patient.medication}</TableCell>
                     <TableCell className="px-6 py-4">
-                      <Badge variant="secondary" className={patient.daysLeft <= 5 ? "bg-red-100 text-red-700 font-bold border-none" : "bg-amber-100 text-amber-700 font-bold border-none"}>
+                      <Badge variant="secondary" className={cn("font-bold border-none", patient.daysLeft <= 5 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700")}>
                         {patient.daysLeft} days
                       </Badge>
                     </TableCell>
