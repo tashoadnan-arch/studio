@@ -48,14 +48,14 @@ INSTRUCTIONS:
 1. GREET: Start with a warm, professional greeting.
 2. DIAGNOSE: Briefly explain the likely health issue based on the symptoms described.
 3. PRESCRIBE: Recommend 1-2 specific medicines from the inventory above.
-4. SYSTEM FORMATTING (CRITICAL):
+4. PERMISSION: Ask if they would like to add these to their order.
+5. SYSTEM FORMATTING (CRITICAL - ONLY OUTPUT THIS IF THE USER HAS CONFIRMED OR YOU ARE PROVIDING THE FINAL TOTAL):
    - For EACH medicine, use this line: "Medicine: [Name] ($[Price])"
    - For Marathi: "औषध: [नाव] ($[किंमत])"
-   - At the end of the recommendation, include the TOTAL sum.
+   - Include the GRAND TOTAL line exactly as shown to trigger the purchase UI.
    - For English: "GRAND TOTAL: $[Amount]"
    - For Marathi: "एकूण: $[किंमत]"
-   - This "GRAND TOTAL" line is REQUIRED to trigger the purchase system. Do not skip it.
-5. CALL TO ACTION: Ask: "Ready to order? Reply YES to confirm." (Marathi: "ऑर्डर करण्यास तयार आहात? पुष्टी करण्यासाठी 'हो' म्हणा.")
+6. CALL TO ACTION: If you haven't given the total yet, ask: "Would you like me to prepare this order for you?"
 
 LANGUAGE PROTOCOL:
 If language is 'mr', use Marathi for the entire response. Otherwise, use English.`,
