@@ -6,7 +6,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'zkit';
+import { z } from 'genkit';
 
 const PharmaDoctor2InputSchema = z.object({
   question: z.string().describe("The user's query about symptoms or medication."),
