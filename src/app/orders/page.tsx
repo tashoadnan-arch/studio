@@ -33,7 +33,7 @@ export default function OrdersPage() {
   const allOrders = useMemo(() => {
     const formattedDbOrders = (dbOrders || []).map(order => ({
       id: order.id.substring(0, 8).toUpperCase(),
-      customer: "You (AI Patient)",
+      customer: user?.displayName || "Dr. Sarah Smith",
       items: Array.isArray(order.items) ? order.items.join(', ') : "AI Consultation Items",
       status: order.status,
       date: new Date(order.orderDate).toLocaleString(),
@@ -41,7 +41,7 @@ export default function OrdersPage() {
       source: "AI Assistant"
     }));
     return [...formattedDbOrders, ...staticOrders];
-  }, [dbOrders]);
+  }, [dbOrders, user]);
 
   const getStatusIcon = (status: string) => {
     switch (status) {
