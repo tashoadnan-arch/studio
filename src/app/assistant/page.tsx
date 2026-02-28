@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind, ShoppingCart, Mic, MicOff } from "lucide-react"
+import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind, ShoppingCart, Mic, MicOff, Flame, Activity, Zap } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -26,6 +26,9 @@ const STARTER_QUERIES = [
   { text: "Dry cough & fatigue", text_mr: "कोरडा खोकला आणि थकवा", icon: Wind },
   { text: "Allergy symptoms", text_mr: "ऍलर्जीची लक्षणे", icon: Pill },
   { text: "Fever relief", text_mr: "ताप आराम", icon: Thermometer },
+  { text: "Acid reflux", text_mr: "ऍसिड रिफ्लक्स", icon: Flame },
+  { text: "Muscle pain", text_mr: "स्नायू दुखणे", icon: Activity },
+  { text: "Indigestion", text_mr: "अपचन", icon: Zap },
 ]
 
 export default function AssistantPage() {
@@ -292,10 +295,10 @@ export default function AssistantPage() {
           
           <CardContent 
             ref={scrollRef} 
-            className="h-[320px] max-h-[320px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-4 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
+            className="h-[400px] max-h-[400px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-4 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {STARTER_QUERIES.map((query, idx) => (
                   <button
                     key={idx}
