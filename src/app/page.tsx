@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -208,6 +209,10 @@ export default function InventoryDashboard() {
                       <Label htmlFor="productId">{t('table_id')}</Label>
                       <Input id="productId" value={formValues.id} onChange={(e) => setFormValues({...formValues, id: e.target.value})} />
                     </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="pzn">{t('table_pzn')}</Label>
+                      <Input id="pzn" value={formValues.pzn} onChange={(e) => setFormValues({...formValues, pzn: e.target.value})} />
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">{t('table_name')} (English)</Label>
@@ -223,9 +228,13 @@ export default function InventoryDashboard() {
                       <Input id="price" value={formValues.price} onChange={(e) => setFormValues({...formValues, price: e.target.value})} />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="stock">{t('stat_total_units')}</Label>
-                      <Input id="stock" value={formValues.stock} onChange={(e) => setFormValues({...formValues, stock: e.target.value})} />
+                      <Label htmlFor="unit">{t('table_unit')}</Label>
+                      <Input id="unit" value={formValues.unit} onChange={(e) => setFormValues({...formValues, unit: e.target.value})} />
                     </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="stock">{t('stat_total_units')}</Label>
+                    <Input id="stock" value={formValues.stock} onChange={(e) => setFormValues({...formValues, stock: e.target.value})} />
                   </div>
                 </div>
               </ScrollArea>
@@ -260,7 +269,10 @@ export default function InventoryDashboard() {
             <TableHeader className="bg-muted/50">
               <TableRow>
                 <TableHead>{t('table_id')}</TableHead>
+                <TableHead>{t('table_pzn')}</TableHead>
                 <TableHead>{t('table_name')}</TableHead>
+                <TableHead>{t('table_price')}</TableHead>
+                <TableHead>{t('table_unit')}</TableHead>
                 <TableHead>{t('stat_total_units')}</TableHead>
                 <TableHead>{t('table_status')}</TableHead>
               </TableRow>
@@ -268,8 +280,11 @@ export default function InventoryDashboard() {
             <TableBody>
               {filteredData.map((item) => (
                 <TableRow key={item.id} className="hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-mono">{item.id}</TableCell>
+                  <TableCell className="font-mono text-xs">{item.id}</TableCell>
+                  <TableCell className="font-mono text-[10px] text-muted-foreground">{item.pzn}</TableCell>
                   <TableCell className="font-bold">{language === 'mr' ? (item.name_mr || item.name) : item.name}</TableCell>
+                  <TableCell className="font-mono font-bold">${(item.price || 0).toFixed(2)}</TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{item.unit}</TableCell>
                   <TableCell>{item.stock}</TableCell>
                   <TableCell>{getStatusBadge(item.status)}</TableCell>
                 </TableRow>
