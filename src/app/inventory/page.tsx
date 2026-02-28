@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -44,7 +43,7 @@ type SortOrder = 'asc' | 'desc';
 export default function ClinicalWarehouse() {
   const { toast } = useToast();
   const db = useFirestore();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
@@ -58,12 +57,15 @@ export default function ClinicalWarehouse() {
   const [formValues, setFormValues] = useState({
     id: "",
     name: "",
+    name_mr: "",
     pzn: "",
     price: "",
     unit: "",
     stock: "",
     description: "",
-    category: "General"
+    description_mr: "",
+    category: "General",
+    category_mr: "सामान्य"
   });
 
   // State for Full Analysis Modal
@@ -100,8 +102,8 @@ export default function ClinicalWarehouse() {
 
   const filteredAndSortedData = useMemo(() => {
     let result = medicines.filter(item => {
-      const name = item.name || "";
-      const category = item.category || "";
+      const name = language === 'mr' ? item.name_mr : item.name;
+      const category = language === 'mr' ? item.category_mr : item.category;
       const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            category.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
@@ -112,6 +114,11 @@ export default function ClinicalWarehouse() {
       let valA = a[sortBy];
       let valB = b[sortBy];
 
+      if (sortBy === 'name' && language === 'mr') {
+        valA = a.name_mr;
+        valB = b.name_mr;
+      }
+
       if (typeof valA === 'string') valA = valA.toLowerCase();
       if (typeof valB === 'string') valB = valB.toLowerCase();
 
@@ -121,7 +128,7 @@ export default function ClinicalWarehouse() {
     });
 
     return result;
-  }, [medicines, searchTerm, categoryFilter, sortBy, sortOrder]);
+  }, [medicines, searchTerm, categoryFilter, sortBy, sortOrder, language]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -142,16 +149,19 @@ export default function ClinicalWarehouse() {
     const newMedicine = {
       id: formValues.id,
       name: formValues.name,
+      name_mr: formValues.name_mr || formValues.name,
       pzn: formValues.pzn,
       price: priceNum,
       unit: formValues.unit,
       stock: stockNum,
       description: formValues.description,
+      description_mr: formValues.description_mr || formValues.description,
       category: formValues.category,
+      category_mr: formValues.category_mr || formValues.category,
       status: stockNum > 20 ? "In Stock" : stockNum > 0 ? "Low Stock" : "Out of Stock",
       imageId: "medicine-pills",
       lastUpdated: new Date().toISOString(),
-      expiry: "2026-12-31" // Default expiry
+      expiry: "2026-12-31"
     };
 
     const docRef = doc(db, 'medicines', formValues.id);
@@ -163,12 +173,15 @@ export default function ClinicalWarehouse() {
       setFormValues({
         id: "",
         name: "",
+        name_mr: "",
         pzn: "",
         price: "",
         unit: "",
         stock: "",
         description: "",
-        category: "General"
+        description_mr: "",
+        category: "General",
+        category_mr: "सामान्य"
       });
       toast({
         title: "Clinical Record Updated",
@@ -177,28 +190,9 @@ export default function ClinicalWarehouse() {
     }, 800);
   };
 
-  const handleOpenAnalysis = (medicine: Medicine) => {
-    setAnalysisMedicine(medicine);
-    setIsAnalysisOpen(true);
-  };
-
-  const toggleSortOrder = () => {
-    setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc');
-  };
-
   if (!mounted) return null;
 
   const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
-
-  const getSortLabel = (field: SortField) => {
-    switch(field) {
-      case 'name': return t('table_name');
-      case 'price': return t('table_price');
-      case 'stock': return t('stat_total_units');
-      case 'expiry': return 'Expiry';
-      default: return t('sort_label');
-    }
-  }
 
   return (
     <Shell>
@@ -244,12 +238,21 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">{t('table_name')}</Label>
+                    <Label htmlFor="name">{t('table_name')} (English)</Label>
                     <Input 
                       id="name" 
                       placeholder="e.g. Panthenol Spray" 
                       value={formValues.name}
                       onChange={(e) => setFormValues({...formValues, name: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="name_mr">{t('table_name')} (Marathi)</Label>
+                    <Input 
+                      id="name_mr" 
+                      placeholder="उदा. पॅंथेनॉल स्प्रे" 
+                      value={formValues.name_mr}
+                      onChange={(e) => setFormValues({...formValues, name_mr: e.target.value})}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -296,13 +299,23 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="description">{t('table_desc')}</Label>
+                    <Label htmlFor="description">{t('table_desc')} (English)</Label>
                     <Textarea 
                       id="description" 
-                      placeholder="Enter usage, dosage, and indications..." 
-                      className="min-h-[100px]"
+                      placeholder="Enter usage..." 
+                      className="min-h-[80px]"
                       value={formValues.description}
                       onChange={(e) => setFormValues({...formValues, description: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="description_mr">{t('table_desc')} (Marathi)</Label>
+                    <Textarea 
+                      id="description_mr" 
+                      placeholder="वापर प्रविष्ट करा..." 
+                      className="min-h-[80px]"
+                      value={formValues.description_mr}
+                      onChange={(e) => setFormValues({...formValues, description_mr: e.target.value})}
                     />
                   </div>
                 </div>
@@ -331,56 +344,6 @@ export default function ClinicalWarehouse() {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
-                  <Filter className="h-4 w-4 mr-2" />
-                  {t('filter_label')}: {categoryFilter}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">{t('filter_label')}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {categories.map(cat => (
-                  <DropdownMenuCheckboxItem
-                    key={cat}
-                    className="rounded-xl px-3 py-2 my-0.5 cursor-pointer"
-                    checked={categoryFilter === cat}
-                    onCheckedChange={() => setCategoryFilter(cat)}
-                  >
-                    {cat}
-                  </DropdownMenuCheckboxItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
-                  <ArrowUpDown className="h-4 w-4 mr-2" />
-                  {t('sort_label')}: {getSortLabel(sortBy)}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">{t('sort_label')}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
-                  <DropdownMenuRadioItem value="name" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('table_name')}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="price" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('table_price')}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="stock" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('stat_total_units')}</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="expiry" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Expiry Date</DropdownMenuRadioItem>
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="rounded-xl px-3 py-2 my-0.5 cursor-pointer flex items-center justify-between" onClick={toggleSortOrder}>
-                  <div className="flex items-center gap-2">
-                    {sortOrder === 'asc' ? <SortAsc className="h-4 w-4" /> : <SortDesc className="h-4 w-4" />}
-                    <span>{sortOrder === 'asc' ? 'Ascending' : 'Descending'}</span>
-                  </div>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
         </div>
 
         {isLoading ? (
@@ -401,25 +364,22 @@ export default function ClinicalWarehouse() {
                   <div className="absolute top-4 left-4">
                     {getStatusBadge(item.status)}
                   </div>
-                  <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-full text-[10px] font-black tracking-widest text-primary shadow-sm border border-white/20">
-                    ID: {item.id}
-                  </div>
                 </div>
                 
                 <CardHeader className="p-6 pb-2">
-                  <div className="flex justify-between items-start gap-2">
-                    <div className="space-y-1">
-                      <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest text-primary border-primary/20 bg-primary/5 py-0.5 px-2">
-                        {item.category}
-                      </Badge>
-                      <CardTitle className="text-lg font-bold line-clamp-1 text-foreground leading-tight">{item.name}</CardTitle>
-                    </div>
+                  <div className="space-y-1">
+                    <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest text-primary border-primary/20 bg-primary/5 py-0.5 px-2">
+                      {language === 'mr' ? item.category_mr : item.category}
+                    </Badge>
+                    <CardTitle className="text-lg font-bold line-clamp-1 text-foreground leading-tight">
+                      {language === 'mr' ? item.name_mr : item.name}
+                    </CardTitle>
                   </div>
                 </CardHeader>
                 
                 <CardContent className="p-6 pt-0 flex-1 space-y-4">
                   <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed h-8">
-                    {item.description}
+                    {language === 'mr' ? item.description_mr : item.description}
                   </p>
                   
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-muted/20">
@@ -428,27 +388,25 @@ export default function ClinicalWarehouse() {
                       <p className="text-xl font-black text-primary">${item.price.toFixed(2)}</p>
                     </div>
                     <div className="space-y-0.5">
-                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Expiry Date</p>
+                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Expiry</p>
                       <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
                         <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground" />
                         {item.expiry}
                       </div>
                     </div>
                   </div>
-                  
-                  <div className="flex items-center justify-between text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
-                    <span>Pkg: {item.unit}</span>
-                    <span>PZN: {item.pzn}</span>
-                  </div>
                 </CardContent>
                 
                 <CardFooter className="p-6 pt-0">
                   <Button 
                     variant="outline" 
-                    onClick={() => handleOpenAnalysis(item)}
-                    className="w-full rounded-2xl h-11 border-primary/20 hover:bg-primary/5 hover:text-primary text-primary font-black transition-all gap-2 group/btn"
+                    onClick={() => {
+                      setAnalysisMedicine(item);
+                      setIsAnalysisOpen(true);
+                    }}
+                    className="w-full rounded-2xl h-11 border-primary/20 hover:bg-primary/5 hover:text-primary text-primary font-black transition-all gap-2"
                   >
-                    <Info className="h-4 w-4 transition-transform group-hover/btn:rotate-12" />
+                    <Info className="h-4 w-4" />
                     {t('analysis_btn')}
                   </Button>
                 </CardFooter>
@@ -463,7 +421,7 @@ export default function ClinicalWarehouse() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-xl font-headline font-bold">
                 <Info className="h-5 w-5 text-primary" />
-                {t('analysis_btn')}: {analysisMedicine?.name}
+                {t('analysis_btn')}: {language === 'mr' ? analysisMedicine?.name_mr : analysisMedicine?.name}
               </DialogTitle>
               <DialogDescription>
                 Detailed pharmaceutical profile and inventory status.
@@ -471,43 +429,23 @@ export default function ClinicalWarehouse() {
             </DialogHeader>
             {analysisMedicine && (
               <div className="space-y-6 py-4">
-                <div className="aspect-video relative rounded-2xl overflow-hidden border shadow-inner bg-muted/20">
-                   <img 
-                     src={getImageUrl(analysisMedicine.imageId)} 
-                     alt={analysisMedicine.name}
-                     className="w-full h-full object-cover"
-                   />
-                </div>
                 <div className="grid grid-cols-2 gap-6">
                    <div className="space-y-1">
                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Category</p>
-                     <p className="text-sm font-bold text-foreground">{analysisMedicine.category}</p>
+                     <p className="text-sm font-bold text-foreground">
+                       {language === 'mr' ? analysisMedicine.category_mr : analysisMedicine.category}
+                     </p>
                    </div>
                    <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">PZN Number</p>
-                     <p className="text-sm font-mono font-bold text-foreground">{analysisMedicine.pzn}</p>
-                   </div>
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('stat_total_units')}</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Stock</p>
                      <p className="text-sm font-bold text-foreground">{analysisMedicine.stock} {analysisMedicine.unit}</p>
-                   </div>
-                   <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Expiry Window</p>
-                     <p className="text-sm font-bold text-foreground">{analysisMedicine.expiry}</p>
                    </div>
                 </div>
                 <div className="space-y-2">
                   <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('table_desc')}</p>
                   <div className="p-4 bg-muted/30 rounded-2xl text-xs leading-relaxed text-foreground border border-muted/50">
-                    {analysisMedicine.description}
+                    {language === 'mr' ? analysisMedicine.description_mr : analysisMedicine.description}
                   </div>
-                </div>
-                <div className="flex justify-between items-center pt-4 border-t border-muted/20">
-                  <div className="space-y-0.5">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('table_price')}</p>
-                    <p className="text-2xl font-black text-primary">${analysisMedicine.price.toFixed(2)}</p>
-                  </div>
-                  {getStatusBadge(analysisMedicine.status)}
                 </div>
               </div>
             )}

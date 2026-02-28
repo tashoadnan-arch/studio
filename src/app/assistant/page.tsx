@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -24,16 +23,16 @@ interface Message {
 }
 
 const STARTER_QUERIES = [
-  { text: "Dry cough & fatigue", icon: Wind },
-  { text: "Allergy symptoms", icon: Pill },
-  { text: "Fever relief", icon: Thermometer },
+  { text: "Dry cough & fatigue", text_mr: "कोरडा खोकला आणि थकवा", icon: Wind },
+  { text: "Allergy symptoms", text_mr: "ऍलर्जीची लक्षणे", icon: Pill },
+  { text: "Fever relief", text_mr: "ताप आराम", icon: Thermometer },
 ]
 
 export default function AssistantPage() {
   const { toast } = useToast()
   const { user } = useUser()
   const db = useFirestore()
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -41,14 +40,18 @@ export default function AssistantPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const welcome = language === 'mr' 
+      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
+      : "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?"
+    
     setMessages([
       {
         role: "assistant",
-        content: "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?",
+        content: welcome,
         timestamp: new Date()
       }
     ])
-  }, [])
+  }, [language])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -60,7 +63,8 @@ export default function AssistantPage() {
   useEffect(() => {
     const lastMessage = messages[messages.length - 1]
     if (lastMessage?.role === "assistant") {
-      const match = lastMessage.content.match(/GRAND TOTAL: \$([0-9.]+)/)
+      // Regex matches both English and Marathi numerical amounts
+      const match = lastMessage.content.match(/(?:GRAND TOTAL|एकूण): \$([0-9.]+)/i)
       if (match) {
         setGrandTotal(match[1])
       } else {
@@ -91,6 +95,7 @@ export default function AssistantPage() {
 
       const response = await patientMedicationInfoAssistant({ 
         question: messageText,
+        language: language,
         history 
       })
       
@@ -101,15 +106,19 @@ export default function AssistantPage() {
       }
       setMessages(prev => [...prev, aiMessage])
     } catch (error) {
+      const errorMsg = language === 'mr'
+        ? "क्षमस्व, मला त्रुटी आली. कृपया पुन्हा प्रयत्न करा."
+        : "I apologize, but I encountered an error. Please try again or visit our pharmacy."
+        
       const errorMessage: Message = {
         role: "assistant",
-        content: "I apologize, but I encountered an error. Please try again or visit our pharmacy.",
+        content: errorMsg,
         timestamp: new Date()
       }
       setMessages(prev => [...prev, errorMessage])
       toast({
         variant: "destructive",
-        title: "Clinical Protocol Error",
+        title: t('nav_assistant'),
         description: "Failed to connect to the Pharma Doctor agent."
       })
     } finally {
@@ -123,12 +132,11 @@ export default function AssistantPage() {
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
     
-    // Parse items from the AI message
+    // Parse items from the AI message (handles both formats)
     const rawItems = lastAiMessage?.content.split('\n')
-      .filter(l => l.includes('Medicine'))
-      .map(l => l.replace(/Medicine \d+:|Medicine:/, '').trim()) || [];
+      .filter(l => l.includes('Medicine') || l.includes('औषध'))
+      .map(l => l.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').trim()) || [];
 
-    // Create a real order in Firestore
     const ordersRef = collection(db, 'patients', user.uid, 'orders');
     const orderData = {
       patientId: user.uid,
@@ -142,15 +150,18 @@ export default function AssistantPage() {
 
     addDocumentNonBlocking(ordersRef, orderData);
 
-    // Functionality: Deduct stock from Firestore for each item purchased
+    // Update stock levels
     rawItems.forEach(itemString => {
-      // Clean up the string to find a matching medicine name
       const cleanName = itemString.split('(')[0].trim().toLowerCase();
-      const medMatch = allMedicines.find(m => cleanName.includes(m.name.toLowerCase()) || m.name.toLowerCase().includes(cleanName));
+      const medMatch = allMedicines.find(m => 
+        cleanName.includes(m.name.toLowerCase()) || 
+        m.name.toLowerCase().includes(cleanName) ||
+        cleanName.includes(m.name_mr.toLowerCase()) ||
+        m.name_mr.toLowerCase().includes(cleanName)
+      );
       
       if (medMatch) {
         const medRef = doc(db, 'medicines', medMatch.id);
-        // Use non-blocking update to decrement stock by 1
         updateDocumentNonBlocking(medRef, {
           stock: increment(-1),
           lastUpdated: new Date().toISOString()
@@ -159,18 +170,22 @@ export default function AssistantPage() {
     });
 
     toast({
-      title: "Order Processed",
-      description: `Stock has been updated. Your order for $${grandTotal} has been sent for verification.`,
+      title: language === 'mr' ? "ऑर्डर पूर्ण झाली" : "Order Processed",
+      description: `Stock updated. Order for $${grandTotal} sent.`,
     })
-    handleSendMessage("YES - Purchase Confirmed")
-    setGrandTotal(null) // Hide purchase button after transaction
+    handleSendMessage(language === 'mr' ? "हो - खरेदी निश्चित करा" : "YES - Purchase Confirmed")
+    setGrandTotal(null)
   }
 
   const clearChat = () => {
+    const welcome = language === 'mr' 
+      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
+      : "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?"
+
     setMessages([
       {
         role: "assistant",
-        content: "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?",
+        content: welcome,
         timestamp: new Date()
       }
     ])
@@ -209,10 +224,12 @@ export default function AssistantPage() {
                   <Sparkles className="h-3 w-3 md:h-4 md:w-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">Pharmacist AI Online</p>
+                  <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">
+                    {language === 'mr' ? "फार्मासिस्ट एआय ऑनलाइन" : "Pharmacist AI Online"}
+                  </p>
                   <p className="text-[8px] md:text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
                     <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
-                    Verified Protocol Active
+                    {language === 'mr' ? "सक्रिय प्रोटोकॉल" : "Verified Protocol Active"}
                   </p>
                 </div>
               </div>
@@ -232,11 +249,11 @@ export default function AssistantPage() {
                 {STARTER_QUERIES.map((query, idx) => (
                   <button
                     key={idx}
-                    onClick={() => handleSendMessage(query.text)}
+                    onClick={() => handleSendMessage(language === 'mr' ? query.text_mr : query.text)}
                     className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-primary hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold"
                   >
                     <query.icon className="h-3 w-3 text-primary group-hover:text-white" />
-                    {query.text}
+                    {language === 'mr' ? query.text_mr : query.text}
                   </button>
                 ))}
               </div>
@@ -323,7 +340,7 @@ export default function AssistantPage() {
               className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3"
             >
               <ShoppingCart className="h-5 w-5" />
-              Purchase & Confirm Order — ${grandTotal}
+              {language === 'mr' ? "खरेदी करा आणि ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${grandTotal}
             </Button>
           </div>
         )}

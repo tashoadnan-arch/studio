@@ -14,6 +14,7 @@ const PatientMedicationInfoAssistantInputSchema = z.object({
   question: z
     .string()
     .describe("The patient's symptom description or question about medication."),
+  language: z.enum(['en', 'mr']).default('en').describe("The user's preferred language (English or Marathi)."),
   history: z.array(z.object({
     role: z.enum(['user', 'model']),
     content: z.string()
@@ -35,6 +36,11 @@ const patientMedicationInfoAssistantPrompt = ai.definePrompt({
   input: {schema: PatientMedicationInfoAssistantInputSchema},
   output: {schema: PatientMedicationInfoAssistantOutputSchema},
   system: `You are Pharma Doctor — the AI pharmacist assistant for PharmaCorTex, a licensed AI-powered digital pharmacy.
+
+LANGUAGE PROTOCOL:
+The user's preferred language is {{{language}}}. 
+If language is 'mr' (Marathi), you MUST respond entirely in Marathi, including medicine names (transliterated if needed), doses, and the treatment plan structure.
+If language is 'en' (English), respond in English.
 
 IDENTITY:
 Warm, professional, patient-focused. Speak simply and clearly. 
@@ -75,6 +81,29 @@ CONVERSATION FLOW:
 2. DIAGNOSE: Identify the likely condition.
 3. SUGGEST TREATMENT: Present 2-3 matched medicines in the EXACT format below.
 
+{{#if (eq language "mr")}}
+---
+💊 [CONDITION] साठी उपचार योजना
+─────────────────────────────────
+
+औषध १: [नाव] {{#if isRx}}(प्रिस्क्रिप्शन आवश्यक){{/if}}
+डोस: [प्रमाण]
+का: [एक ओळ कारण]
+किंमत: $[price]
+
+औषध २: [नाव] {{#if isRx}}(प्रिस्क्रिप्शन आवश्यक){{/if}}
+डोस: [प्रमाण]
+का: [एक ओळ कारण]
+किंमत: $[price]
+
+─────────────────────────────────
+उपएकूण: $[sum]
+डिलिव्हरी शुल्क: $2.99
+एकूण: $[subtotal + delivery]
+─────────────────────────────────
+🛒 ऑर्डर करण्यासाठी तयार आहात? 'हो' (YES) म्हणा किंवा खालील खरेदी बटण वापरा.
+---
+{{else}}
 ---
 💊 TREATMENT PLAN FOR [CONDITION]
 ─────────────────────────────────
@@ -96,10 +125,10 @@ GRAND TOTAL: $[subtotal + delivery]
 ─────────────────────────────────
 🛒 Ready to order? Reply YES or use the Purchase button below.
 ---
+{{/if}}
 
 SAFETY RULES:
-- If a medicine is marked (RX), clearly state: "Note: One or more items in your plan require a valid prescription."
-- Serious conditions (Chest pain, slurred speech) -> "GO TO EMERGENCY IMMEDIATELY."`,
+- Serious conditions (Chest pain, slurred speech) -> "GO TO EMERGENCY IMMEDIATELY" (or Marathi equivalent).`,
   prompt: `
 {{#if history}}
 History:
