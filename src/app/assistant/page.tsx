@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -11,6 +12,8 @@ import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-in
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
+import { useFirestore, useUser, addDocumentNonBlocking } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 interface Message {
   role: "user" | "assistant"
@@ -26,6 +29,8 @@ const STARTER_QUERIES = [
 
 export default function AssistantPage() {
   const { toast } = useToast()
+  const { user } = useUser()
+  const db = useFirestore()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -110,8 +115,26 @@ export default function AssistantPage() {
   }
 
   const handlePurchase = () => {
+    if (!user || !db) return;
+
+    const total = parseFloat(grandTotal || "0");
+    const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
+    
+    // Create a real order in Firestore
+    const ordersRef = collection(db, 'patients', user.uid, 'orders');
+    const orderData = {
+      patientId: user.uid,
+      orderDate: new Date().toISOString(),
+      status: "Pending Verification",
+      totalAmount: total,
+      items: lastAiMessage?.content.split('\n').filter(l => l.includes('Medicine')).map(l => l.replace('Medicine', '').trim()) || [],
+      source: "AI Assistant"
+    };
+
+    addDocumentNonBlocking(ordersRef, orderData);
+
     toast({
-      title: "Order Initialized",
+      title: "Order Processed",
       description: `Your order for $${grandTotal} has been sent to the pharmacist for verification.`,
     })
     handleSendMessage("YES")

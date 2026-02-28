@@ -1,27 +1,54 @@
 
 "use client"
 
+import { useMemo } from "react"
 import { Shell } from "@/components/layout-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { ShoppingCart, Search, Eye, CheckCircle2, Truck, Clock } from "lucide-react"
+import { ShoppingCart, Search, Eye, CheckCircle2, Truck, Clock, Loader2, Bot } from "lucide-react"
 import { Input } from "@/components/ui/input"
-
-const orders = [
-  { id: "ORD-9281", customer: "John Doe", items: "Amoxicillin 500mg, Paracetamol 500mg", status: "Ready for Pickup", date: "2023-10-24 09:12", amount: "$32.50" },
-  { id: "ORD-9282", customer: "Jane Smith", items: "Lisinopril 10mg", status: "Processing", date: "2023-10-24 10:45", amount: "$15.00" },
-  { id: "ORD-9283", customer: "Michael Brown", items: "Atorvastatin 20mg, Vitamin D3", status: "Delivered", date: "2023-10-23 15:30", amount: "$48.20" },
-  { id: "ORD-9284", customer: "Emily White", items: "Salbutamol Inhaler", status: "Pending", date: "2023-10-24 11:20", amount: "$22.00" },
-]
+import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function OrdersPage() {
+  const { user } = useUser()
+  const db = useFirestore()
+
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'patients', user.uid, 'orders');
+  }, [db, user]);
+
+  const { data: dbOrders, isLoading } = useCollection(ordersQuery);
+
+  const staticOrders = [
+    { id: "ORD-9281", customer: "John Doe", items: "Amoxicillin 500mg, Paracetamol 500mg", status: "Ready for Pickup", date: "2023-10-24 09:12", amount: "$32.50", source: "System" },
+    { id: "ORD-9282", customer: "Jane Smith", items: "Lisinopril 10mg", status: "Processing", date: "2023-10-24 10:45", amount: "$15.00", source: "System" },
+    { id: "ORD-9283", customer: "Michael Brown", items: "Atorvastatin 20mg, Vitamin D3", status: "Delivered", date: "2023-10-23 15:30", amount: "$48.20", source: "System" },
+    { id: "ORD-9284", customer: "Emily White", items: "Salbutamol Inhaler", status: "Pending", date: "2023-10-24 11:20", amount: "$22.00", source: "System" },
+  ]
+
+  const allOrders = useMemo(() => {
+    const formattedDbOrders = (dbOrders || []).map(order => ({
+      id: order.id.substring(0, 8).toUpperCase(),
+      customer: "You (AI Patient)",
+      items: Array.isArray(order.items) ? order.items.join(', ') : "AI Consultation Items",
+      status: order.status,
+      date: new Date(order.orderDate).toLocaleString(),
+      amount: `$${order.totalAmount.toFixed(2)}`,
+      source: "AI Assistant"
+    }));
+    return [...formattedDbOrders, ...staticOrders];
+  }, [dbOrders]);
+
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "Ready for Pickup": return <CheckCircle2 className="h-4 w-4 text-accent" />
       case "Processing": return <Clock className="h-4 w-4 text-amber-500" />
       case "Delivered": return <Truck className="h-4 w-4 text-green-500" />
+      case "Pending Verification": return <Bot className="h-4 w-4 text-primary animate-pulse" />
       default: return <Clock className="h-4 w-4 text-muted-foreground" />
     }
   }
@@ -32,6 +59,7 @@ export default function OrdersPage() {
       case "Processing": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-none">Processing</Badge>
       case "Delivered": return <Badge variant="secondary" className="bg-green-100 text-green-700 border-none">Delivered</Badge>
       case "Pending": return <Badge variant="outline">Pending</Badge>
+      case "Pending Verification": return <Badge variant="secondary" className="bg-primary/10 text-primary border-none">AI Verification</Badge>
       default: return <Badge variant="outline">{status}</Badge>
     }
   }
@@ -66,11 +94,18 @@ export default function OrdersPage() {
                   <TableHead className="font-semibold">Amount</TableHead>
                   <TableHead className="font-semibold">Date</TableHead>
                   <TableHead className="font-semibold">Status</TableHead>
+                  <TableHead className="font-semibold">Source</TableHead>
                   <TableHead className="text-right font-semibold">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {orders.map((order) => (
+                {isLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={8} className="text-center py-10">
+                      <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                    </TableCell>
+                  </TableRow>
+                ) : allOrders.map((order) => (
                   <TableRow key={order.id} className="hover:bg-muted/5 transition-colors">
                     <TableCell className="font-mono text-xs font-semibold text-primary">{order.id}</TableCell>
                     <TableCell className="font-medium">{order.customer}</TableCell>
@@ -82,6 +117,11 @@ export default function OrdersPage() {
                         {getStatusIcon(order.status)}
                         {getStatusBadge(order.status)}
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-[10px] uppercase font-bold">
+                        {order.source}
+                      </Badge>
                     </TableCell>
                     <TableCell className="text-right">
                       <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
