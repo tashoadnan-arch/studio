@@ -8,29 +8,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { 
-  Search, 
   Plus, 
-  Filter, 
-  ArrowUpDown, 
-  Package, 
-  Loader2,
   TrendingUp,
   AlertTriangle,
   Pill,
-  CheckCircle2
+  CheckCircle2,
+  Package,
+  Loader2
 } from 'lucide-react';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuCheckboxItem,
-} from '@/components/ui/dropdown-menu';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -66,15 +54,12 @@ export default function InventoryDashboard() {
   const [formValues, setFormValues] = useState({
     id: "",
     name: "",
-    name_mr: "",
     pzn: "",
     price: "",
     unit: "",
     stock: "",
     description: "",
-    description_mr: "",
-    category: "General",
-    category_mr: "सामान्य"
+    category: "General"
   });
 
   useEffect(() => {
@@ -97,21 +82,16 @@ export default function InventoryDashboard() {
   
   const medicines = medicinesData && medicinesData.length > 0 ? medicinesData : initialMedicines;
 
-  const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
-
   const filteredData = useMemo(() => medicines.filter(item => {
     const name = (language === 'mr' ? item.name_mr : item.name) || "";
-    const category = (language === 'mr' ? item.category_mr : item.category) || "";
-    const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         category.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  }), [medicines, searchTerm, categoryFilter, language]);
+    const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase());
+    return matchesSearch;
+  }), [medicines, searchTerm, language]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">{status}</Badge>;
-      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">{status}</Badge>;
+      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 border-none">{status}</Badge>;
+      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-none">{status}</Badge>;
       case "Out of Stock": return <Badge variant="destructive" className="border-none">{status}</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
@@ -127,15 +107,12 @@ export default function InventoryDashboard() {
     const newMedicine = {
       id: formValues.id,
       name: formValues.name,
-      name_mr: formValues.name_mr || formValues.name,
       pzn: formValues.pzn,
       price: priceNum,
       unit: formValues.unit,
       stock: stockNum,
       description: formValues.description,
-      description_mr: formValues.description_mr || formValues.description,
       category: formValues.category,
-      category_mr: formValues.category_mr || formValues.category,
       status: stockNum > 20 ? "In Stock" : stockNum > 0 ? "Low Stock" : "Out of Stock",
       imageId: "medicine-pills",
       lastUpdated: new Date().toISOString(),
@@ -151,15 +128,12 @@ export default function InventoryDashboard() {
       setFormValues({
         id: "",
         name: "",
-        name_mr: "",
         pzn: "",
         price: "",
         unit: "",
         stock: "",
         description: "",
-        description_mr: "",
-        category: "General",
-        category_mr: "सामान्य"
+        category: "General"
       });
       toast({
         title: "Database Entry Created",
@@ -243,7 +217,7 @@ export default function InventoryDashboard() {
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat) => (
-            <Card key={stat.title} className="border-none shadow-sm bg-card hover:shadow-xl transition-all duration-300 group">
+            <Card key={stat.title} className="border-none shadow-sm bg-card transition-all duration-300 hover:shadow-xl hover:-translate-y-1 group rounded-2xl">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div className={`p-3 bg-muted rounded-2xl transition-colors duration-300 group-hover:bg-primary group-hover:text-white ${stat.color}`}>
@@ -273,7 +247,13 @@ export default function InventoryDashboard() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filteredData.map((item) => (
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-10">
+                    <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                  </TableCell>
+                </TableRow>
+              ) : filteredData.map((item) => (
                 <TableRow key={item.id} className="hover:bg-muted/30 transition-colors">
                   <TableCell className="font-mono text-xs">{item.id}</TableCell>
                   <TableCell className="font-mono text-[10px] text-muted-foreground">{item.pzn}</TableCell>

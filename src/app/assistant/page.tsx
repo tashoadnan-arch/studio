@@ -1,5 +1,4 @@
-
-"use client"
+'use client';
 
 import { useState, useRef, useEffect } from "react"
 import { Shell } from "@/components/layout-shell"

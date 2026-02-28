@@ -1,5 +1,4 @@
-
-"use client"
+'use client';
 
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
@@ -35,7 +34,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(255, 255, 255, 0.9)',
+          background: 'rgba(255, 255, 255, 0.95)',
           backdropFilter: 'blur(20px)',
           borderBottom: '1px solid rgba(14, 138, 110, 0.1)',
           fontFamily: "'Inter', sans-serif"
@@ -67,7 +66,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              📦 {t('nav_home')}
+              🏠 {t('nav_home')}
             </Link>
             <Link href="/inventory" style={{
               fontSize: '13px',
@@ -95,7 +94,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               transition: 'color 0.2s',
               whiteSpace: 'nowrap'
             }}>
-              🛒 {t('nav_orders')} / ✅ {t('nav_confirmation')}
+              🛒 {t('nav_orders')}
             </Link>
           </div>
 
@@ -159,9 +158,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#f0f9f4', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
+              <footer style={{ background: '#f0fdf4', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyItems: 'center', gap: '12px', marginBottom: '20px', justifyContent: 'center' }}>
                     <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg, #0E8A6E, #0B5345)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
                     <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
                   </div>

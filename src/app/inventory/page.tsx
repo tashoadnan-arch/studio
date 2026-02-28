@@ -2,12 +2,12 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { Shell } from '@/components/layout-shell';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Search, Plus, Filter, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Info, SortAsc, SortDesc } from 'lucide-react';
+import { Search, Plus, Filter, ArrowUpDown, Calendar as CalendarIcon, Loader2, Info } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -53,22 +53,17 @@ export default function ClinicalWarehouse() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Form State
   const [formValues, setFormValues] = useState({
     id: "",
     name: "",
-    name_mr: "",
     pzn: "",
     price: "",
     unit: "",
     stock: "",
     description: "",
-    description_mr: "",
-    category: "General",
-    category_mr: "सामान्य"
+    category: "General"
   });
 
-  // State for Full Analysis Modal
   const [analysisMedicine, setAnalysisMedicine] = useState<Medicine | null>(null);
   const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
 
@@ -76,7 +71,6 @@ export default function ClinicalWarehouse() {
     setMounted(true);
   }, []);
 
-  // Resolve image URL from placeholder library
   const getImageUrl = (imageId: string) => {
     const img = PlaceHolderImages.find(p => p.id === imageId);
     return img ? img.imageUrl : "https://picsum.photos/seed/med/400/300";
@@ -103,9 +97,7 @@ export default function ClinicalWarehouse() {
   const filteredAndSortedData = useMemo(() => {
     let result = medicines.filter(item => {
       const name = (language === 'mr' ? item.name_mr : item.name) || "";
-      const category = (language === 'mr' ? item.category_mr : item.category) || "";
-      const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                           category.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = name.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesCategory = categoryFilter === "All" || item.category === categoryFilter;
       return matchesSearch && matchesCategory;
     });
@@ -113,15 +105,8 @@ export default function ClinicalWarehouse() {
     result.sort((a, b) => {
       let valA = a[sortBy];
       let valB = b[sortBy];
-
-      if (sortBy === 'name' && language === 'mr') {
-        valA = a.name_mr || "";
-        valB = b.name_mr || "";
-      }
-
       if (typeof valA === 'string') valA = valA.toLowerCase();
       if (typeof valB === 'string') valB = valB.toLowerCase();
-
       if (valA < valB) return sortOrder === "asc" ? -1 : 1;
       if (valA > valB) return sortOrder === "asc" ? 1 : -1;
       return 0;
@@ -132,8 +117,8 @@ export default function ClinicalWarehouse() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none px-3">In Stock</Badge>;
-      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none px-3">Low Stock</Badge>;
+      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 border-none px-3">In Stock</Badge>;
+      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 border-none px-3">Low Stock</Badge>;
       case "Out of Stock": return <Badge variant="destructive" className="border-none px-3">Out of Stock</Badge>;
       default: return <Badge variant="outline" className="px-3">{status}</Badge>;
     }
@@ -149,15 +134,12 @@ export default function ClinicalWarehouse() {
     const newMedicine = {
       id: formValues.id,
       name: formValues.name,
-      name_mr: formValues.name_mr || formValues.name,
       pzn: formValues.pzn,
       price: priceNum,
       unit: formValues.unit,
       stock: stockNum,
       description: formValues.description,
-      description_mr: formValues.description_mr || formValues.description,
       category: formValues.category,
-      category_mr: formValues.category_mr || formValues.category,
       status: stockNum > 20 ? "In Stock" : stockNum > 0 ? "Low Stock" : "Out of Stock",
       imageId: "medicine-pills",
       lastUpdated: new Date().toISOString(),
@@ -173,15 +155,12 @@ export default function ClinicalWarehouse() {
       setFormValues({
         id: "",
         name: "",
-        name_mr: "",
         pzn: "",
         price: "",
         unit: "",
         stock: "",
         description: "",
-        description_mr: "",
-        category: "General",
-        category_mr: "सामान्य"
+        category: "General"
       });
       toast({
         title: "Clinical Record Updated",
@@ -220,96 +199,42 @@ export default function ClinicalWarehouse() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="productId">{t('table_id')}</Label>
-                      <Input 
-                        id="productId" 
-                        placeholder="e.g. 16066" 
-                        value={formValues.id}
-                        onChange={(e) => setFormValues({...formValues, id: e.target.value})}
-                      />
+                      <Input id="productId" value={formValues.id} onChange={(e) => setFormValues({...formValues, id: e.target.value})} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="pzn">{t('table_pzn')}</Label>
-                      <Input 
-                        id="pzn" 
-                        placeholder="e.g. 04020784" 
-                        value={formValues.pzn}
-                        onChange={(e) => setFormValues({...formValues, pzn: e.target.value})}
-                      />
+                      <Input id="pzn" value={formValues.pzn} onChange={(e) => setFormValues({...formValues, pzn: e.target.value})} />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="name">{t('table_name')}</Label>
-                    <Input 
-                      id="name" 
-                      placeholder="e.g. Panthenol Spray" 
-                      value={formValues.name}
-                      onChange={(e) => setFormValues({...formValues, name: e.target.value})}
-                    />
+                    <Input id="name" value={formValues.name} onChange={(e) => setFormValues({...formValues, name: e.target.value})} />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="price">{t('table_price')} ($)</Label>
-                      <Input 
-                        id="price" 
-                        type="number" 
-                        step="0.01" 
-                        placeholder="0.00" 
-                        value={formValues.price}
-                        onChange={(e) => setFormValues({...formValues, price: e.target.value})}
-                      />
+                      <Input id="price" type="number" step="0.01" value={formValues.price} onChange={(e) => setFormValues({...formValues, price: e.target.value})} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="unit">{t('table_unit')}</Label>
-                      <Input 
-                        id="unit" 
-                        placeholder="e.g. 130 g" 
-                        value={formValues.unit}
-                        onChange={(e) => setFormValues({...formValues, unit: e.target.value})}
-                      />
+                      <Input id="unit" value={formValues.unit} onChange={(e) => setFormValues({...formValues, unit: e.target.value})} />
                     </div>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="stock">{t('stat_total_units')}</Label>
-                      <Input 
-                        id="stock" 
-                        type="number" 
-                        placeholder="0" 
-                        value={formValues.stock}
-                        onChange={(e) => setFormValues({...formValues, stock: e.target.value})}
-                      />
+                      <Input id="stock" type="number" value={formValues.stock} onChange={(e) => setFormValues({...formValues, stock: e.target.value})} />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="category">Category</Label>
-                      <Input 
-                        id="category" 
-                        placeholder="e.g. Skin" 
-                        value={formValues.category}
-                        onChange={(e) => setFormValues({...formValues, category: e.target.value})}
-                      />
+                      <Input id="category" value={formValues.category} onChange={(e) => setFormValues({...formValues, category: e.target.value})} />
                     </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description">{t('table_desc')}</Label>
-                    <Textarea 
-                      id="description" 
-                      placeholder="Enter usage..." 
-                      className="min-h-[80px]"
-                      value={formValues.description}
-                      onChange={(e) => setFormValues({...formValues, description: e.target.value})}
-                    />
                   </div>
                 </div>
               </ScrollArea>
               <DialogFooter className="p-6 bg-muted/20 border-t">
                 <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>{t('btn_cancel')}</Button>
-                <Button 
-                  className="bg-primary text-white rounded-xl px-8" 
-                  onClick={handleAddMedicine} 
-                  disabled={isAdding || !formValues.id || !formValues.name}
-                >
-                  {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Log Medicine"}
-                </Button>
+                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddMedicine} disabled={isAdding}>Log Medicine</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -381,7 +306,7 @@ export default function ClinicalWarehouse() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredAndSortedData.map((item) => (
-              <Card key={item.id} className="overflow-hidden flex flex-col group hover:shadow-xl transition-all duration-300 border-none shadow-sm bg-white rounded-[2.5rem]">
+              <Card key={item.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-xl hover:-translate-y-1 border-none shadow-sm bg-white rounded-[2.5rem]">
                 <div className="relative h-48 w-full overflow-hidden">
                   <img
                     src={getImageUrl(item.imageId)}
@@ -398,10 +323,10 @@ export default function ClinicalWarehouse() {
                   <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
                       <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest text-primary border-primary/20 bg-primary/5 py-0.5 px-2">
-                        {language === 'mr' ? (item.category_mr || item.category) : item.category}
+                        {item.category}
                       </Badge>
                       <span className="text-[9px] font-black text-muted-foreground uppercase tracking-tighter">
-                        {item.stock} {item.unit} available
+                        {item.stock} Units Available
                       </span>
                     </div>
                     <CardTitle className="text-lg font-bold line-clamp-1 text-foreground leading-tight">
@@ -448,7 +373,6 @@ export default function ClinicalWarehouse() {
           </div>
         )}
 
-        {/* Full Analysis Dialog */}
         <Dialog open={isAnalysisOpen} onOpenChange={setIsAnalysisOpen}>
           <DialogContent className="sm:max-w-[500px] rounded-3xl">
             <DialogHeader>
@@ -466,11 +390,11 @@ export default function ClinicalWarehouse() {
                    <div className="space-y-1">
                      <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Category</p>
                      <p className="text-sm font-bold text-foreground">
-                       {language === 'mr' ? (analysisMedicine.category_mr || analysisMedicine.category) : analysisMedicine.category}
+                       {analysisMedicine.category}
                      </p>
                    </div>
                    <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('stat_total_units')}</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Units Available</p>
                      <p className="text-sm font-bold text-foreground">{analysisMedicine.stock} {analysisMedicine.unit}</p>
                    </div>
                 </div>
