@@ -103,7 +103,7 @@ export default function InventoryDashboard() {
   };
 
   const handleAddMedicine = () => {
-    if (!user) return;
+    if (!user || !db) return;
     setIsAdding(true);
     const newMedicine = {
       name: "New Clinical Entry",
@@ -254,6 +254,7 @@ export default function InventoryDashboard() {
                   <TableHead className="font-bold text-foreground">PZN</TableHead>
                   <TableHead className="font-bold text-foreground text-right">Price Rec</TableHead>
                   <TableHead className="font-bold text-foreground">Package Size</TableHead>
+                  <TableHead className="font-bold text-foreground text-center">Units Available</TableHead>
                   <TableHead className="font-bold text-foreground min-w-[300px]">Descriptions</TableHead>
                   <TableHead className="font-bold text-foreground">Status</TableHead>
                 </TableRow>
@@ -266,6 +267,7 @@ export default function InventoryDashboard() {
                     <TableCell className="text-xs font-medium text-muted-foreground">{item.pzn}</TableCell>
                     <TableCell className="text-right font-black text-primary text-sm">${item.price.toFixed(2)}</TableCell>
                     <TableCell className="text-xs font-medium">{item.unit}</TableCell>
+                    <TableCell className="text-sm font-black text-center">{item.stock}</TableCell>
                     <TableCell className="text-xs text-muted-foreground leading-relaxed py-4 max-w-md">
                       {item.description}
                     </TableCell>
