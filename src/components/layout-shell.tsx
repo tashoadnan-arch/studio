@@ -163,7 +163,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#F9FBFA', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
+              <footer style={{ background: '#ECFDF5', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
                   
                   {/* Logo */}
