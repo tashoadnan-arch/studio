@@ -116,9 +116,9 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="max-w-4xl mx-auto w-full flex flex-col min-h-[calc(100vh-140px)] md:min-h-0 h-auto md:h-[80vh] gap-4">
+      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-180px)] gap-4">
         {/* Header Section with Responsive Sizing */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2 shrink-0">
           <div>
             <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 text-foreground">
               <Stethoscope className="h-6 w-6 md:h-8 md:w-8 text-primary" />
@@ -252,7 +252,7 @@ export default function AssistantPage() {
         </Card>
 
         {/* Desktop Footer Disclaimers (Hidden on very small screens or re-arranged) */}
-        <div className="flex flex-col md:flex-row gap-3 md:gap-4 pb-4">
+        <div className="flex flex-col md:flex-row gap-3 md:gap-4 pb-4 shrink-0">
           <div className="flex-1 bg-amber-50/60 p-3 md:p-4 rounded-xl md:rounded-2xl border border-amber-200/50 flex items-start gap-3">
             <AlertCircle className="h-4 w-4 md:h-5 md:w-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
