@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview Pharma Doctor - The AI pharmacist assistant for PharmaCorTex.
@@ -27,7 +26,6 @@ export type PatientMedicationInfoAssistantOutput = z.infer<typeof PatientMedicat
 
 const patientMedicationInfoAssistantPrompt = ai.definePrompt({
   name: 'patientMedicationInfoAssistantPrompt',
-  model: 'googleai/gemini-1.5-flash',
   input: { schema: PatientMedicationInfoAssistantInputSchema },
   output: { schema: PatientMedicationInfoAssistantOutputSchema },
   system: `You are Pharma Doctor — the professional AI pharmacist for PharmaCorTex. 
