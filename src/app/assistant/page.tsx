@@ -1,13 +1,12 @@
-
 "use client"
 
 import { useState, useRef, useEffect } from "react"
 import { Shell } from "@/components/layout-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind } from "lucide-react"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind, ShoppingCart } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -30,6 +29,7 @@ export default function AssistantPage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [grandTotal, setGrandTotal] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -47,6 +47,19 @@ export default function AssistantPage() {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
   }, [messages, isLoading])
+
+  // Extract grand total from assistant message to show purchase button
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1]
+    if (lastMessage?.role === "assistant") {
+      const match = lastMessage.content.match(/GRAND TOTAL: \$([0-9.]+)/)
+      if (match) {
+        setGrandTotal(match[1])
+      } else {
+        setGrandTotal(null)
+      }
+    }
+  }, [messages])
 
   const handleSendMessage = async (text?: string) => {
     const messageText = text || input
@@ -79,13 +92,6 @@ export default function AssistantPage() {
         timestamp: new Date()
       }
       setMessages(prev => [...prev, aiMessage])
-
-      if (response.answer.includes("✅ Order confirmed")) {
-        toast({
-          title: "Order Processed",
-          description: "Your clinical medication matching is successful.",
-        })
-      }
     } catch (error) {
       const errorMessage: Message = {
         role: "assistant",
@@ -103,6 +109,14 @@ export default function AssistantPage() {
     }
   }
 
+  const handlePurchase = () => {
+    toast({
+      title: "Order Initialized",
+      description: `Your order for $${grandTotal} has been sent to the pharmacist for verification.`,
+    })
+    handleSendMessage("YES")
+  }
+
   const clearChat = () => {
     setMessages([
       {
@@ -111,13 +125,14 @@ export default function AssistantPage() {
         timestamp: new Date()
       }
     ])
+    setGrandTotal(null)
   }
 
   return (
     <Shell>
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-4 md:p-5 overflow-x-hidden w-full">
         {/* Header Section */}
-        <div className="w-full max-w-[640px] flex items-center justify-between gap-4 mb-6 shrink-0">
+        <div className="w-full max-w-[640px] flex items-center justify-between gap-4 mb-4 shrink-0">
           <div>
             <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
               <Stethoscope className="h-5 w-5 md:h-6 md:w-6 text-primary" />
@@ -132,12 +147,12 @@ export default function AssistantPage() {
             className="rounded-full gap-2 h-8 text-[10px] md:text-xs border-muted-foreground/20"
           >
             <RefreshCcw className="h-3 w-3" />
-            Reset
+            Reset Consultation
           </Button>
         </div>
 
         {/* Main Chat Workstation */}
-        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl md:rounded-[2rem]">
+        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl">
           <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-3">
@@ -148,7 +163,7 @@ export default function AssistantPage() {
                   <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">Pharmacist AI Online</p>
                   <p className="text-[8px] md:text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
                     <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
-                    Protocol Active
+                    Verified Protocol Active
                   </p>
                 </div>
               </div>
@@ -161,15 +176,15 @@ export default function AssistantPage() {
           
           <CardContent 
             ref={scrollRef} 
-            className="h-[200px] xs:h-[240px] sm:h-[320px] max-h-[320px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-6 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
+            className="h-[320px] max-h-[320px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-4 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
-              <div className="flex flex-wrap gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {STARTER_QUERIES.map((query, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(query.text)}
-                    className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-primary hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold whitespace-nowrap"
+                    className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-primary hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold"
                   >
                     <query.icon className="h-3 w-3 text-primary group-hover:text-white" />
                     {query.text}
@@ -179,8 +194,8 @@ export default function AssistantPage() {
             )}
 
             {messages.map((msg, idx) => (
-              <div key={idx} className={`flex gap-2 md:gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
-                <Avatar className="h-8 w-8 md:h-10 md:w-10 shrink-0 shadow-md">
+              <div key={idx} className={`flex gap-3 md:gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
+                <Avatar className="h-8 w-8 md:h-9 md:w-9 shrink-0 shadow-md">
                   {msg.role === "assistant" ? (
                     <AvatarFallback className="bg-primary text-white">
                       <Sparkles className="h-4 w-4" />
@@ -193,7 +208,7 @@ export default function AssistantPage() {
                 </Avatar>
                 <div className={`flex flex-col space-y-1 max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
                   <div className={cn(
-                    "px-4 py-3 rounded-2xl text-[11px] sm:text-xs md:text-sm leading-relaxed shadow-sm whitespace-pre-wrap",
+                    "px-4 py-3 rounded-2xl text-[12px] sm:text-xs md:text-sm leading-relaxed shadow-sm whitespace-pre-wrap",
                     msg.role === "assistant" 
                     ? "bg-white text-foreground rounded-tl-none border border-muted/30" 
                     : "bg-primary text-white rounded-tr-none font-medium"
@@ -207,8 +222,8 @@ export default function AssistantPage() {
               </div>
             ))}
             {isLoading && (
-              <div className="flex gap-2 md:gap-3">
-                <Avatar className="h-8 w-8 md:h-10 md:w-10 shrink-0">
+              <div className="flex gap-3 md:gap-4">
+                <Avatar className="h-8 w-8 md:h-9 md:w-9 shrink-0">
                   <AvatarFallback className="bg-primary/10 text-primary">
                     <Sparkles className="h-4 w-4 animate-pulse" />
                   </AvatarFallback>
@@ -233,10 +248,10 @@ export default function AssistantPage() {
               }}
             >
               <Input
-                placeholder="Describe your symptoms..."
+                placeholder="Describe symptoms or health concern..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-xs md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
+                className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
                 disabled={isLoading}
               />
               <Button 
@@ -251,20 +266,33 @@ export default function AssistantPage() {
           </CardFooter>
         </Card>
 
+        {/* Dynamic Purchase Button */}
+        {grandTotal && (
+          <div className="w-full max-w-[640px] mt-4 animate-in slide-in-from-top-2 duration-300">
+            <Button 
+              onClick={handlePurchase}
+              className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              Purchase & Confirm Order — ${grandTotal}
+            </Button>
+          </div>
+        )}
+
         {/* Footer Disclaimers */}
-        <div className="w-full max-w-[640px] flex flex-col sm:flex-row gap-3 mt-6 pb-2 shrink-0">
+        <div className="w-full max-w-[640px] flex flex-col md:flex-row gap-4 md:gap-8 mt-6 pb-2 shrink-0">
           <div className="flex-1 bg-amber-50/70 p-4 rounded-xl border border-amber-200/40 flex items-start gap-3">
             <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <p className="text-[9px] font-black text-amber-800 uppercase tracking-widest mb-1">Safety Disclaimer</p>
-              <p className="text-[10px] text-amber-700 leading-snug">Matches clinical inventory only. Emergency? Call 000.</p>
+              <p className="text-[10px] text-amber-700 leading-snug">Pharma Doctor matches symptoms against our verified clinical inventory. Emergency? Call 000 immediately.</p>
             </div>
           </div>
           <div className="flex-1 bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-start gap-3">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Protocol</p>
-              <p className="text-[10px] text-primary/80 leading-snug">Secured with bank-grade encryption & pharmacist oversight.</p>
+              <p className="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Clinical Protocol</p>
+              <p className="text-[10px] text-primary/80 leading-snug">Your data is secured with bank-grade encryption and licensed pharmacist oversight.</p>
             </div>
           </div>
         </div>
