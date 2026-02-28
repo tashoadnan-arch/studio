@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import { useLanguage } from "@/context/language-context"
 import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
 import { doc } from "firebase/firestore"
+import { LogIn } from "lucide-react"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -172,6 +173,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }}>
               👨‍⚕️ {t('nav_assistant')}
             </Link>
+            {user?.isAnonymous && (
+              <Link href="/login" style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '8px 18px',
+                borderRadius: '100px',
+                border: '1px solid #0E8A6E',
+                color: '#0E8A6E',
+                fontSize: '13px',
+                fontWeight: '700',
+                textDecoration: 'none',
+                transition: 'all 0.2s'
+              }}>
+                <LogIn className="h-4 w-4" />
+                Login
+              </Link>
+            )}
           </div>
         </nav>
 

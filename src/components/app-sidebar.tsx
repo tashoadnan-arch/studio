@@ -10,10 +10,12 @@ import {
   Bell,
   Heart,
   LogOut,
-  User
+  User,
+  LogIn
 } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { signOut } from "firebase/auth"
 
 import {
   Sidebar,
@@ -29,14 +31,18 @@ import {
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useLanguage } from "@/context/language-context"
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from "@/firebase"
 import { doc } from "firebase/firestore"
+import { useToast } from "@/hooks/use-toast"
 
 export function AppSidebar({ className }: { className?: string }) {
   const pathname = usePathname()
+  const router = useRouter()
   const { t } = useLanguage()
   const { user } = useUser()
+  const auth = useAuth()
   const db = useFirestore()
+  const { toast } = useToast()
 
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -75,10 +81,27 @@ export function AppSidebar({ className }: { className?: string }) {
   ]
 
   const userInfo = {
-    name: userData?.email?.split('@')[0] || "Guest",
-    email: userData?.email || "",
+    name: user?.isAnonymous ? "Guest" : (userData?.email?.split('@')[0] || "User"),
+    email: user?.email || "anonymous",
     avatar: "https://picsum.photos/seed/user/100/100",
-    role: isAdmin ? "Administrator" : "Patient"
+    role: isAdmin ? "Administrator" : (user?.isAnonymous ? "Guest Visitor" : "Patient")
+  }
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth)
+      toast({
+        title: "Signed Out",
+        description: "You have been successfully signed out of the workstation.",
+      })
+      router.push("/login")
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Sign Out Error",
+        description: "Failed to sign out. Please try again.",
+      })
+    }
   }
 
   return (
@@ -129,18 +152,34 @@ export function AppSidebar({ className }: { className?: string }) {
           </div>
         </div>
         <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
-              <User className="h-4 w-4 mr-2" />
-              <span>Profile</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
-              <LogOut className="h-4 w-4 mr-2" />
-              <span>Sign Out</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+          {!user?.isAnonymous ? (
+            <>
+              <SidebarMenuItem>
+                <SidebarMenuButton className="w-full text-muted-foreground hover:text-foreground">
+                  <User className="h-4 w-4 mr-2" />
+                  <span>Profile</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton 
+                  className="w-full text-destructive hover:text-destructive hover:bg-destructive/10"
+                  onClick={handleSignOut}
+                >
+                  <LogOut className="h-4 w-4 mr-2" />
+                  <span>Sign Out</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </>
+          ) : (
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild className="w-full text-primary font-bold">
+                <Link href="/login">
+                  <LogIn className="h-4 w-4 mr-2" />
+                  <span>Login / Register</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
