@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -80,16 +81,18 @@ export default function LoginPage() {
           <CardDescription>Clinical Workstation Access</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex bg-muted/30 p-1 rounded-2xl mb-8">
+          <div className="flex bg-muted/30 p-1 rounded-2xl mb-8" suppressHydrationWarning>
             <button 
               onClick={() => { setMode('login'); setIsLoading(false); }} 
               className={cn("flex-1 py-2 rounded-xl text-xs font-bold transition-all", mode === 'login' ? "bg-white shadow-sm" : "hover:bg-white/50")}
+              suppressHydrationWarning
             >
               Sign In
             </button>
             <button 
               onClick={() => { setMode('register'); setIsLoading(false); }} 
               className={cn("flex-1 py-2 rounded-xl text-xs font-bold transition-all", mode === 'register' ? "bg-white shadow-sm" : "hover:bg-white/50")}
+              suppressHydrationWarning
             >
               Register
             </button>
@@ -97,8 +100,8 @@ export default function LoginPage() {
           <form onSubmit={mode === 'login' ? handleLogin : handleRegister} className="space-y-4">
             {mode === 'register' && (
               <div className="grid grid-cols-2 gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                <Input placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} />
-                <Input placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} />
+                <Input placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={isLoading} suppressHydrationWarning />
+                <Input placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={isLoading} suppressHydrationWarning />
               </div>
             )}
             <div className="space-y-2">
@@ -110,6 +113,7 @@ export default function LoginPage() {
                 value={email} 
                 onChange={(e) => setEmail(e.target.value)} 
                 disabled={isLoading}
+                suppressHydrationWarning
               />
             </div>
             <div className="space-y-2">
@@ -122,11 +126,13 @@ export default function LoginPage() {
                   value={password} 
                   onChange={(e) => setPassword(e.target.value)} 
                   disabled={isLoading}
+                  suppressHydrationWarning
                 />
                 <button 
                   type="button" 
                   onClick={() => setShowPassword(!showPassword)} 
                   className="absolute right-3 top-2.5 text-muted-foreground hover:text-foreground"
+                  suppressHydrationWarning
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -142,6 +148,7 @@ export default function LoginPage() {
                   value={confirmPassword} 
                   onChange={(e) => setConfirmPassword(e.target.value)} 
                   disabled={isLoading}
+                  suppressHydrationWarning
                 />
               </div>
             )}
