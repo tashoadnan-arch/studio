@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import Image from 'next/image';
 import { 
   Search, 
   Plus, 
@@ -17,7 +18,8 @@ import {
   TrendingUp,
   AlertTriangle,
   Pill,
-  CheckCircle2
+  CheckCircle2,
+  Info
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -37,18 +39,11 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
 import { useFirestore, useCollection, useDoc, useMemoFirebase, addDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function InventoryDashboard() {
   const { toast } = useToast();
@@ -60,7 +55,10 @@ export default function InventoryDashboard() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
-  // Gate the Firestore query by the staff record existence to prevent permission errors
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const staffRef = useMemoFirebase(() => {
     if (!db || !user) return null;
     return doc(db, 'staffMembers', user.uid);
@@ -76,10 +74,6 @@ export default function InventoryDashboard() {
   const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
   
   const medicines = medicinesData && medicinesData.length > 0 ? medicinesData : initialMedicines;
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const categories = useMemo(() => ["All", ...Array.from(new Set(medicines.map(m => m.category)))], [medicines]);
 
@@ -99,6 +93,11 @@ export default function InventoryDashboard() {
       case "Out of Stock": return <Badge variant="destructive" className="border-none">Out of Stock</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
+  };
+
+  const getProductImage = (imageId: string) => {
+    const placeholder = PlaceHolderImages.find(img => img.id === imageId);
+    return placeholder?.imageUrl || "https://picsum.photos/seed/med/600/400";
   };
 
   const handleAddMedicine = () => {
@@ -136,38 +135,10 @@ export default function InventoryDashboard() {
   const outOfStockCount = medicines.filter(m => m.status === "Out of Stock").length;
 
   const stats = [
-    { 
-      title: "Active Inventory", 
-      value: medicines.length, 
-      change: "+2", 
-      trending: "up", 
-      icon: Pill, 
-      color: "text-primary" 
-    },
-    { 
-      title: "Low Stock Items", 
-      value: lowStockCount, 
-      change: lowStockCount > 0 ? "Review Required" : "All Clear", 
-      trending: lowStockCount > 0 ? "none" : "up", 
-      icon: lowStockCount > 0 ? AlertTriangle : CheckCircle2, 
-      color: lowStockCount > 0 ? "text-amber-500" : "text-green-500" 
-    },
-    { 
-      title: "Out of Stock", 
-      value: outOfStockCount, 
-      change: outOfStockCount > 0 ? "Priority 1" : "None", 
-      trending: outOfStockCount > 0 ? "down" : "up", 
-      icon: Package, 
-      color: outOfStockCount > 0 ? "text-destructive" : "text-green-500"
-    },
-    { 
-      title: "Total Units", 
-      value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), 
-      change: "+120", 
-      trending: "up", 
-      icon: TrendingUp, 
-      color: "text-green-600" 
-    },
+    { title: "Active Inventory", value: medicines.length, change: "+2", trending: "up", icon: Pill, color: "text-primary" },
+    { title: "Low Stock Items", value: lowStockCount, change: lowStockCount > 0 ? "Review Required" : "All Clear", trending: lowStockCount > 0 ? "none" : "up", icon: lowStockCount > 0 ? AlertTriangle : CheckCircle2, color: lowStockCount > 0 ? "text-amber-500" : "text-green-500" },
+    { title: "Out of Stock", value: outOfStockCount, change: outOfStockCount > 0 ? "Priority 1" : "None", trending: outOfStockCount > 0 ? "down" : "up", icon: Package, color: outOfStockCount > 0 ? "text-destructive" : "text-green-500" },
+    { title: "Total Units", value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
   ];
 
   const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
@@ -180,37 +151,32 @@ export default function InventoryDashboard() {
             <h1 className="text-4xl font-headline font-bold text-foreground tracking-tight">Inventory Dashboard</h1>
             <p className="text-muted-foreground mt-2 text-lg">Real-time oversight of pharmacy stock and supply chain health.</p>
           </div>
-
-          <div className="flex gap-2">
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" disabled={isLoading}>
-                  <Plus className="h-5 w-5 mr-2" />
-                  Add New Medicine
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Add New Medicine</DialogTitle>
-                  <DialogDescription>
-                    Enter details for the clinical catalog.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="name" className="text-right">Name</Label>
-                    <Input id="name" placeholder="Medicine Name" className="col-span-3" />
-                  </div>
+          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" disabled={isLoading}>
+                <Plus className="h-5 w-5 mr-2" />
+                Add New Medicine
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Add New Medicine</DialogTitle>
+                <DialogDescription>Enter details for the clinical catalog.</DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="name" className="text-right">Name</Label>
+                  <Input id="name" placeholder="Medicine Name" className="col-span-3" />
                 </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                  <Button className="bg-primary text-white" onClick={handleAddMedicine} disabled={isAdding}>
-                    {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Add to Inventory"}
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
+              </div>
+              <DialogFooter>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button className="bg-primary text-white" onClick={handleAddMedicine} disabled={isAdding}>
+                  {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Add to Inventory"}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -232,86 +198,102 @@ export default function InventoryDashboard() {
           ))}
         </div>
 
-        <div className="bg-white/50 backdrop-blur-sm p-6 rounded-[2.5rem] border border-white/20 shadow-xl shadow-black/[0.02] overflow-hidden">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
-            <div className="relative w-full md:max-w-md">
-              <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
-              <Input
-                placeholder="Search clinical medications..."
-                className="pl-11 h-12 bg-white border-none shadow-inner rounded-2xl"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <div className="flex items-center gap-3 w-full md:w-auto">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
-                    <Filter className="h-4 w-4 mr-2" />
-                    Category: {categoryFilter}
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                  <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Filter</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  {categories.map(cat => (
-                    <DropdownMenuCheckboxItem
-                      key={cat}
-                      className="rounded-xl px-3 py-2 my-0.5"
-                      checked={categoryFilter === cat}
-                      onCheckedChange={() => setCategoryFilter(cat)}
-                    >
-                      {cat}
-                    </DropdownMenuCheckboxItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
-                <ArrowUpDown className="h-4 w-4 mr-2" />
-                Sort
-              </Button>
-            </div>
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="relative w-full md:max-w-md">
+            <Search className="absolute left-3.5 top-3.5 h-5 w-5 text-muted-foreground" />
+            <Input
+              placeholder="Search clinical medications..."
+              className="pl-11 h-12 bg-white border-none shadow-inner rounded-2xl"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
           </div>
-
-          <div className="overflow-x-auto rounded-2xl border bg-white/40">
-            {isLoading ? (
-              <div className="flex justify-center py-20">
-                <Loader2 className="h-8 w-8 text-primary animate-spin" />
-              </div>
-            ) : (
-              <Table>
-                <TableHeader className="bg-muted/50">
-                  <TableRow className="hover:bg-transparent border-b">
-                    <TableHead className="font-bold text-foreground py-4">Product ID</TableHead>
-                    <TableHead className="font-bold text-foreground py-4">Product Name</TableHead>
-                    <TableHead className="font-bold text-foreground py-4">PZN</TableHead>
-                    <TableHead className="font-bold text-foreground py-4 text-right">Price Rec</TableHead>
-                    <TableHead className="font-bold text-foreground py-4">Package Size</TableHead>
-                    <TableHead className="font-bold text-foreground py-4 min-w-[300px]">Descriptions</TableHead>
-                    <TableHead className="font-bold text-foreground py-4">Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredData.map((item) => (
-                    <TableRow key={item.id} className="border-b border-muted/20 hover:bg-white transition-colors">
-                      <TableCell className="font-mono text-[10px] font-bold text-primary">{item.id}</TableCell>
-                      <TableCell className="font-bold text-sm min-w-[200px]">{item.name}</TableCell>
-                      <TableCell className="text-xs font-medium text-muted-foreground">{item.pzn}</TableCell>
-                      <TableCell className="text-right font-black text-primary text-sm">${item.price.toFixed(2)}</TableCell>
-                      <TableCell className="text-xs font-medium">{item.unit}</TableCell>
-                      <TableCell className="text-xs text-muted-foreground leading-relaxed py-4 max-w-md">
-                        {item.description}
-                      </TableCell>
-                      <TableCell>
-                        {getStatusBadge(item.status)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
+                  <Filter className="h-4 w-4 mr-2" />
+                  Category: {categoryFilter}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Filter</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {categories.map(cat => (
+                  <DropdownMenuCheckboxItem
+                    key={cat}
+                    className="rounded-xl px-3 py-2 my-0.5"
+                    checked={categoryFilter === cat}
+                    onCheckedChange={() => setCategoryFilter(cat)}
+                  >
+                    {cat}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
+              <ArrowUpDown className="h-4 w-4 mr-2" />
+              Sort
+            </Button>
           </div>
         </div>
+
+        {isLoading ? (
+          <div className="flex justify-center py-20">
+            <Loader2 className="h-8 w-8 text-primary animate-spin" />
+          </div>
+        ) : (
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredData.map((item) => (
+              <Card key={item.id} className="group overflow-hidden border-none shadow-md hover:shadow-xl transition-all duration-300 bg-white rounded-[2rem]">
+                <div className="relative h-48 w-full overflow-hidden bg-muted">
+                  <Image
+                    src={getProductImage(item.imageId)}
+                    alt={item.name}
+                    fill
+                    className="object-cover transition-transform duration-500 group-hover:scale-110"
+                    data-ai-hint={PlaceHolderImages.find(img => img.id === item.imageId)?.imageHint || "medicine"}
+                  />
+                  <div className="absolute top-4 right-4 flex flex-col gap-2">
+                    {getStatusBadge(item.status)}
+                    <Badge className="bg-white/90 text-primary border-none backdrop-blur-sm font-bold shadow-sm">{item.category}</Badge>
+                  </div>
+                </div>
+                <CardHeader className="pb-2">
+                  <div className="flex justify-between items-start gap-2">
+                    <CardTitle className="text-lg font-bold line-clamp-1">{item.name}</CardTitle>
+                    <span className="text-primary font-black text-lg">${item.price.toFixed(2)}</span>
+                  </div>
+                  <CardDescription className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                    <span className="bg-primary/5 px-2 py-0.5 rounded text-primary">ID: {item.id}</span>
+                    <span className="bg-muted px-2 py-0.5 rounded">PZN: {item.pzn}</span>
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="pb-4">
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed h-8">
+                    {item.description}
+                  </p>
+                  <div className="mt-4 flex items-center justify-between text-xs font-bold border-t pt-4">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <Package className="h-3.5 w-3.5" />
+                      {item.stock} {item.unit}
+                    </div>
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <CalendarIcon className="h-3.5 w-3.5" />
+                      Exp: {item.expiry}
+                    </div>
+                  </div>
+                </CardContent>
+                <CardFooter className="pt-0">
+                  <Button variant="secondary" className="w-full bg-primary/5 text-primary hover:bg-primary hover:text-white border-none rounded-xl font-bold transition-all">
+                    <Info className="h-4 w-4 mr-2" />
+                    Full Analysis
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
     </Shell>
   );
