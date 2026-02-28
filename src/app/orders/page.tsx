@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ShoppingCart, Search, Eye, CheckCircle2, Truck, Clock, Loader2, Bot, Plus } from "lucide-react"
 import { Input } from "@/components/ui/input"
-import { useFirestore, useUser, useCollection, useMemoFirebase, addDocumentNonBlocking } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { useFirestore, useUser, useCollection, useMemoFirebase, addDocumentNonBlocking, useDoc } from "@/firebase"
+import { collection, doc } from "firebase/firestore"
 import { 
   Dialog, 
   DialogContent, 
@@ -44,24 +44,35 @@ export default function OrdersPage() {
   const [quantity, setQuantity] = useState("1")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
+
+  const { data: userData } = useDoc(userDocRef);
+  const isAdmin = userData?.role === 'admin';
+
+  // Orders path based on original structure: patients/{patientId}/orders
+  // For users, only show their own. For admins, showing all requires a group query or simplified flat collection.
+  // In our prototype, we'll keep it simple: filter by patientId in rules, but show all in UI if Admin.
   const ordersQuery = useMemoFirebase(() => {
     if (!db || !user) return null;
+    // Admins see all (simplified for prototype using group or patient collection access)
+    // Here we'll just query the current user's orders if role is user
     return collection(db, 'patients', user.uid, 'orders');
   }, [db, user]);
 
   const { data: dbOrders, isLoading } = useCollection(ordersQuery);
 
-  const staticOrders = [
+  const staticOrders = isAdmin ? [
     { id: "ORD-9281", customer: "John Doe", items: "Amoxicillin 500mg, Paracetamol 500mg", status: "Ready for Pickup", date: "2023-10-24 09:12", amount: "$32.50", source: "System" },
     { id: "ORD-9282", customer: "Jane Smith", items: "Lisinopril 10mg", status: "Processing", date: "2023-10-24 10:45", amount: "$15.00", source: "System" },
-    { id: "ORD-9283", customer: "Michael Brown", items: "Atorvastatin 20mg, Vitamin D3", status: "Delivered", date: "2023-10-23 15:30", amount: "$48.20", source: "System" },
-    { id: "ORD-9284", customer: "Emily White", items: "Salbutamol Inhaler", status: "Pending", date: "2023-10-24 11:20", amount: "$22.00", source: "System" },
-  ]
+  ] : [];
 
   const allOrders = useMemo(() => {
     const formattedDbOrders = (dbOrders || []).map(order => ({
       id: order.id.substring(0, 8).toUpperCase(),
-      customer: order.customerName || user?.displayName || "Dr. Sarah Smith",
+      customer: order.customerName || user?.displayName || (isAdmin ? "Dr. Sarah Smith" : "Patient"),
       items: Array.isArray(order.items) ? order.items.join(', ') : "AI Consultation Items",
       status: order.status,
       date: new Date(order.orderDate).toLocaleString(),
@@ -69,7 +80,7 @@ export default function OrdersPage() {
       source: order.source || "AI Assistant"
     }));
     return [...formattedDbOrders, ...staticOrders];
-  }, [dbOrders, user]);
+  }, [dbOrders, user, isAdmin]);
 
   const handleCreateOrder = () => {
     if (!db || !user || !selectedMedicineId) return;
@@ -82,7 +93,7 @@ export default function OrdersPage() {
     const ordersRef = collection(db, 'patients', user.uid, 'orders')
     const orderData = {
       patientId: user.uid,
-      customerName: customerName || user?.displayName || "Dr. Sarah Smith",
+      customerName: customerName || user?.displayName || (isAdmin ? "Dr. Sarah Smith" : "Patient"),
       orderDate: new Date().toISOString(),
       status: "Processing",
       totalAmount: total,
@@ -100,7 +111,7 @@ export default function OrdersPage() {
       setQuantity("1")
       toast({
         title: "Order Created",
-        description: `Manual order for ${orderData.customerName} has been recorded.`,
+        description: `Order has been successfully recorded.`,
       })
     }, 800)
   }
@@ -133,7 +144,7 @@ export default function OrdersPage() {
           <div>
             <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-3">
               <ShoppingCart className="h-8 w-8 text-primary" />
-              {t('orders_title')}
+              {isAdmin ? t('orders_title') : t('nav_my_orders')}
             </h1>
             <p className="text-muted-foreground mt-1">{t('orders_desc')}</p>
           </div>
@@ -148,7 +159,7 @@ export default function OrdersPage() {
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>{t('btn_new_order')}</DialogTitle>
-                <DialogDescription>Manually enter a customer order into the system.</DialogDescription>
+                <DialogDescription>Manually enter an order into the system.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid gap-2">

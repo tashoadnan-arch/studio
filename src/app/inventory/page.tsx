@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -6,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/componen
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Search, Plus, Filter, ArrowUpDown, Calendar as CalendarIcon, Loader2, Info } from 'lucide-react';
 import {
   DropdownMenu,
@@ -76,17 +76,18 @@ export default function ClinicalWarehouse() {
     return img ? img.imageUrl : "https://picsum.photos/seed/med/400/300";
   };
 
-  const staffRef = useMemoFirebase(() => {
-    if (!db || !user) return null;
-    return doc(db, 'staffMembers', user.uid);
-  }, [db, user]);
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
 
-  const { data: staffData, isLoading: isStaffLoading } = useDoc(staffRef);
+  const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
+  const isAdmin = userData?.role === 'admin';
 
   const medicinesQuery = useMemoFirebase(() => {
-    if (!db || !user || !staffData) return null;
+    if (!db || !user) return null;
     return collection(db, 'medicines');
-  }, [db, user, staffData]);
+  }, [db, user]);
 
   const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
   
@@ -125,7 +126,7 @@ export default function ClinicalWarehouse() {
   };
 
   const handleAddMedicine = () => {
-    if (!user || !db || !formValues.id || !formValues.name) return;
+    if (!isAdmin || !user || !db || !formValues.id || !formValues.name) return;
     setIsAdding(true);
     
     const stockNum = parseInt(formValues.stock) || 0;
@@ -171,7 +172,7 @@ export default function ClinicalWarehouse() {
 
   if (!mounted) return null;
 
-  const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
+  const isLoading = isAuthLoading || isUserLoading || (isCollectionLoading && medicines.length === 0);
 
   return (
     <Shell>
@@ -182,62 +183,64 @@ export default function ClinicalWarehouse() {
             <p className="text-muted-foreground mt-1">{t('warehouse_desc')}</p>
           </div>
 
-          <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-primary text-white hover:bg-primary/90 rounded-2xl h-11 px-6 shadow-lg shadow-primary/20" disabled={isLoading}>
-                <Plus className="h-4 w-4 mr-2" />
-                {t('btn_add_record')}
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[550px] rounded-3xl p-0 overflow-hidden">
-              <DialogHeader className="p-6 pb-0">
-                <DialogTitle className="text-2xl font-bold">{t('btn_add_record')}</DialogTitle>
-                <DialogDescription>Log a new product into the inventory hub.</DialogDescription>
-              </DialogHeader>
-              <ScrollArea className="max-h-[70vh] p-6">
-                <div className="grid gap-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="productId">{t('table_id')}</Label>
-                      <Input id="productId" value={formValues.id} onChange={(e) => setFormValues({...formValues, id: e.target.value})} />
+          {isAdmin && (
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-primary text-white hover:bg-primary/90 rounded-2xl h-11 px-6 shadow-lg shadow-primary/20" disabled={isLoading}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  {t('btn_add_record')}
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[550px] rounded-3xl p-0 overflow-hidden">
+                <DialogHeader className="p-6 pb-0">
+                  <DialogTitle className="text-2xl font-bold">{t('btn_add_record')}</DialogTitle>
+                  <DialogDescription>Log a new product into the inventory hub.</DialogDescription>
+                </DialogHeader>
+                <ScrollArea className="max-h-[70vh] p-6">
+                  <div className="grid gap-6">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="productId">{t('table_id')}</Label>
+                        <Input id="productId" value={formValues.id} onChange={(e) => setFormValues({...formValues, id: e.target.value})} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="pzn">{t('table_pzn')}</Label>
+                        <Input id="pzn" value={formValues.pzn} onChange={(e) => setFormValues({...formValues, pzn: e.target.value})} />
+                      </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="pzn">{t('table_pzn')}</Label>
-                      <Input id="pzn" value={formValues.pzn} onChange={(e) => setFormValues({...formValues, pzn: e.target.value})} />
+                      <Label htmlFor="name">{t('table_name')}</Label>
+                      <Input id="name" value={formValues.name} onChange={(e) => setFormValues({...formValues, name: e.target.value})} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="price">{t('table_price')} ($)</Label>
+                        <Input id="price" type="number" step="0.01" value={formValues.price} onChange={(e) => setFormValues({...formValues, price: e.target.value})} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="unit">{t('table_unit')}</Label>
+                        <Input id="unit" value={formValues.unit} onChange={(e) => setFormValues({...formValues, unit: e.target.value})} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="stock">{t('stat_total_units')}</Label>
+                        <Input id="stock" type="number" value={formValues.stock} onChange={(e) => setFormValues({...formValues, stock: e.target.value})} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="category">Category</Label>
+                        <Input id="category" value={formValues.category} onChange={(e) => setFormValues({...formValues, category: e.target.value})} />
+                      </div>
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="name">{t('table_name')}</Label>
-                    <Input id="name" value={formValues.name} onChange={(e) => setFormValues({...formValues, name: e.target.value})} />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="price">{t('table_price')} ($)</Label>
-                      <Input id="price" type="number" step="0.01" value={formValues.price} onChange={(e) => setFormValues({...formValues, price: e.target.value})} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="unit">{t('table_unit')}</Label>
-                      <Input id="unit" value={formValues.unit} onChange={(e) => setFormValues({...formValues, unit: e.target.value})} />
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="stock">{t('stat_total_units')}</Label>
-                      <Input id="stock" type="number" value={formValues.stock} onChange={(e) => setFormValues({...formValues, stock: e.target.value})} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="category">Category</Label>
-                      <Input id="category" value={formValues.category} onChange={(e) => setFormValues({...formValues, category: e.target.value})} />
-                    </div>
-                  </div>
-                </div>
-              </ScrollArea>
-              <DialogFooter className="p-6 bg-muted/20 border-t">
-                <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>{t('btn_cancel')}</Button>
-                <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddMedicine} disabled={isAdding}>Log Medicine</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+                </ScrollArea>
+                <DialogFooter className="p-6 bg-muted/20 border-t">
+                  <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>{t('btn_cancel')}</Button>
+                  <Button className="bg-primary text-white rounded-xl px-8" onClick={handleAddMedicine} disabled={isAdding}>Log Medicine</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">

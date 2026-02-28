@@ -1,110 +1,44 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * PHARMACY MANAGEMENT SYSTEM SECURITY RULES
-     * 
-     * Core Philosophy:
-     * This ruleset implements a strict Role-Based Access Control (RBAC) model. The source of truth
-     * for authorization is the `/staffMembers` collection, where each document ID corresponds to 
-     * a Firebase Authentication UID. Access to clinical, inventory, and order data is restricted 
-     * to authenticated staff members based on roles (Admin, Pharmacist, PharmacyTechnician).
-     */
-
-    // --- HELPER FUNCTIONS ---
-
+    
     function isSignedIn() {
       return request.auth != null;
     }
-
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+    
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Retrieves the staff document for the currently authenticated user
-    function getStaffData() {
-      return get(/databases/$(database)/documents/staffMembers/$(request.auth.uid)).data;
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isOwner(uid) || isAdmin();
     }
 
-    // Checks if the user exists in the staffMembers collection
-    function isStaffMember() {
-      return isSignedIn() && exists(/databases/$(database)/documents/staffMembers/$(request.auth.uid));
-    }
-
-    // Validates if the user has a specific role
-    function hasRole(roles) {
-      return isStaffMember() && getStaffData().role in roles;
-    }
-
-    function isAdmin() {
-      return hasRole(['Admin']);
-    }
-
-    function isClinicalStaff() {
-      return hasRole(['Admin', 'Pharmacist']);
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Rules for the StaffMember collection. ID must match Auth UID.
-     */
-    match /staffMembers/{staffMemberId} {
-      allow get: if isSignedIn();
-      allow list: if isAdmin();
-      allow create: if isOwner(staffMemberId) && request.resource.data.id == staffMemberId;
-      allow update: if (isOwner(staffMemberId) || isAdmin()) && resource != null;
-      allow delete: if isAdmin() && resource != null;
-    }
-
-    /**
-     * @description Rules for Patient profiles. Restricted to staff access.
-     */
-    match /patients/{patientId} {
-      allow get, list: if isStaffMember();
-      allow create: if isStaffMember() && request.resource.data.id == patientId;
-      allow update: if isStaffMember() && resource != null;
-      allow delete: if isAdmin() && resource != null;
-
-      match /prescriptions/{prescriptionId} {
-        allow get, list: if isStaffMember();
-        allow create: if isStaffMember() && request.resource.data.patientId == patientId;
-        allow update: if isStaffMember() && resource != null && request.resource.data.patientId == resource.data.patientId;
-        allow delete: if isClinicalStaff() && resource != null;
-
-        match /refillAlerts/{refillAlertId} {
-          allow read: if isStaffMember();
-          allow create: if isStaffMember() && request.resource.data.prescriptionId == prescriptionId;
-          allow update: if isStaffMember() && resource != null;
-          allow delete: if isStaffMember() && resource != null;
-        }
-      }
-
-      match /orders/{orderId} {
-        allow get, list: if isStaffMember();
-        allow create: if isStaffMember() && request.resource.data.patientId == patientId;
-        allow update: if isStaffMember() && resource != null && request.resource.data.patientId == resource.data.patientId;
-        allow delete: if isAdmin() && resource != null;
-
-        match /orderItems/{orderItemId} {
-          allow read: if isStaffMember();
-          allow create: if isStaffMember() && request.resource.data.orderId == orderId;
-          allow update: if isStaffMember() && resource != null;
-          allow delete: if isStaffMember() && resource != null;
-        }
-      }
-    }
-
-    /**
-     * @description Pharmacy medicine inventory.
-     * Permission fix: Ensure staff check is robust for the prototype bootstrapping.
-     */
     match /medicines/{medicineId} {
-      allow get, list: if isStaffMember();
-      allow create: if isClinicalStaff() || (isSignedIn() && !exists(/databases/$(database)/documents/medicines/$(medicineId)));
-      allow update: if isClinicalStaff() && resource != null;
-      allow delete: if isAdmin() && resource != null;
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /patients/{patientId}/orders/{orderId} {
+      allow read: if isAdmin() || isOwner(patientId);
+      allow create: if isOwner(patientId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /refillAlerts/{alertId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.patientId == request.auth.uid);
+      allow write: if isAdmin();
     }
   }
 }

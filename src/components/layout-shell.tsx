@@ -1,24 +1,51 @@
+
 'use client';
 
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/app-sidebar"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useLanguage } from "@/context/language-context"
+import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { doc } from "firebase/firestore"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const [mounted, setMounted] = useState(false)
   const { toggleLanguage, t } = useLanguage()
+  const { user } = useUser()
+  const db = useFirestore()
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
+
+  const { data: userData, isLoading: isRoleLoading } = useDoc(userDocRef);
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
+  // Route Guard Logic
+  useEffect(() => {
+    if (mounted && !isRoleLoading && userData) {
+      const isAdmin = userData.role === 'admin';
+      const adminRoutes = ['/', '/dashboard']; // Root is dashboard
+      
+      if (!isAdmin && adminRoutes.includes(pathname)) {
+        router.push('/assistant');
+      }
+    }
+  }, [mounted, isRoleLoading, userData, pathname, router]);
+
   if (!mounted) {
     return null
   }
+
+  const isAdmin = userData?.role === 'admin';
 
   return (
     <SidebarProvider defaultOpen={false}>
@@ -59,15 +86,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-            <Link href="/" style={{
-              fontSize: '13px',
-              fontWeight: '600',
-              color: pathname === '/' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s'
-            }}>
-              🏠 {t('nav_home')}
-            </Link>
+            {isAdmin && (
+              <Link href="/" style={{
+                fontSize: '13px',
+                fontWeight: '600',
+                color: pathname === '/' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
+                textDecoration: 'none',
+                transition: 'color 0.2s'
+              }}>
+                🏠 {t('nav_home')}
+              </Link>
+            )}
             <Link href="/inventory" style={{
               fontSize: '13px',
               fontWeight: '600',
@@ -84,7 +113,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              🔔 {t('nav_refill')}
+              🔔 {isAdmin ? t('nav_refill') : t('nav_my_refills')}
             </Link>
             <Link href="/orders" style={{
               fontSize: '13px',
@@ -94,7 +123,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               transition: 'color 0.2s',
               whiteSpace: 'nowrap'
             }}>
-              🛒 {t('nav_orders')}
+              🛒 {isAdmin ? t('nav_orders') : t('nav_my_orders')}
             </Link>
           </div>
 

@@ -1,532 +1,66 @@
+
 {
   "entities": {
-    "StaffMember": {
+    "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "StaffMember",
+      "title": "User",
       "type": "object",
-      "description": "Represents a staff member working at the pharmacy, including their roles and contact information. Assumes an external authentication system for login credentials.",
+      "description": "Represents a user of the system (Admin or Patient/User).",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the StaffMember entity."
-        },
-        "externalAuthId": {
-          "type": "string",
-          "description": "Identifier from the external authentication system associated with this staff member. (Relationship: StaffMember 1:1 ExternalAuthSystem)"
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the staff member."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the staff member."
-        },
-        "email": {
-          "type": "string",
-          "description": "The professional email address of the staff member.",
-          "format": "email"
-        },
-        "role": {
-          "type": "string",
-          "description": "The role of the staff member within the pharmacy (e.g., 'Pharmacist', 'Admin', 'PharmacyTechnician')."
-        },
-        "hireDate": {
-          "type": "string",
-          "description": "The date when the staff member was hired.",
-          "format": "date-time"
-        },
-        "isActive": {
-          "type": "boolean",
-          "description": "Indicates if the staff member is currently active and employed."
-        },
-        "lastLogin": {
-          "type": "string",
-          "description": "The timestamp of the staff member's last successful login.",
-          "format": "date-time"
-        }
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "externalAuthId",
-        "firstName",
-        "lastName",
-        "email",
-        "role",
-        "hireDate",
-        "isActive"
-      ]
-    },
-    "Patient": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Patient",
-      "type": "object",
-      "description": "Represents a patient registered with the pharmacy, storing their personal and contact details.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Patient entity."
-        },
-        "firstName": {
-          "type": "string",
-          "description": "The first name of the patient."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the patient."
-        },
-        "dateOfBirth": {
-          "type": "string",
-          "description": "The patient's date of birth.",
-          "format": "date"
-        },
-        "contactNumber": {
-          "type": "string",
-          "description": "The primary contact phone number for the patient."
-        },
-        "email": {
-          "type": "string",
-          "description": "The email address for the patient.",
-          "format": "email"
-        },
-        "address": {
-          "type": "string",
-          "description": "The full street address of the patient."
-        },
-        "insuranceInfo": {
-          "type": "string",
-          "description": "Basic insurance information or policy number for the patient."
-        }
-      },
-      "required": [
-        "id",
-        "firstName",
-        "lastName",
-        "dateOfBirth",
-        "contactNumber",
-        "email",
-        "address"
-      ]
+      "required": ["uid", "email", "role", "createdAt"]
     },
     "Medicine": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Medicine",
       "type": "object",
-      "description": "Represents a single type of medicine available in the pharmacy inventory, including details like stock, dosage, and expiry.",
+      "description": "Represents a medicine in inventory.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Medicine entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The brand or generic name of the medicine."
-        },
-        "description": {
-          "type": "string",
-          "description": "A brief description or usage instructions for the medicine."
-        },
-        "dosage": {
-          "type": "string",
-          "description": "The strength or dosage of the medicine (e.g., '500mg', '10ml')."
-        },
-        "form": {
-          "type": "string",
-          "description": "The physical form of the medicine (e.g., 'Tablet', 'Syrup', 'Capsule')."
-        },
-        "manufacturer": {
-          "type": "string",
-          "description": "The manufacturer of the medicine."
-        },
-        "stockQuantity": {
-          "type": "number",
-          "description": "The current quantity of this medicine in stock."
-        },
-        "expiryDate": {
-          "type": "string",
-          "description": "The expiry date of the current batch of medicine.",
-          "format": "date"
-        },
-        "price": {
-          "type": "number",
-          "description": "The retail price of the medicine per unit or package."
-        },
-        "isPrescriptionRequired": {
-          "type": "boolean",
-          "description": "Indicates if a prescription is required to dispense this medicine."
-        },
-        "lastUpdated": {
-          "type": "string",
-          "description": "The timestamp when this medicine's inventory record was last updated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "name",
-        "dosage",
-        "form",
-        "manufacturer",
-        "stockQuantity",
-        "expiryDate",
-        "price",
-        "isPrescriptionRequired",
-        "lastUpdated"
-      ]
-    },
-    "Prescription": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Prescription",
-      "type": "object",
-      "description": "Records a patient's prescription for a specific medicine, including dosage and refill information.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Prescription entity."
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to the Patient who owns this prescription. (Relationship: Patient 1:N Prescription)"
-        },
-        "medicineId": {
-          "type": "string",
-          "description": "Reference to the Medicine prescribed. (Relationship: Medicine 1:N Prescription)"
-        },
-        "dosageInstructions": {
-          "type": "string",
-          "description": "Detailed instructions on how to take the medicine (e.g., 'Take one tablet daily with food')."
-        },
-        "quantityPrescribed": {
-          "type": "number",
-          "description": "The total quantity of medicine prescribed for this instance."
-        },
-        "issueDate": {
-          "type": "string",
-          "description": "The date when the prescription was issued by the prescriber.",
-          "format": "date-time"
-        },
-        "refillDate": {
-          "type": "string",
-          "description": "The calculated or recommended date for the next refill, used by the alert system.",
-          "format": "date-time"
-        },
-        "prescriberName": {
-          "type": "string",
-          "description": "The name of the doctor or healthcare professional who issued the prescription."
-        },
-        "isActive": {
-          "type": "boolean",
-          "description": "Indicates if the prescription is currently active and can be refilled."
-        },
-        "refillsRemaining": {
-          "type": "number",
-          "description": "The number of refills remaining on this prescription."
-        },
-        "lastRefillDate": {
-          "type": "string",
-          "description": "The date when the last refill for this prescription was dispensed.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "patientId",
-        "medicineId",
-        "dosageInstructions",
-        "quantityPrescribed",
-        "issueDate",
-        "refillDate",
-        "prescriberName",
-        "isActive",
-        "refillsRemaining"
-      ]
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "stock": { "type": "number" },
+        "category": { "type": "string" },
+        "reorderThreshold": { "type": "number" }
+      }
     },
     "RefillAlert": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "RefillAlert",
       "type": "object",
-      "description": "Stores information about proactive refill alerts generated for patients based on their prescription data.",
+      "description": "Clinical or stock alerts.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the RefillAlert entity."
-        },
-        "prescriptionId": {
-          "type": "string",
-          "description": "Reference to the Prescription associated with this alert. (Relationship: Prescription 1:N RefillAlert)"
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to the Patient for whom this alert was generated. (Relationship: Patient 1:N RefillAlert)"
-        },
-        "alertDate": {
-          "type": "string",
-          "description": "The date and time when the alert was generated or scheduled to be sent.",
-          "format": "date-time"
-        },
-        "alertMessage": {
-          "type": "string",
-          "description": "The content of the alert message sent to the patient or staff."
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the alert (e.g., 'Pending', 'Sent', 'Dismissed', 'Actioned')."
-        },
-        "sentToPatient": {
-          "type": "boolean",
-          "description": "Indicates if the refill alert was successfully sent to the patient."
-        },
-        "sentToStaff": {
-          "type": "boolean",
-          "description": "Indicates if the refill alert was successfully notified to the pharmacy staff."
-        }
-      },
-      "required": [
-        "id",
-        "prescriptionId",
-        "patientId",
-        "alertDate",
-        "alertMessage",
-        "status",
-        "sentToPatient",
-        "sentToStaff"
-      ]
-    },
-    "Order": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Order",
-      "type": "object",
-      "description": "Manages customer medication orders, tracking their status and associated details.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Order entity."
-        },
-        "patientId": {
-          "type": "string",
-          "description": "Reference to the Patient who placed the order. (Relationship: Patient 1:N Order)"
-        },
-        "orderDate": {
-          "type": "string",
-          "description": "The date and time when the order was placed.",
-          "format": "date-time"
-        },
-        "status": {
-          "type": "string",
-          "description": "The current status of the order (e.g., 'Pending', 'Processing', 'Ready for Pickup', 'Delivered', 'Canceled')."
-        },
-        "totalAmount": {
-          "type": "number",
-          "description": "The total monetary amount of the order, including all items and applicable charges."
-        },
-        "pickupDate": {
-          "type": "string",
-          "description": "The scheduled date and time for order pickup, if applicable.",
-          "format": "date-time"
-        },
-        "deliveryAddress": {
-          "type": "string",
-          "description": "The address for order delivery, if applicable."
-        },
-        "pharmacistId": {
-          "type": "string",
-          "description": "Reference to the StaffMember (pharmacist) who processed or approved the order. (Relationship: StaffMember 1:N Order)"
-        }
-      },
-      "required": [
-        "id",
-        "patientId",
-        "orderDate",
-        "status",
-        "totalAmount"
-      ]
-    },
-    "OrderItem": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "OrderItem",
-      "type": "object",
-      "description": "Represents a single item within a customer order, linking to a specific medicine and quantity.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the OrderItem entity."
-        },
-        "orderId": {
-          "type": "string",
-          "description": "Reference to the parent Order this item belongs to. (Relationship: Order 1:N OrderItem)"
-        },
-        "medicineId": {
-          "type": "string",
-          "description": "Reference to the Medicine being ordered. (Relationship: Medicine 1:N OrderItem)"
-        },
-        "quantity": {
-          "type": "number",
-          "description": "The quantity of the medicine included in this order item."
-        },
-        "unitPrice": {
-          "type": "number",
-          "description": "The price of one unit of the medicine at the time of the order."
-        },
-        "subtotal": {
-          "type": "number",
-          "description": "The calculated total for this specific order item (quantity * unitPrice)."
-        }
-      },
-      "required": [
-        "id",
-        "orderId",
-        "medicineId",
-        "quantity",
-        "unitPrice",
-        "subtotal"
-      ]
+        "id": { "type": "string" },
+        "patientId": { "type": "string" },
+        "type": { "type": "string", "enum": ["STOCK_ALERT", "PATIENT_REFILL_ALERT"] },
+        "message": { "type": "string" },
+        "status": { "type": "string" }
+      }
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/staffMembers/{staffMemberId}",
-        "definition": {
-          "entityName": "StaffMember",
-          "schema": {
-            "$ref": "#/backend/entities/StaffMember"
-          },
-          "description": "Stores details for each staff member. The document ID `{staffMemberId}` MUST match the Firebase Authentication UID (`request.auth.uid`) of the staff member. Includes their `role` for database access control. Access to a staff member's own document is typically permitted for read/update, while broader access is restricted to 'Admin' roles. This is the source of truth for staff roles.",
-          "params": [
-            {
-              "name": "staffMemberId",
-              "description": "The unique identifier of the StaffMember, which must match their Firebase Authentication UID."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}",
-        "definition": {
-          "entityName": "Patient",
-          "schema": {
-            "$ref": "#/backend/entities/Patient"
-          },
-          "description": "Holds comprehensive profile information for each patient. Accessible only by authorized staff members based on their roles defined in `/staffMembers/{staffMemberId}`.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier for the Patient."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/medicines/{medicineId}",
-        "definition": {
-          "entityName": "Medicine",
-          "schema": {
-            "$ref": "#/backend/entities/Medicine"
-          },
-          "description": "Manages the pharmacy's inventory of medicines. Accessible only by authorized staff members for viewing and managing stock. Write access may be restricted to specific staff roles (e.g., 'Pharmacist').",
-          "params": [
-            {
-              "name": "medicineId",
-              "description": "The unique identifier for the Medicine."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/prescriptions/{prescriptionId}",
-        "definition": {
-          "entityName": "Prescription",
-          "schema": {
-            "$ref": "#/backend/entities/Prescription"
-          },
-          "description": "Records individual prescriptions for a specific patient. The `patientId` is inherited from the parent path for clear ownership. Accessible only by authorized staff members. Includes denormalized `patientId` and `medicineId` as fields for direct data querying.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier of the owning Patient, derived from the parent collection."
-            },
-            {
-              "name": "prescriptionId",
-              "description": "The unique identifier for the Prescription."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/prescriptions/{prescriptionId}/refillAlerts/{refillAlertId}",
-        "definition": {
-          "entityName": "RefillAlert",
-          "schema": {
-            "$ref": "#/backend/entities/RefillAlert"
-          },
-          "description": "Stores proactive refill alerts generated for a specific prescription of a specific patient. `patientId` and `prescriptionId` are inherited from parent paths. Accessible only by authorized staff members. Includes denormalized `patientId` and `prescriptionId` as fields for direct data querying.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier of the owning Patient, derived from the parent collection."
-            },
-            {
-              "name": "prescriptionId",
-              "description": "The unique identifier of the parent Prescription, derived from the parent collection."
-            },
-            {
-              "name": "refillAlertId",
-              "description": "The unique identifier for the RefillAlert."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/orders/{orderId}",
-        "definition": {
-          "entityName": "Order",
-          "schema": {
-            "$ref": "#/backend/entities/Order"
-          },
-          "description": "Manages customer medication orders placed by a specific patient. `patientId` is inherited from the parent path. Accessible only by authorized staff members. Includes denormalized `patientId` and `pharmacistId` as fields for direct data querying and authorization checks (e.g., if a specific pharmacist is responsible).",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier of the owning Patient, derived from the parent collection."
-            },
-            {
-              "name": "orderId",
-              "description": "The unique identifier for the Order."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/patients/{patientId}/orders/{orderId}/orderItems/{orderItemId}",
-        "definition": {
-          "entityName": "OrderItem",
-          "schema": {
-            "$ref": "#/backend/entities/OrderItem"
-          },
-          "description": "Represents a single item within a patient's order. `patientId` and `orderId` are inherited from parent paths. Accessible only by authorized staff members. Includes denormalized `orderId` and `medicineId` as fields for direct data querying.",
-          "params": [
-            {
-              "name": "patientId",
-              "description": "The unique identifier of the owning Patient, derived from the grandparent collection."
-            },
-            {
-              "name": "orderId",
-              "description": "The unique identifier of the parent Order, derived from the parent collection."
-            },
-            {
-              "name": "orderItemId",
-              "description": "The unique identifier for the OrderItem."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to be highly secure, scalable, and debuggable, adhering strictly to the core design principles and mandates. The primary strategy for authorization independence, crucial for robust security rules, involves intelligent path design and denormalization of authorization context where necessary. For staff members, their `StaffMember` document is directly mapped to their Firebase Authentication UID (`/staffMembers/{staffMemberId}` where `staffMemberId` is `request.auth.uid`). This document contains their `role`, which serves as the central point for Database Access Control (DBAC). All other data is managed by authenticated staff.\n\n**Authorization Independence (CRITICAL):**\n\n1.  **Staff Access to Core Data (Patients, Medicines, Orders, Prescriptions):** For staff-managed collections like `/patients`, `/medicines`, `/patients/{patientId}/prescriptions`, etc., access is granted by checking the `request.auth.uid` against the existence of a valid `StaffMember` document in `/staffMembers/$(request.auth.uid)` and evaluating their `role` field within that document. This eliminates `get()` calls to other collections to determine if the user is authorized. The rule simply needs to `get()` the *requesting user's own staff document* once, and then use the `data.role` field to grant or deny access to other parts of the database. This pattern ensures atomic operations are not broken and debugging is straightforward as the authorization decision is localized.\n2.  **Hierarchical Data Ownership:** For patient-specific data (e.g., prescriptions, orders), a hierarchical path structure (`/patients/{patientId}/prescriptions/{prescriptionId}`) is used. This makes the `patientId` (and `prescriptionId`, `orderId`) an explicit part of the document's path. While the `patientId` is also a field within the document, its presence in the path is paramount for security rules. This enables rules like `match /patients/{patientId}/prescriptions/{prescriptionId} { allow read: if exists(/databases/$(database)/documents/staffMembers/$(request.auth.uid)) && get(/databases/$(database)/documents/staffMembers/$(request.auth.uid)).data.role in ['Pharmacist', 'Admin']; }`. No dependency on parent document `get()` calls is needed beyond verifying the requesting staff member's role.\n3.  **Denormalization:** The `Order` entity's `pharmacistId` field is a key example of denormalization for specific authorization. If an order needs to be specifically managed or viewed by the assigned pharmacist, this field allows direct checking (`request.auth.uid == resource.data.pharmacistId`) without needing to fetch additional documents. For a patient's own access to their orders (if implemented in future, though not explicit for patients in this scope), the `patientId` in the path could be directly compared to `request.auth.uid` if patients were Firebase authenticated.\n\n**QAPs (Rules are not Filters):**\n\n1.  **Structural Segregation:** Collections are segregated based on their security posture. For example, all documents in `/medicines` have the same access requirements (staff-only read/write). This allows `list` operations without relying on security rules to filter results, as the rules either permit or deny access to the entire collection (or subcollection) based on the requesting user's role.\n2.  **Role-Based Access for Staff:** All `list` operations for `/patients`, `/medicines`, `/staffMembers`, and all subcollections (`/patients/{patientId}/prescriptions`, etc.) will be secured by checking the authenticated staff member's role from their `/staffMembers/{staffMemberId}` document. For instance, an 'Admin' role might `list` all `staffMembers`, while a 'Pharmacist' might only `list` `patients` and their associated `prescriptions`. This ensures queries return only authorized data.\n3.  **Path-Based Querying for Nested Data:** For patient-specific data, querying is inherently scoped by the `patientId` in the path (e.g., `/patients/patient123/prescriptions`). Staff querying `prescriptions` for `patient123` will use this path, and the rules will simply verify the staff's overall authorization, not needing to filter individual prescription documents based on `patientId` in the rule itself.\n\nThis design minimizes `get()` calls in rules, relies heavily on path-based authorization and denormalized roles/owners, and ensures that `list` operations are secure and performant by leveraging structural segregation and explicit role checks."
+    "/users/{uid}": {
+      "schema": { "$ref": "#/backend/entities/User" },
+      "description": "System users and roles."
+    },
+    "/medicines/{medicineId}": {
+      "schema": { "$ref": "#/backend/entities/Medicine" },
+      "description": "Inventory data."
+    },
+    "/patients/{patientId}/orders/{orderId}": {
+      "schema": { "$ref": "#/backend/entities/Order" },
+      "description": "Patient orders."
+    },
+    "/refillAlerts/{alertId}": {
+      "schema": { "$ref": "#/backend/entities/RefillAlert" },
+      "description": "Global and patient alerts."
+    }
   }
 }
