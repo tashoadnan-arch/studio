@@ -35,9 +35,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: 'rgba(4, 15, 10, 0.85)',
+          background: 'rgba(255, 255, 255, 0.9)',
           backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(14, 138, 110, 0.18)',
+          borderBottom: '1px solid rgba(14, 138, 110, 0.1)',
           fontFamily: "'Inter', sans-serif"
         }}>
           {/* Logo */}
@@ -51,11 +51,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '20px',
-              boxShadow: '0 0 20px rgba(14, 138, 110, 0.35)'
+              boxShadow: '0 0 20px rgba(14, 138, 110, 0.2)'
             }}>
               💊
             </div>
-            <span style={{ fontSize: '20px', fontWeight: '700', color: 'white', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
+            <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.2px', display: 'flex', alignItems: 'center' }}>
               Pharma<span style={{ color: '#D4A843' }}>CorTex</span>
             </span>
           </Link>
@@ -64,8 +64,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
             <Link href="/inventory" style={{
               fontSize: '13px',
-              fontWeight: '500',
-              color: pathname === '/inventory' ? 'white' : 'rgba(232, 245, 240, 0.5)',
+              fontWeight: '600',
+              color: pathname === '/inventory' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -73,8 +73,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link href="/" style={{
               fontSize: '13px',
-              fontWeight: '500',
-              color: pathname === '/' ? 'white' : 'rgba(232, 245, 240, 0.5)',
+              fontWeight: '600',
+              color: pathname === '/' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -82,8 +82,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link href="/refills" style={{
               fontSize: '13px',
-              fontWeight: '500',
-              color: pathname === '/refills' ? 'white' : 'rgba(232, 245, 240, 0.5)',
+              fontWeight: '600',
+              color: pathname === '/refills' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
@@ -91,8 +91,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
             <Link href="/orders" style={{
               fontSize: '13px',
-              fontWeight: '500',
-              color: pathname === '/orders' ? 'white' : 'rgba(232, 245, 240, 0.5)',
+              fontWeight: '600',
+              color: pathname === '/orders' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
               textDecoration: 'none',
               transition: 'color 0.2s',
               whiteSpace: 'nowrap'
@@ -106,21 +106,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button 
               onClick={toggleLanguage}
               style={{ 
-                background: 'none', 
-                border: '1px solid rgba(14, 138, 110, 0.3)', 
-                color: 'rgba(232, 245, 240, 0.8)', 
+                background: 'rgba(14, 138, 110, 0.05)', 
+                border: '1px solid rgba(14, 138, 110, 0.15)', 
+                color: '#0E8A6E', 
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '4px 8px',
+                padding: '6px 12px',
                 borderRadius: '8px',
                 transition: 'all 0.2s'
               }}
             >
               <div style={{
                 fontSize: '14px',
-                fontWeight: '600',
+                fontWeight: '700',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px'
@@ -142,7 +142,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               fontWeight: '700',
               textDecoration: 'none',
               letterSpacing: '0.3px',
-              boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
+              boxShadow: '0 4px 16px rgba(212, 168, 67, 0.15)',
               transition: 'all 0.2s'
             }}>
               👨‍⚕️ {t('nav_assistant')}
@@ -163,42 +163,42 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#061510', borderTop: '1px solid rgba(14, 138, 110, 0.2)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(255, 255, 255, 0.45)', textAlign: 'center' }}>
+              <footer style={{ background: '#F9FBFA', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
                   
                   {/* Logo */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '20px' }}>
                     <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg, #0E8A6E, #0B5345)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
-                    <span style={{ fontSize: '20px', fontWeight: '700', color: 'white', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
+                    <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
                   </div>
 
                   {/* Tagline */}
-                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(255, 255, 255, 0.3)' }}>{t('footer_tagline')}</p>
+                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(11, 61, 46, 0.4)' }}>{t('footer_tagline')}</p>
 
                   {/* Links */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '28px', fontSize: '13px' }}>
-                    <Link href="/" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>{t('nav_home')}</Link>
-                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>About</Link>
-                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Services</Link>
-                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Blog</Link>
-                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Contact</Link>
-                    <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Privacy Policy</Link>
+                    <Link href="/" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>{t('nav_home')}</Link>
+                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>About</Link>
+                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Services</Link>
+                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Blog</Link>
+                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Contact</Link>
+                    <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Privacy Policy</Link>
                   </div>
 
                   {/* Features */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '32px' }}>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>⚡ {t('footer_delivery')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🔒 {t('footer_encryption')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>👨‍⚕️ {t('footer_pharmacist')}</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🤖 {t('footer_interaction')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>⚡ {t('footer_delivery')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🔒 {t('footer_encryption')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>👨‍⚕️ {t('footer_pharmacist')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🤖 {t('footer_interaction')}</span>
                   </div>
 
                   {/* Divider */}
-                  <div style={{ height: '1px', background: 'rgba(14, 138, 110, 0.15)', marginBottom: '24px' }}></div>
+                  <div style={{ height: '1px', background: 'rgba(14, 138, 110, 0.08)', marginBottom: '24px' }}></div>
 
                   {/* Bottom */}
                   <p style={{ fontSize: '12px' }}>© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
-                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(255, 255, 255, 0.25)' }}>{t('footer_disclaimer')}</p>
+                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(11, 61, 46, 0.3)' }}>{t('footer_disclaimer')}</p>
 
                 </div>
               </footer>
