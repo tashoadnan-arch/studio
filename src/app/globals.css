@@ -4,47 +4,33 @@
 
 @layer base {
   :root {
-    --background: 240 20% 97%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 241 54% 60%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 205 65% 94%;
-    --secondary-foreground: 241 54% 30%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 205 65% 65%;
-    --accent-foreground: 0 0% 98%;
+    --background: 154 45% 4%; /* #040F0A */
+    --foreground: 154 20% 95%; /* #E8F5F0 */
+    --card: 165 68% 10%;
+    --card-foreground: 154 20% 95%;
+    --popover: 165 68% 10%;
+    --popover-foreground: 154 20% 95%;
+    --primary: 165 82% 30%; /* #0E8A6E */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 165 68% 15%;
+    --secondary-foreground: 165 82% 30%;
+    --muted: 154 20% 45%;
+    --muted-foreground: 154 20% 65%;
+    --accent: 41 62% 55%; /* #D4A843 */
+    --accent-foreground: 154 45% 4%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 241 54% 60%;
-    --radius: 0.75rem;
-  }
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 241 54% 60%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 205 65% 65%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 241 54% 60%;
+    --border: 165 82% 15%;
+    --input: 165 82% 15%;
+    --ring: 165 82% 30%;
+    --radius: 1rem;
+
+    /* Custom PharmaCorTex Palette */
+    --pctx-deep: #040F0A;
+    --pctx-forest: #0B3D2E;
+    --pctx-teal: #0E8A6E;
+    --pctx-mint: #1DC99A;
+    --pctx-gold: #D4A843;
   }
 }
 
@@ -54,5 +40,25 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Outfit', sans-serif;
   }
+}
+
+.font-serif-display {
+  font-family: 'Cormorant Garamond', serif;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.6s ease-out forwards;
 }
