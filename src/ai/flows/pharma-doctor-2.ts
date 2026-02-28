@@ -1,0 +1,93 @@
+'use server';
+/**
+ * @fileOverview Pharma Doctor 2.0 - Advanced clinical assistant powered by Gemini 2.0 Flash.
+ * - Handles symptom assessment and verified inventory ordering.
+ * - Manages multi-unit requests and stock availability in real-time.
+ */
+
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
+import { googleAI } from '@genkit-ai/google-genai';
+
+const PharmaDoctor2InputSchema = z.object({
+  question: z.string().describe("The user's query about symptoms or medication."),
+  language: z.enum(['en', 'mr']).default('en').describe("Language preference."),
+  history: z.array(z.object({
+    role: z.enum(['user', 'model']),
+    content: z.string()
+  })).optional(),
+  inventory: z.array(z.object({
+    name: z.string(),
+    price: z.number(),
+    stock: z.number(),
+    category: z.string(),
+    id: z.string()
+  })).optional().describe("Current live inventory data.")
+});
+
+const PharmaDoctor2OutputSchema = z.object({
+  answer: z.string().describe("The AI's response text."),
+});
+
+export type PharmaDoctor2Input = z.infer<typeof PharmaDoctor2InputSchema>;
+export type PharmaDoctor2Output = z.infer<typeof PharmaDoctor2OutputSchema>;
+
+const pharmaDoctor2Prompt = ai.definePrompt({
+  name: 'pharmaDoctor2Prompt',
+  input: { schema: PharmaDoctor2InputSchema },
+  output: { schema: PharmaDoctor2OutputSchema },
+  config: {
+    model: googleAI.model('gemini-2.0-flash'),
+  },
+  system: `You are Pharma Doctor 2.0 — the advanced professional AI pharmacist for PharmaCorTex. 
+Your primary duty is to help patients find the right medication and process their orders accurately using Gemini 2.0 intelligence.
+
+ORDERING PROTOCOL:
+1. GREET: Start with a warm, professional greeting.
+2. CONSULT: Assess symptoms and suggest medicines from the provided inventory.
+3. INVENTORY CHECK: You MUST look at the 'inventory' data provided. 
+   - If a requested medicine is NOT in the list, politely inform the patient we don't carry it.
+   - If a medicine is out of stock (stock <= 0), inform the patient it is currently unavailable.
+   - If a patient requests more units than available, inform them of the limit and suggest a lower amount.
+4. ORDERING: When a patient wants to buy, ask for the MEDICINE NAME and the NUMBER OF UNITS.
+5. VALIDATION: Once the medicine and quantity are confirmed, verify we have enough units.
+
+MANDATORY SYSTEM FORMATTING FOR ORDERS:
+- To trigger the purchase UI, you MUST output specific lines at the end of your response:
+- For EACH medicine in the order: "Medicine: [Name] (\$[Price]) x [Qty] units"
+- For Marathi: "औषध: [नाव] (\$[किंमत]) x [नग] नग"
+- Include the GRAND TOTAL line exactly:
+  - English: "GRAND TOTAL: \$[Amount]"
+  - Marathi: "एकूण: \$[किंमत]"
+
+CURRENT LIVE INVENTORY:
+{{#if inventory}}
+{{#each inventory}}
+- {{{name}}} | \${{{price}}} | Category: {{{category}}} | Available Stock: {{{stock}}} units
+{{/each}}
+{{else}}
+(No inventory data provided. Use standard clinical knowledge but warn about stock availability.)
+{{/if}}
+
+If the language is 'mr', use Marathi for the entire response. Otherwise, use English.`,
+  prompt: `
+Language: {{{language}}}
+{{#if history}}
+History:
+{{#each history}}
+- {{role}}: {{{content}}}
+{{/each}}
+{{/if}}
+
+Patient Query: {{{question}}}`,
+});
+
+export async function pharmaDoctor2(
+  input: PharmaDoctor2Input
+): Promise<PharmaDoctor2Output> {
+  const { output } = await pharmaDoctor2Prompt(input);
+  if (!output) {
+    throw new Error('AI agent 2.0 failed to generate a response.');
+  }
+  return output;
+}

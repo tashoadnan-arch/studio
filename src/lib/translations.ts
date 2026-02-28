@@ -1,4 +1,3 @@
-
 /**
  * @fileOverview Translation dictionary for PharmaCorTex.
  * Supporting English (en) and Marathi (mr).
@@ -15,6 +14,7 @@ export const translations = {
     nav_orders: "Global Orders",
     nav_my_orders: "My Orders",
     nav_assistant: "Pharma Doctor",
+    nav_assistant_2: "Pharma Doctor 2.0",
     nav_dashboard: "Dashboard",
     sidebar_label: "Pharma Management",
     dash_title: "Inventory Dashboard",
@@ -48,6 +48,7 @@ export const translations = {
     alert_sent: "Reminders Sent",
     alert_last_scanned: "Last Scanned",
     assistant_title: "Pharma Doctor AI",
+    assistant_2_title: "Pharma Doctor 2.0",
     assistant_desc: "Official Clinical Consultation Agent",
     assistant_reset: "Reset Consultation",
     assistant_placeholder: "Describe symptoms or health concern...",
@@ -73,6 +74,7 @@ export const translations = {
     nav_orders: "सर्व ऑर्डर्स",
     nav_my_orders: "माझ्या ऑर्डर्स",
     nav_assistant: "फार्मा डॉक्टर",
+    nav_assistant_2: "फार्मा डॉक्टर २.०",
     nav_dashboard: "डॅशबोर्ड",
     sidebar_label: "फार्मसी व्यवस्थापन",
     dash_title: "इन्व्हेंटरी डॅशबोर्ड",
@@ -106,6 +108,7 @@ export const translations = {
     alert_sent: "स्मरणपत्रे पाठविली",
     alert_last_scanned: "शेवटचे स्कॅन केलेले",
     assistant_title: "फार्मा डॉक्टर AI",
+    assistant_2_title: "फार्मा डॉक्टर २.०",
     assistant_desc: "अधिकृत क्लिनिकल सल्लागार एजंट",
     assistant_reset: "सल्ला पुन्हा सुरू करा",
     assistant_placeholder: "लक्षणे किंवा आरोग्यविषयक समस्यांचे वर्णन करा...",

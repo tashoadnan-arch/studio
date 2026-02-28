@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -11,7 +10,8 @@ import {
   Heart,
   LogOut,
   User,
-  LogIn
+  LogIn,
+  Zap
 } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -72,6 +72,11 @@ export function AppSidebar({ className }: { className?: string }) {
       title: t('nav_assistant'),
       url: "/assistant",
       icon: MessageSquare,
+    },
+    {
+      title: t('nav_assistant_2'),
+      url: "/assistant-2",
+      icon: Zap,
     },
     {
       title: isAdmin ? t('nav_refill') : t('nav_my_refills'),
