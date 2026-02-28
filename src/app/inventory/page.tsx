@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Search, Plus, Filter, ArrowUpDown, Package, Calendar as CalendarIcon, Loader2, Info, SortAsc, SortDesc } from 'lucide-react';
 import {
   DropdownMenu,
@@ -29,9 +30,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
-import { useFirestore, useCollection, useDoc, useMemoFirebase, addDocumentNonBlocking, useUser } from '@/firebase';
+import { useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -49,6 +51,18 @@ export default function ClinicalWarehouse() {
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  // Form State
+  const [formValues, setFormValues] = useState({
+    id: "",
+    name: "",
+    pzn: "",
+    price: "",
+    unit: "",
+    stock: "",
+    description: "",
+    category: "General"
+  });
 
   // State for Full Analysis Modal
   const [analysisMedicine, setAnalysisMedicine] = useState<Medicine | null>(null);
@@ -117,27 +131,43 @@ export default function ClinicalWarehouse() {
   };
 
   const handleAddMedicine = () => {
-    if (!user || !db) return;
+    if (!user || !db || !formValues.id || !formValues.name) return;
     setIsAdding(true);
+    
+    const stockNum = parseInt(formValues.stock) || 0;
+    const priceNum = parseFloat(formValues.price) || 0;
+
     const newMedicine = {
-      name: "New Clinical Entry",
-      category: "Uncategorized",
-      pzn: "00000000",
-      price: 0.00,
-      unit: "unit",
-      stock: 0,
-      expiry: "2026-01-01",
-      status: "Out of Stock",
+      id: formValues.id,
+      name: formValues.name,
+      pzn: formValues.pzn,
+      price: priceNum,
+      unit: formValues.unit,
+      stock: stockNum,
+      description: formValues.description,
+      category: formValues.category,
+      status: stockNum > 20 ? "In Stock" : stockNum > 0 ? "Low Stock" : "Out of Stock",
       imageId: "medicine-pills",
       lastUpdated: new Date().toISOString(),
-      description: "Medicine description pending review."
+      expiry: "2026-12-31" // Default expiry
     };
 
-    addDocumentNonBlocking(collection(db, 'medicines'), newMedicine);
+    const docRef = doc(db, 'medicines', formValues.id);
+    setDocumentNonBlocking(docRef, newMedicine, { merge: true });
 
     setTimeout(() => {
       setIsAdding(false);
       setIsDialogOpen(false);
+      setFormValues({
+        id: "",
+        name: "",
+        pzn: "",
+        price: "",
+        unit: "",
+        stock: "",
+        description: "",
+        category: "General"
+      });
       toast({
         title: "Clinical Record Updated",
         description: "Medicine successfully logged in the warehouse.",
@@ -184,20 +214,104 @@ export default function ClinicalWarehouse() {
                 Add Clinical Record
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] rounded-3xl">
-              <DialogHeader>
-                <DialogTitle>Add Clinical Record</DialogTitle>
+            <DialogContent className="sm:max-w-[550px] rounded-3xl p-0 overflow-hidden">
+              <DialogHeader className="p-6 pb-0">
+                <DialogTitle className="text-2xl font-bold">Add Clinical Record</DialogTitle>
                 <DialogDescription>Log a new product into the inventory hub.</DialogDescription>
               </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">Name</Label>
-                  <Input id="name" placeholder="Medicine Name" className="col-span-3 rounded-xl" />
+              <ScrollArea className="max-h-[70vh] p-6">
+                <div className="grid gap-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="productId">Product ID</Label>
+                      <Input 
+                        id="productId" 
+                        placeholder="e.g. 16066" 
+                        value={formValues.id}
+                        onChange={(e) => setFormValues({...formValues, id: e.target.value})}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="pzn">PZN Number</Label>
+                      <Input 
+                        id="pzn" 
+                        placeholder="e.g. 04020784" 
+                        value={formValues.pzn}
+                        onChange={(e) => setFormValues({...formValues, pzn: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Product Name</Label>
+                    <Input 
+                      id="name" 
+                      placeholder="e.g. Panthenol Spray" 
+                      value={formValues.name}
+                      onChange={(e) => setFormValues({...formValues, name: e.target.value})}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="price">Price Rec ($)</Label>
+                      <Input 
+                        id="price" 
+                        type="number" 
+                        step="0.01" 
+                        placeholder="0.00" 
+                        value={formValues.price}
+                        onChange={(e) => setFormValues({...formValues, price: e.target.value})}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="unit">Package Size</Label>
+                      <Input 
+                        id="unit" 
+                        placeholder="e.g. 130 g" 
+                        value={formValues.unit}
+                        onChange={(e) => setFormValues({...formValues, unit: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="stock">Units Available</Label>
+                      <Input 
+                        id="stock" 
+                        type="number" 
+                        placeholder="0" 
+                        value={formValues.stock}
+                        onChange={(e) => setFormValues({...formValues, stock: e.target.value})}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Category</Label>
+                      <Input 
+                        id="category" 
+                        placeholder="e.g. Skin" 
+                        value={formValues.category}
+                        onChange={(e) => setFormValues({...formValues, category: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Full Clinical Description</Label>
+                    <Textarea 
+                      id="description" 
+                      placeholder="Enter usage, dosage, and indications..." 
+                      className="min-h-[100px]"
+                      value={formValues.description}
+                      onChange={(e) => setFormValues({...formValues, description: e.target.value})}
+                    />
+                  </div>
                 </div>
-              </div>
-              <DialogFooter>
+              </ScrollArea>
+              <DialogFooter className="p-6 bg-muted/20 border-t">
                 <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
-                <Button className="bg-primary text-white rounded-xl" onClick={handleAddMedicine} disabled={isAdding}>
+                <Button 
+                  className="bg-primary text-white rounded-xl px-8" 
+                  onClick={handleAddMedicine} 
+                  disabled={isAdding || !formValues.id || !formValues.name}
+                >
                   {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : "Log Medicine"}
                 </Button>
               </DialogFooter>
