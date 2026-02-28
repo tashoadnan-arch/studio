@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -6,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind, ShoppingCart } from "lucide-react"
+import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope, Pill, Thermometer, Wind, ShoppingCart, Mic, MicOff } from "lucide-react"
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
@@ -37,6 +38,8 @@ export default function AssistantPage() {
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
   const [grandTotal, setGrandTotal] = useState<string | null>(null)
+  const [isListening, setIsListening] = useState(false)
+  const recognitionRef = useRef<any>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -52,6 +55,35 @@ export default function AssistantPage() {
       }
     ])
   }, [language])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition
+      recognitionRef.current = new SpeechRecognition()
+      recognitionRef.current.continuous = false
+      recognitionRef.current.interimResults = false
+      recognitionRef.current.lang = language === 'mr' ? 'mr-IN' : 'en-US'
+
+      recognitionRef.current.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript
+        setInput(prev => prev ? prev + ' ' + transcript : transcript)
+        setIsListening(false)
+      }
+
+      recognitionRef.current.onerror = (event: any) => {
+        setIsListening(false)
+        toast({
+          variant: "destructive",
+          title: "Voice Recognition Error",
+          description: "Could not access microphone or understand speech."
+        })
+      }
+
+      recognitionRef.current.onend = () => {
+        setIsListening(false)
+      }
+    }
+  }, [language, toast])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -72,6 +104,29 @@ export default function AssistantPage() {
       }
     }
   }, [messages])
+
+  const toggleListening = () => {
+    if (!recognitionRef.current) {
+      toast({
+        variant: "destructive",
+        title: "Not Supported",
+        description: "Voice recognition is not supported in this browser."
+      })
+      return
+    }
+
+    if (isListening) {
+      recognitionRef.current.stop()
+    } else {
+      try {
+        recognitionRef.current.start()
+        setIsListening(true)
+      } catch (error) {
+        console.error("Speech recognition start failed:", error)
+        setIsListening(false)
+      }
+    }
+  }
 
   const handleSendMessage = async (text?: string) => {
     const messageText = text || input
@@ -308,29 +363,44 @@ export default function AssistantPage() {
           </CardContent>
 
           <CardFooter className="p-4 md:p-6 border-t bg-white shrink-0 mt-auto">
-            <form 
-              className="flex w-full items-center gap-3"
-              onSubmit={(e) => {
-                e.preventDefault()
-                handleSendMessage()
-              }}
-            >
-              <Input
-                placeholder={t('assistant_placeholder')}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
-                disabled={isLoading}
-              />
-              <Button 
-                type="submit" 
-                size="icon" 
-                disabled={!input.trim() || isLoading}
-                className="h-10 w-10 md:h-12 md:w-12 bg-primary text-white hover:bg-primary/90 rounded-xl shadow-lg transition-transform active:scale-95 shrink-0"
+            <div className="flex w-full items-center gap-2">
+              <form 
+                className="flex flex-1 items-center gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  handleSendMessage()
+                }}
               >
-                <Send className="h-4 w-4 md:h-5 md:w-5" />
+                <Input
+                  placeholder={t('assistant_placeholder')}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
+                  disabled={isLoading}
+                />
+                <Button 
+                  type="submit" 
+                  size="icon" 
+                  disabled={!input.trim() || isLoading}
+                  className="h-10 w-10 md:h-12 md:w-12 bg-primary text-white hover:bg-primary/90 rounded-xl shadow-lg transition-transform active:scale-95 shrink-0"
+                >
+                  <Send className="h-4 w-4 md:h-5 md:w-5" />
+                </Button>
+              </form>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={toggleListening}
+                className={cn(
+                  "h-10 w-10 md:h-12 md:w-12 rounded-xl border-muted transition-all shrink-0",
+                  isListening ? "bg-red-100 border-red-200 text-red-600 animate-pulse" : "bg-white hover:bg-primary/5 text-primary"
+                )}
+                disabled={isLoading}
+              >
+                {isListening ? <MicOff className="h-4 w-4 md:h-5 md:w-5" /> : <Mic className="h-4 w-4 md:h-5 md:w-5" />}
               </Button>
-            </form>
+            </div>
           </CardFooter>
         </Card>
 
