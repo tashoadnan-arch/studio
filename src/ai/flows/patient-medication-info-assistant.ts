@@ -51,11 +51,11 @@ ORDERING PROTOCOL:
 
 MANDATORY SYSTEM FORMATTING FOR ORDERS:
 - To trigger the purchase UI, you MUST output specific lines at the end of your response:
-- For EACH medicine in the order: "Medicine: [Name] ($[Price]) x [Qty] units"
-- For Marathi: "औषध: [नाव] ($[किंमत]) x [नग] नग"
+- For EACH medicine in the order: "Medicine: [Name] (\$[Price]) x [Qty] units"
+- For Marathi: "औषध: [नाव] (\$[किंमत]) x [नग] नग"
 - Include the GRAND TOTAL line exactly:
-  - English: "GRAND TOTAL: $[Amount]"
-  - Marathi: "एकूण: $[किंमत]"
+  - English: "GRAND TOTAL: \$[Amount]"
+  - Marathi: "एकूण: \$[किंमत]"
 
 CURRENT LIVE INVENTORY:
 {{#if inventory}}

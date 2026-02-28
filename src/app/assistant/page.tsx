@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useRef, useEffect, Suspense, useMemo } from "react"
+import { useState, useRef, useEffect, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Shell } from "@/components/layout-shell"
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -207,7 +207,6 @@ function AssistantContent() {
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
     
-    // Improved regex to catch "Medicine: Name ($Price) x Qty units"
     const orderItems: { name: string, qty: number }[] = [];
     const lines = lastAiMessage?.content.split('\n') || [];
     
@@ -218,12 +217,6 @@ function AssistantContent() {
           name: orderMatch[1].trim(),
           qty: parseInt(orderMatch[3])
         });
-      } else if (line.includes('Medicine') || line.includes('औषध')) {
-        // Fallback for older format or if qty is missing
-        const simpleMatch = line.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').split('(')[0].trim();
-        if (simpleMatch) {
-          orderItems.push({ name: simpleMatch, qty: 1 });
-        }
       }
     });
 
@@ -249,11 +242,7 @@ function AssistantContent() {
       const cleanName = oi.name.toLowerCase();
       const medMatch = inventoryData.find(m => {
         const nameEn = (m.name || "").toLowerCase();
-        const nameMr = (m.name_mr || "").toLowerCase();
-        return cleanName.includes(nameEn) || 
-               nameEn.includes(cleanName) ||
-               cleanName.includes(nameMr) ||
-               nameMr.includes(cleanName);
+        return cleanName.includes(nameEn) || nameEn.includes(cleanName);
       });
       
       if (medMatch) {
@@ -267,7 +256,7 @@ function AssistantContent() {
 
     toast({
       title: language === 'mr' ? "ऑर्डर यशस्वीरित्या दिली गेली!" : "Order Successfully Placed!",
-      description: `Stock adjusted for ${orderItems.length} items. Confirmation sent for $${total.toFixed(2)}.`,
+      description: `Stock adjusted for ${orderItems.length} items. Confirmation sent for \$${total.toFixed(2)}.`,
     })
     
     handleSendMessage(language === 'mr' ? "खरेदी निश्चित केली आहे, धन्यवाद" : "Purchase confirmed, thank you")
