@@ -1,9 +1,8 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import { Shell } from '@/components/layout-shell';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,13 +13,11 @@ import {
   Filter, 
   ArrowUpDown, 
   Package, 
-  Calendar as CalendarIcon, 
   Loader2,
   TrendingUp,
   AlertTriangle,
   Pill,
-  CheckCircle2,
-  Info
+  CheckCircle2
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -53,10 +50,12 @@ import { useToast } from '@/hooks/use-toast';
 import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-data';
 import { useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
+import { useLanguage } from '@/context/language-context';
 
 export default function InventoryDashboard() {
   const { toast } = useToast();
   const db = useFirestore();
+  const { t } = useLanguage();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
@@ -109,9 +108,9 @@ export default function InventoryDashboard() {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">In Stock</Badge>;
-      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">Low Stock</Badge>;
-      case "Out of Stock": return <Badge variant="destructive" className="border-none">Out of Stock</Badge>;
+      case "In Stock": return <Badge variant="secondary" className="bg-green-100 text-green-700 hover:bg-green-100 border-none">{status}</Badge>;
+      case "Low Stock": return <Badge variant="secondary" className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-none">{status}</Badge>;
+      case "Out of Stock": return <Badge variant="destructive" className="border-none">{status}</Badge>;
       default: return <Badge variant="outline">{status}</Badge>;
     }
   };
@@ -135,7 +134,7 @@ export default function InventoryDashboard() {
       status: stockNum > 20 ? "In Stock" : stockNum > 0 ? "Low Stock" : "Out of Stock",
       imageId: "medicine-pills",
       lastUpdated: new Date().toISOString(),
-      expiry: "2026-12-31" // Default expiry
+      expiry: "2026-12-31"
     };
 
     const docRef = doc(db, 'medicines', formValues.id);
@@ -167,10 +166,10 @@ export default function InventoryDashboard() {
   const outOfStockCount = medicines.filter(m => m.status === "Out of Stock").length;
 
   const stats = [
-    { title: "Active Inventory", value: medicines.length, change: "+2", trending: "up", icon: Pill, color: "text-primary" },
-    { title: "Low Stock Items", value: lowStockCount, change: lowStockCount > 0 ? "Review Required" : "All Clear", trending: lowStockCount > 0 ? "none" : "up", icon: lowStockCount > 0 ? AlertTriangle : CheckCircle2, color: lowStockCount > 0 ? "text-amber-500" : "text-green-500" },
-    { title: "Out of Stock", value: outOfStockCount, change: outOfStockCount > 0 ? "Priority 1" : "None", trending: outOfStockCount > 0 ? "down" : "up", icon: Package, color: outOfStockCount > 0 ? "text-destructive" : "text-green-500" },
-    { title: "Total Units", value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
+    { title: t('stat_active'), value: medicines.length, change: "+2", trending: "up", icon: Pill, color: "text-primary" },
+    { title: t('stat_low'), value: lowStockCount, change: lowStockCount > 0 ? "Review Required" : "All Clear", trending: lowStockCount > 0 ? "none" : "up", icon: lowStockCount > 0 ? AlertTriangle : CheckCircle2, color: lowStockCount > 0 ? "text-amber-500" : "text-green-500" },
+    { title: t('stat_out'), value: outOfStockCount, change: outOfStockCount > 0 ? "Priority 1" : "None", trending: outOfStockCount > 0 ? "down" : "up", icon: Package, color: outOfStockCount > 0 ? "text-destructive" : "text-green-500" },
+    { title: t('stat_total_units'), value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
   ];
 
   const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
@@ -180,26 +179,26 @@ export default function InventoryDashboard() {
       <div className="space-y-8 animate-in fade-in duration-500">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-headline font-bold text-foreground tracking-tight">Inventory Dashboard</h1>
-            <p className="text-muted-foreground mt-2 text-lg">Real-time oversight of pharmacy stock and supply chain health.</p>
+            <h1 className="text-4xl font-headline font-bold text-foreground tracking-tight">{t('dash_title')}</h1>
+            <p className="text-muted-foreground mt-2 text-lg">{t('dash_desc')}</p>
           </div>
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button size="lg" className="bg-primary text-white hover:bg-primary/90 shadow-lg shadow-primary/20" disabled={isLoading}>
                 <Plus className="h-5 w-5 mr-2" />
-                Add New Medicine
+                {t('btn_add_med')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[550px] rounded-3xl p-0 overflow-hidden">
               <DialogHeader className="p-6 pb-0">
-                <DialogTitle className="text-2xl font-bold">Add Clinical Record</DialogTitle>
+                <DialogTitle className="text-2xl font-bold">{t('btn_add_record')}</DialogTitle>
                 <DialogDescription>Enter full details to log a new pharmaceutical product.</DialogDescription>
               </DialogHeader>
               <ScrollArea className="max-h-[70vh] p-6">
                 <div className="grid gap-6">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="productId">Product ID</Label>
+                      <Label htmlFor="productId">{t('table_id')}</Label>
                       <Input 
                         id="productId" 
                         placeholder="e.g. 16066" 
@@ -208,7 +207,7 @@ export default function InventoryDashboard() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="pzn">PZN Number</Label>
+                      <Label htmlFor="pzn">{t('table_pzn')}</Label>
                       <Input 
                         id="pzn" 
                         placeholder="e.g. 04020784" 
@@ -218,7 +217,7 @@ export default function InventoryDashboard() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">Product Name</Label>
+                    <Label htmlFor="name">{t('table_name')}</Label>
                     <Input 
                       id="name" 
                       placeholder="e.g. Panthenol Spray" 
@@ -228,7 +227,7 @@ export default function InventoryDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="price">Price Rec ($)</Label>
+                      <Label htmlFor="price">{t('table_price')} ($)</Label>
                       <Input 
                         id="price" 
                         type="number" 
@@ -239,7 +238,7 @@ export default function InventoryDashboard() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="unit">Package Size</Label>
+                      <Label htmlFor="unit">{t('table_unit')}</Label>
                       <Input 
                         id="unit" 
                         placeholder="e.g. 130 g" 
@@ -250,7 +249,7 @@ export default function InventoryDashboard() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="stock">Units Available</Label>
+                      <Label htmlFor="stock">{t('stat_total_units')}</Label>
                       <Input 
                         id="stock" 
                         type="number" 
@@ -270,7 +269,7 @@ export default function InventoryDashboard() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="description">Full Clinical Description</Label>
+                    <Label htmlFor="description">{t('table_desc')}</Label>
                     <Textarea 
                       id="description" 
                       placeholder="Enter usage, dosage, and indications..." 
@@ -329,11 +328,11 @@ export default function InventoryDashboard() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
                   <Filter className="h-4 w-4 mr-2" />
-                  Category: {categoryFilter}
+                  {t('filter_label')}: {categoryFilter}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Filter</DropdownMenuLabel>
+                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">{t('filter_label')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {categories.map(cat => (
                   <DropdownMenuCheckboxItem
@@ -349,7 +348,7 @@ export default function InventoryDashboard() {
             </DropdownMenu>
             <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
               <ArrowUpDown className="h-4 w-4 mr-2" />
-              Sort
+              {t('sort_label')}
             </Button>
           </div>
         </div>
@@ -363,14 +362,14 @@ export default function InventoryDashboard() {
             <Table>
               <TableHeader className="bg-muted/50">
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="font-bold text-foreground">Product ID</TableHead>
-                  <TableHead className="font-bold text-foreground">Product Name</TableHead>
-                  <TableHead className="font-bold text-foreground">PZN</TableHead>
-                  <TableHead className="font-bold text-foreground text-right">Price Rec</TableHead>
-                  <TableHead className="font-bold text-foreground">Package Size</TableHead>
-                  <TableHead className="font-bold text-foreground text-center">Units Available</TableHead>
-                  <TableHead className="font-bold text-foreground min-w-[300px]">Descriptions</TableHead>
-                  <TableHead className="font-bold text-foreground">Status</TableHead>
+                  <TableHead className="font-bold text-foreground">{t('table_id')}</TableHead>
+                  <TableHead className="font-bold text-foreground">{t('table_name')}</TableHead>
+                  <TableHead className="font-bold text-foreground">{t('table_pzn')}</TableHead>
+                  <TableHead className="font-bold text-foreground text-right">{t('table_price')}</TableHead>
+                  <TableHead className="font-bold text-foreground">{t('table_unit')}</TableHead>
+                  <TableHead className="font-bold text-foreground text-center">{t('stat_total_units')}</TableHead>
+                  <TableHead className="font-bold text-foreground min-w-[300px]">{t('table_desc')}</TableHead>
+                  <TableHead className="font-bold text-foreground">{t('table_status')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

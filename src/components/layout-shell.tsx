@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -6,10 +5,12 @@ import { AppSidebar } from "@/components/app-sidebar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { useLanguage } from "@/context/language-context"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const [mounted, setMounted] = useState(false)
+  const { toggleLanguage, t } = useLanguage()
 
   useEffect(() => {
     setMounted(true)
@@ -61,15 +62,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
           {/* Nav Links */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-            <Link href="/" style={{
-              fontSize: '13px',
-              fontWeight: '500',
-              color: pathname === '/' ? 'white' : 'rgba(232, 245, 240, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s'
-            }}>
-              📦 Inventory
-            </Link>
             <Link href="/inventory" style={{
               fontSize: '13px',
               fontWeight: '500',
@@ -77,7 +69,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              🏠 Home
+              📦 {t('nav_inventory')}
+            </Link>
+            <Link href="/" style={{
+              fontSize: '13px',
+              fontWeight: '500',
+              color: pathname === '/' ? 'white' : 'rgba(232, 245, 240, 0.5)',
+              textDecoration: 'none',
+              transition: 'color 0.2s'
+            }}>
+              🏠 {t('nav_home')}
             </Link>
             <Link href="/refills" style={{
               fontSize: '13px',
@@ -86,7 +87,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              🔔 Refill Alert
+              🔔 {t('nav_refill')}
             </Link>
             <Link href="/orders" style={{
               fontSize: '13px',
@@ -96,25 +97,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
               transition: 'color 0.2s',
               whiteSpace: 'nowrap'
             }}>
-              🛒 Customer Orders / ✅ Confirmation
+              🛒 {t('nav_orders')} / ✅ {t('nav_confirmation')}
             </Link>
           </div>
 
           {/* Right Section: Language & Assistant */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <button style={{ 
-              background: 'none', 
-              border: 'none', 
-              color: 'rgba(232, 245, 240, 0.8)', 
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '4px 8px',
-              borderRadius: '8px',
-              transition: 'all 0.2s',
-              border: '1px solid rgba(14, 138, 110, 0.3)'
-            }}>
+            <button 
+              onClick={toggleLanguage}
+              style={{ 
+                background: 'none', 
+                border: '1px solid rgba(14, 138, 110, 0.3)', 
+                color: 'rgba(232, 245, 240, 0.8)', 
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '4px 8px',
+                borderRadius: '8px',
+                transition: 'all 0.2s'
+              }}
+            >
               <div style={{
                 fontSize: '14px',
                 fontWeight: '600',
@@ -142,7 +145,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
               transition: 'all 0.2s'
             }}>
-              👨‍⚕️ Pharma Doctor
+              👨‍⚕️ {t('nav_assistant')}
             </Link>
           </div>
         </nav>
@@ -170,11 +173,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   </div>
 
                   {/* Tagline */}
-                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(255, 255, 255, 0.3)' }}>AI-Powered Smart Pharmacy</p>
+                  <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(255, 255, 255, 0.3)' }}>{t('footer_tagline')}</p>
 
                   {/* Links */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '28px', fontSize: '13px' }}>
-                    <Link href="/" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Home</Link>
+                    <Link href="/" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>{t('nav_home')}</Link>
                     <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>About</Link>
                     <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Services</Link>
                     <Link href="#" style={{ color: 'rgba(255, 255, 255, 0.5)', textDecoration: 'none' }}>Blog</Link>
@@ -184,10 +187,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
                   {/* Features */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '32px' }}>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>⚡ 48hr Delivery</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🔒 Bank-Grade Encryption</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>👨‍⚕️ 24/7 Pharmacist Access</span>
-                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🤖 AI Drug Interaction Check</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>⚡ {t('footer_delivery')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🔒 {t('footer_encryption')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>👨‍⚕️ {t('footer_pharmacist')}</span>
+                    <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.3)', color: '#1DC99A' }}>🤖 {t('footer_interaction')}</span>
                   </div>
 
                   {/* Divider */}
@@ -195,7 +198,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
                   {/* Bottom */}
                   <p style={{ fontSize: '12px' }}>© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
-                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(255, 255, 255, 0.25)' }}>All medications dispensed under pharmacist supervision. This platform does not replace professional medical advice.</p>
+                  <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(255, 255, 255, 0.25)' }}>{t('footer_disclaimer')}</p>
 
                 </div>
               </footer>
