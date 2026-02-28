@@ -8,7 +8,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { gemini15Flash } from '@genkit-ai/google-genai';
 
 const PatientMedicationInfoAssistantInputSchema = z.object({
   question: z.string().describe("The user's query about symptoms or medication."),
@@ -28,7 +27,7 @@ export type PatientMedicationInfoAssistantOutput = z.infer<typeof PatientMedicat
 
 const patientMedicationInfoAssistantPrompt = ai.definePrompt({
   name: 'patientMedicationInfoAssistantPrompt',
-  model: gemini15Flash,
+  model: 'googleai/gemini-1.5-flash',
   input: { schema: PatientMedicationInfoAssistantInputSchema },
   output: { schema: PatientMedicationInfoAssistantOutputSchema },
   system: `You are Pharma Doctor — the professional AI pharmacist for PharmaCorTex. 
