@@ -60,7 +60,7 @@ MANDATORY SYSTEM FORMATTING FOR ORDERS:
 CURRENT LIVE INVENTORY:
 {{#if inventory}}
 {{#each inventory}}
-- {{{name}}} | ${{{price}}} | Category: {{{category}}} | Available Stock: {{{stock}}} units
+- {{{name}}} | \${{{price}}} | Category: {{{category}}} | Available Stock: {{{stock}}} units
 {{/each}}
 {{else}}
 (No inventory data provided. Use standard clinical knowledge but warn about stock availability.)
