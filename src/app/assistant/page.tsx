@@ -420,7 +420,7 @@ function AssistantContent() {
               className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3 transition-all hover:scale-[1.01]"
             >
               <ShoppingCart className="h-5 w-5" />
-              {language === 'mr' ? "खरेदी करा आणि ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${parseFloat(grandTotal).toFixed(2)}
+              {language === 'mr' ? "खरेदी करा और ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${parseFloat(grandTotal).toFixed(2)}
             </Button>
           </div>
         )}
