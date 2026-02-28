@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -6,7 +7,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { 
   Plus, 
   TrendingUp,
@@ -46,7 +46,6 @@ export default function InventoryDashboard() {
   const { t, language } = useLanguage();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<string>("All");
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -66,17 +65,17 @@ export default function InventoryDashboard() {
     setMounted(true);
   }, []);
 
-  const staffRef = useMemoFirebase(() => {
-    if (!db || !user) return null;
-    return doc(db, 'staffMembers', user.uid);
-  }, [db, user]);
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
 
-  const { data: staffData, isLoading: isStaffLoading } = useDoc(staffRef);
+  const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const medicinesQuery = useMemoFirebase(() => {
-    if (!db || !user || !staffData) return null;
+    if (!db || !user || !userData) return null;
     return collection(db, 'medicines');
-  }, [db, user, staffData]);
+  }, [db, user, userData]);
 
   const { data: medicinesData, isLoading: isCollectionLoading } = useCollection<Medicine>(medicinesQuery);
   
@@ -154,7 +153,7 @@ export default function InventoryDashboard() {
     { title: t('stat_total_units'), value: medicines.reduce((acc, curr) => acc + (curr.stock || 0), 0), change: "+120", trending: "up", icon: TrendingUp, color: "text-green-600" },
   ];
 
-  const isLoading = isAuthLoading || isStaffLoading || (isCollectionLoading && medicines.length === 0);
+  const isLoading = isAuthLoading || isUserLoading || (isCollectionLoading && medicines.length === 0);
 
   return (
     <Shell>
