@@ -58,8 +58,8 @@ function Assistant2Content() {
 
   useEffect(() => {
     const welcome = language === 'mr' 
-      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर २.० आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
-      : "Hello! I'm your Pharma Doctor 2.0 👨‍⚕️ What symptoms or health concern are you experiencing today?"
+      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
+      : "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?"
     
     setMessages([
       {
@@ -180,10 +180,10 @@ function Assistant2Content() {
       }
       setMessages(prev => [...prev, aiMessage])
     } catch (error) {
-      console.error("Assistant 2.0 send error:", error)
+      console.error("Assistant send error:", error)
       const errorMsg = language === 'mr'
-        ? "क्षमस्व, प्रणाली २.० शी संपर्क साधताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा."
-        : "I apologize, but I encountered an error connecting to the version 2.0 engine. Please try again."
+        ? "क्षमस्व, प्रणालीशी संपर्क साधताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा."
+        : "I apologize, but I encountered an error connecting to the clinical engine. Please try again."
         
       const errorMessage: Message = {
         role: "assistant",
@@ -193,8 +193,8 @@ function Assistant2Content() {
       setMessages(prev => [...prev, errorMessage])
       toast({
         variant: "destructive",
-        title: "Clinical Engine 2.0 Error",
-        description: "Failed to establish a secure link with Pharma Doctor 2.0 AI."
+        title: "Clinical Engine Error",
+        description: "Failed to establish a secure link with Pharma Doctor AI."
       })
     } finally {
       setIsLoading(false)
@@ -236,7 +236,7 @@ function Assistant2Content() {
       status: "Processing",
       totalAmount: total,
       items: orderItems.map(oi => `${oi.name} (x${oi.qty})`),
-      source: "AI Assistant 2.0"
+      source: "Pharma Doctor AI"
     };
 
     addDocumentNonBlocking(ordersRef, orderData);
@@ -259,17 +259,17 @@ function Assistant2Content() {
 
     toast({
       title: language === 'mr' ? "ऑर्डर यशस्वीरित्या दिली गेली!" : "Order Successfully Placed!",
-      description: `Stock adjusted for ${orderItems.length} items via Engine 2.0. Confirmation sent for \$${total.toFixed(2)}.`,
+      description: `Stock adjusted for ${orderItems.length} items. Confirmation sent for \$${total.toFixed(2)}.`,
     })
     
-    handleSendMessage(language === 'mr' ? "खरेदी निश्चित केली आहे, धन्यवाद" : "Purchase confirmed via 2.0, thank you")
+    handleSendMessage(language === 'mr' ? "खरेदी निश्चित केली आहे, धन्यवाद" : "Purchase confirmed, thank you")
     setGrandTotal(null)
   }
 
   const clearChat = () => {
     const welcome = language === 'mr' 
-      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर २.० आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
-      : "Hello! I'm your Pharma Doctor 2.0 👨‍⚕️ What symptoms or health concern are you experiencing today?"
+      ? "नमस्कार! मी तुमचा फार्मा डॉक्टर आहे 👨‍⚕️ आज तुम्हाला कोणती लक्षणे किंवा आरोग्यविषयक चिंता जाणवत आहे?"
+      : "Hello! I'm your Pharma Doctor 👨‍⚕️ What symptoms or health concern are you experiencing today?"
 
     setMessages([
       {
@@ -287,10 +287,10 @@ function Assistant2Content() {
         <div className="w-full max-w-[640px] flex items-center justify-between gap-4 mb-4 shrink-0">
           <div>
             <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
-              <Zap className="h-5 w-5 md:h-6 md:w-6 text-accent" />
+              <Sparkles className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               {t('assistant_2_title')}
             </h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs">Powered by Gemini 2.0 Flash</p>
+            <p className="text-muted-foreground text-[10px] md:text-xs">Advanced Consultation Workflow</p>
           </div>
           <Button 
             variant="outline" 
@@ -307,29 +307,29 @@ function Assistant2Content() {
           <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-3">
-                <div className="h-7 w-7 md:h-8 md:w-8 rounded-lg bg-accent flex items-center justify-center text-white shadow-lg shadow-accent/20">
-                  <Zap className="h-3 w-3 md:h-4 md:w-4" />
+                <div className="h-7 w-7 md:h-8 md:w-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Sparkles className="h-3 w-3 md:h-4 md:w-4" />
                 </div>
                 <div>
                   <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">
-                    Pharmacist AI 2.0 Online
+                    Pharmacist AI Online
                   </p>
                   <p className="text-[8px] md:text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
                     <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
-                    Ultra-Fast Processing
+                    Verified Protocol Active
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary" className="bg-accent/10 text-accent border-none font-black text-[8px] md:text-[9px] tracking-widest px-2 py-1">
+              <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-black text-[8px] md:text-[9px] tracking-widest px-2 py-1">
                 <ShieldCheck className="h-2 w-2 mr-1" />
-                V2 SECURE
+                SECURE
               </Badge>
             </div>
           </CardHeader>
           
           <CardContent 
             ref={scrollRef} 
-            className="h-[400px] max-h-[400px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-4 bg-gradient-to-b from-transparent to-accent/5 scroll-smooth"
+            className="h-[400px] max-h-[400px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-4 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -337,9 +337,9 @@ function Assistant2Content() {
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(language === 'mr' ? query.text_mr : query.text)}
-                    className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-accent hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold"
+                    className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-primary hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold"
                   >
-                    <query.icon className="h-3 w-3 text-accent group-hover:text-white" />
+                    <query.icon className="h-3 w-3 text-primary group-hover:text-white" />
                     {language === 'mr' ? query.text_mr : query.text}
                   </button>
                 ))}
@@ -350,8 +350,8 @@ function Assistant2Content() {
               <div key={idx} className={`flex gap-3 md:gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
                 <Avatar className="h-8 w-8 md:h-9 md:w-9 shrink-0 shadow-md">
                   {msg.role === "assistant" ? (
-                    <AvatarFallback className="bg-accent text-white">
-                      <Zap className="h-4 w-4" />
+                    <AvatarFallback className="bg-primary text-white">
+                      <Sparkles className="h-4 w-4" />
                     </AvatarFallback>
                   ) : (
                     <AvatarFallback className="bg-muted text-muted-foreground">
@@ -377,15 +377,15 @@ function Assistant2Content() {
             {isLoading && (
               <div className="flex gap-3 md:gap-4">
                 <Avatar className="h-8 w-8 md:h-9 md:w-9 shrink-0">
-                  <AvatarFallback className="bg-accent/10 text-accent">
-                    <Zap className="h-4 w-4 animate-pulse" />
+                  <AvatarFallback className="bg-primary/10 text-primary">
+                    <Sparkles className="h-4 w-4 animate-pulse" />
                   </AvatarFallback>
                 </Avatar>
                 <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm">
                   <div className="flex gap-2">
-                    <div className="h-1.5 w-1.5 bg-accent/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <div className="h-1.5 w-1.5 bg-accent/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <div className="h-1.5 w-1.5 bg-accent/40 rounded-full animate-bounce" />
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce" />
                   </div>
                 </div>
               </div>
@@ -412,7 +412,7 @@ function Assistant2Content() {
                   type="submit" 
                   size="icon" 
                   disabled={!input.trim() || isLoading}
-                  className="h-10 w-10 md:h-12 md:w-12 bg-accent text-white hover:bg-accent/90 rounded-xl shadow-lg transition-transform active:scale-95 shrink-0"
+                  className="h-10 w-10 md:h-12 md:w-12 bg-primary text-white hover:bg-primary/90 rounded-xl shadow-lg transition-transform active:scale-95 shrink-0"
                 >
                   <Send className="h-4 w-4 md:h-5 md:w-5" />
                 </Button>
@@ -424,7 +424,7 @@ function Assistant2Content() {
                 onClick={toggleListening}
                 className={cn(
                   "h-10 w-10 md:h-12 md:w-12 rounded-xl border-muted transition-all shrink-0 hover:shadow-lg active:scale-95",
-                  isListening ? "bg-red-100 border-red-200 text-red-600 animate-pulse hover:bg-red-200" : "bg-white hover:bg-accent/5 text-accent"
+                  isListening ? "bg-red-100 border-red-200 text-red-600 animate-pulse hover:bg-red-200" : "bg-white hover:bg-primary/5 text-primary"
                 )}
                 disabled={isLoading}
               >
@@ -441,7 +441,7 @@ function Assistant2Content() {
               className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3 transition-all hover:scale-[1.01]"
             >
               <ShoppingCart className="h-5 w-5" />
-              {language === 'mr' ? "खरेदी करा और २.० ऑर्डर निश्चित करा" : "Purchase & Confirm Order V2"} — ${parseFloat(grandTotal).toFixed(2)}
+              {language === 'mr' ? "खरेदी निश्चित करा" : "Confirm Purchase & Order"} — ${parseFloat(grandTotal).toFixed(2)}
             </Button>
           </div>
         )}
