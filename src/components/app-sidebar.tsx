@@ -28,45 +28,46 @@ import {
   SidebarGroupContent,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useLanguage } from "@/context/language-context"
 
-const data = {
-  navMain: [
+export function AppSidebar({ className }: { className?: string }) {
+  const pathname = usePathname()
+  const { t } = useLanguage()
+
+  const navItems = [
     {
-      title: "Dashboard",
+      title: t('nav_dashboard'),
       url: "/",
       icon: LayoutDashboard,
     },
     {
-      title: "Inventory",
+      title: t('nav_inventory'),
       url: "/inventory",
       icon: Pill,
     },
     {
-      title: "Orders",
+      title: t('nav_orders'),
       url: "/orders",
       icon: ShoppingCart,
     },
     {
-      title: "AI Assistant",
+      title: t('nav_assistant'),
       url: "/assistant",
       icon: MessageSquare,
     },
     {
-      title: "Refill Alerts",
+      title: t('nav_refill'),
       url: "/refills",
       icon: Bell,
     },
-  ],
-  user: {
+  ]
+
+  const user = {
     name: "Dr. Sarah Smith",
     email: "sarah.smith@pharmacy.com",
     avatar: "https://picsum.photos/seed/sarah/100/100",
     role: "Lead Pharmacist"
   }
-}
-
-export function AppSidebar({ className }: { className?: string }) {
-  const pathname = usePathname()
 
   return (
     <Sidebar className={className}>
@@ -81,11 +82,11 @@ export function AppSidebar({ className }: { className?: string }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="px-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
-            Pharmacy Management
+            {t('sidebar_label')}
           </SidebarGroupLabel>
           <SidebarGroupContent className="px-2">
             <SidebarMenu>
-              {data.navMain.map((item) => (
+              {navItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
                     asChild 
@@ -107,12 +108,12 @@ export function AppSidebar({ className }: { className?: string }) {
       <SidebarFooter className="p-4 border-t bg-muted/30">
         <div className="flex items-center gap-3 mb-4">
           <Avatar className="h-10 w-10 border-2 border-primary/20">
-            <AvatarImage src={data.user.avatar} />
+            <AvatarImage src={user.avatar} />
             <AvatarFallback>SS</AvatarFallback>
           </Avatar>
           <div className="flex flex-col min-w-0">
-            <span className="text-sm font-semibold truncate leading-none mb-1">{data.user.name}</span>
-            <span className="text-xs text-muted-foreground truncate">{data.user.role}</span>
+            <span className="text-sm font-semibold truncate leading-none mb-1">{user.name}</span>
+            <span className="text-xs text-muted-foreground truncate">{user.role}</span>
           </div>
         </div>
         <SidebarMenu>

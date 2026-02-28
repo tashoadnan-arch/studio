@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase"
 import { collection, doc, increment } from "firebase/firestore"
 import { medicines as allMedicines } from "@/lib/inventory-data"
+import { useLanguage } from "@/context/language-context"
 
 interface Message {
   role: "user" | "assistant"
@@ -32,6 +33,7 @@ export default function AssistantPage() {
   const { toast } = useToast()
   const { user } = useUser()
   const db = useFirestore()
+  const { t } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -183,9 +185,9 @@ export default function AssistantPage() {
           <div>
             <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
               <Stethoscope className="h-5 w-5 md:h-6 md:w-6 text-primary" />
-              Pharma Doctor AI
+              {t('assistant_title')}
             </h1>
-            <p className="text-muted-foreground text-[10px] md:text-xs">Official Clinical Consultation Agent</p>
+            <p className="text-muted-foreground text-[10px] md:text-xs">{t('assistant_desc')}</p>
           </div>
           <Button 
             variant="outline" 
@@ -194,7 +196,7 @@ export default function AssistantPage() {
             className="rounded-full gap-2 h-8 text-[10px] md:text-xs border-muted-foreground/20"
           >
             <RefreshCcw className="h-3 w-3" />
-            Reset Consultation
+            {t('assistant_reset')}
           </Button>
         </div>
 
@@ -295,7 +297,7 @@ export default function AssistantPage() {
               }}
             >
               <Input
-                placeholder="Describe symptoms or health concern..."
+                placeholder={t('assistant_placeholder')}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"

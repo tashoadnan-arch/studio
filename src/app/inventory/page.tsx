@@ -36,6 +36,7 @@ import { medicines as initialMedicines, type Medicine } from '@/lib/inventory-da
 import { useFirestore, useCollection, useDoc, useMemoFirebase, setDocumentNonBlocking, useUser } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useLanguage } from '@/context/language-context';
 
 type SortField = 'name' | 'price' | 'stock' | 'expiry';
 type SortOrder = 'asc' | 'desc';
@@ -43,6 +44,7 @@ type SortOrder = 'asc' | 'desc';
 export default function ClinicalWarehouse() {
   const { toast } = useToast();
   const db = useFirestore();
+  const { t } = useLanguage();
   const { user, isUserLoading: isAuthLoading } = useUser();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("All");
@@ -190,11 +192,11 @@ export default function ClinicalWarehouse() {
 
   const getSortLabel = (field: SortField) => {
     switch(field) {
-      case 'name': return 'Name';
-      case 'price': return 'Price';
-      case 'stock': return 'Stock';
+      case 'name': return t('table_name');
+      case 'price': return t('table_price');
+      case 'stock': return t('stat_total_units');
       case 'expiry': return 'Expiry';
-      default: return 'Sort';
+      default: return t('sort_label');
     }
   }
 
@@ -203,27 +205,27 @@ export default function ClinicalWarehouse() {
       <div className="space-y-6 animate-in slide-in-from-bottom-2 duration-500">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-headline font-bold text-foreground">Clinical Warehouse</h1>
-            <p className="text-muted-foreground mt-1">Direct management of our full pharmaceutical inventory.</p>
+            <h1 className="text-3xl font-headline font-bold text-foreground">{t('warehouse_title')}</h1>
+            <p className="text-muted-foreground mt-1">{t('warehouse_desc')}</p>
           </div>
 
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-white hover:bg-primary/90 rounded-2xl h-11 px-6 shadow-lg shadow-primary/20" disabled={isLoading}>
                 <Plus className="h-4 w-4 mr-2" />
-                Add Clinical Record
+                {t('btn_add_record')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[550px] rounded-3xl p-0 overflow-hidden">
               <DialogHeader className="p-6 pb-0">
-                <DialogTitle className="text-2xl font-bold">Add Clinical Record</DialogTitle>
+                <DialogTitle className="text-2xl font-bold">{t('btn_add_record')}</DialogTitle>
                 <DialogDescription>Log a new product into the inventory hub.</DialogDescription>
               </DialogHeader>
               <ScrollArea className="max-h-[70vh] p-6">
                 <div className="grid gap-6">
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="productId">Product ID</Label>
+                      <Label htmlFor="productId">{t('table_id')}</Label>
                       <Input 
                         id="productId" 
                         placeholder="e.g. 16066" 
@@ -232,7 +234,7 @@ export default function ClinicalWarehouse() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="pzn">PZN Number</Label>
+                      <Label htmlFor="pzn">{t('table_pzn')}</Label>
                       <Input 
                         id="pzn" 
                         placeholder="e.g. 04020784" 
@@ -242,7 +244,7 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="name">Product Name</Label>
+                    <Label htmlFor="name">{t('table_name')}</Label>
                     <Input 
                       id="name" 
                       placeholder="e.g. Panthenol Spray" 
@@ -252,7 +254,7 @@ export default function ClinicalWarehouse() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="price">Price Rec ($)</Label>
+                      <Label htmlFor="price">{t('table_price')} ($)</Label>
                       <Input 
                         id="price" 
                         type="number" 
@@ -263,7 +265,7 @@ export default function ClinicalWarehouse() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="unit">Package Size</Label>
+                      <Label htmlFor="unit">{t('table_unit')}</Label>
                       <Input 
                         id="unit" 
                         placeholder="e.g. 130 g" 
@@ -274,7 +276,7 @@ export default function ClinicalWarehouse() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="stock">Units Available</Label>
+                      <Label htmlFor="stock">{t('stat_total_units')}</Label>
                       <Input 
                         id="stock" 
                         type="number" 
@@ -294,7 +296,7 @@ export default function ClinicalWarehouse() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="description">Full Clinical Description</Label>
+                    <Label htmlFor="description">{t('table_desc')}</Label>
                     <Textarea 
                       id="description" 
                       placeholder="Enter usage, dosage, and indications..." 
@@ -306,7 +308,7 @@ export default function ClinicalWarehouse() {
                 </div>
               </ScrollArea>
               <DialogFooter className="p-6 bg-muted/20 border-t">
-                <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button variant="outline" className="rounded-xl" onClick={() => setIsDialogOpen(false)}>{t('btn_cancel')}</Button>
                 <Button 
                   className="bg-primary text-white rounded-xl px-8" 
                   onClick={handleAddMedicine} 
@@ -334,11 +336,11 @@ export default function ClinicalWarehouse() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
                   <Filter className="h-4 w-4 mr-2" />
-                  Filter: {categoryFilter}
+                  {t('filter_label')}: {categoryFilter}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Category</DropdownMenuLabel>
+                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">{t('filter_label')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {categories.map(cat => (
                   <DropdownMenuCheckboxItem
@@ -357,16 +359,16 @@ export default function ClinicalWarehouse() {
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="lg" className="flex-1 md:flex-none h-12 bg-white border-none shadow-sm rounded-2xl px-6">
                   <ArrowUpDown className="h-4 w-4 mr-2" />
-                  Sort: {getSortLabel(sortBy)}
+                  {t('sort_label')}: {getSortLabel(sortBy)}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
-                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">Sort By</DropdownMenuLabel>
+                <DropdownMenuLabel className="px-3 py-2 text-xs font-bold text-muted-foreground uppercase">{t('sort_label')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as SortField)}>
-                  <DropdownMenuRadioItem value="name" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Product Name</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="price" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Retail Price</DropdownMenuRadioItem>
-                  <DropdownMenuRadioItem value="stock" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Stock Level</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="name" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('table_name')}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="price" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('table_price')}</DropdownMenuRadioItem>
+                  <DropdownMenuRadioItem value="stock" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">{t('stat_total_units')}</DropdownMenuRadioItem>
                   <DropdownMenuRadioItem value="expiry" className="rounded-xl px-3 py-2 my-0.5 cursor-pointer">Expiry Date</DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>
                 <DropdownMenuSeparator />
@@ -422,7 +424,7 @@ export default function ClinicalWarehouse() {
                   
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-muted/20">
                     <div className="space-y-0.5">
-                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Price Rec</p>
+                      <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{t('table_price')}</p>
                       <p className="text-xl font-black text-primary">${item.price.toFixed(2)}</p>
                     </div>
                     <div className="space-y-0.5">
@@ -447,7 +449,7 @@ export default function ClinicalWarehouse() {
                     className="w-full rounded-2xl h-11 border-primary/20 hover:bg-primary/5 hover:text-primary text-primary font-black transition-all gap-2 group/btn"
                   >
                     <Info className="h-4 w-4 transition-transform group-hover/btn:rotate-12" />
-                    Full Analysis
+                    {t('analysis_btn')}
                   </Button>
                 </CardFooter>
               </Card>
@@ -461,7 +463,7 @@ export default function ClinicalWarehouse() {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-xl font-headline font-bold">
                 <Info className="h-5 w-5 text-primary" />
-                Clinical Analysis: {analysisMedicine?.name}
+                {t('analysis_btn')}: {analysisMedicine?.name}
               </DialogTitle>
               <DialogDescription>
                 Detailed pharmaceutical profile and inventory status.
@@ -486,7 +488,7 @@ export default function ClinicalWarehouse() {
                      <p className="text-sm font-mono font-bold text-foreground">{analysisMedicine.pzn}</p>
                    </div>
                    <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Current Stock</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('stat_total_units')}</p>
                      <p className="text-sm font-bold text-foreground">{analysisMedicine.stock} {analysisMedicine.unit}</p>
                    </div>
                    <div className="space-y-1">
@@ -495,14 +497,14 @@ export default function ClinicalWarehouse() {
                    </div>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Full Clinical Description</p>
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('table_desc')}</p>
                   <div className="p-4 bg-muted/30 rounded-2xl text-xs leading-relaxed text-foreground border border-muted/50">
                     {analysisMedicine.description}
                   </div>
                 </div>
                 <div className="flex justify-between items-center pt-4 border-t border-muted/20">
                   <div className="space-y-0.5">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Retail Value</p>
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('table_price')}</p>
                     <p className="text-2xl font-black text-primary">${analysisMedicine.price.toFixed(2)}</p>
                   </div>
                   {getStatusBadge(analysisMedicine.status)}
@@ -511,7 +513,7 @@ export default function ClinicalWarehouse() {
             )}
             <DialogFooter>
               <Button className="w-full rounded-2xl bg-primary text-white h-12 font-bold" onClick={() => setIsAnalysisOpen(false)}>
-                Close Analysis
+                {t('btn_close')}
               </Button>
             </DialogFooter>
           </DialogContent>

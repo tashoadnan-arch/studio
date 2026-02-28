@@ -16,11 +16,13 @@ import { useToast } from "@/hooks/use-toast"
 import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
 import { collection } from "firebase/firestore"
 import { cn } from "@/lib/utils"
+import { useLanguage } from "@/context/language-context"
 
 export default function RefillsPage() {
   const { toast } = useToast()
   const { user } = useUser()
   const db = useFirestore()
+  const { t } = useLanguage()
   
   const [selectedPatient, setSelectedPatient] = useState<any>(null)
   const [generatedMessage, setGeneratedMessage] = useState<string | null>(null)
@@ -138,9 +140,9 @@ export default function RefillsPage() {
           <div>
             <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-2">
               <Bell className="h-7 w-7 text-primary" />
-              Proactive Refill Alerts
+              {t('refills_title')}
             </h1>
-            <p className="text-muted-foreground mt-1">Smart identification of patients who need medication refills based on purchase history.</p>
+            <p className="text-muted-foreground mt-1">{t('refills_desc')}</p>
           </div>
           <Button 
             variant="outline" 
@@ -150,7 +152,7 @@ export default function RefillsPage() {
             className="rounded-full gap-2 px-4 h-9"
           >
             <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
-            {isRefreshing ? "Scanning..." : "Refresh Scan"}
+            {isRefreshing ? "Scanning..." : t('btn_refresh')}
           </Button>
         </div>
 
@@ -162,7 +164,7 @@ export default function RefillsPage() {
                   {criticalCount > 0 ? <AlertTriangle className="h-6 w-6" /> : <Bell className="h-6 w-6" />}
                 </div>
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Critical Alerts</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('alert_critical')}</p>
                   <p className={cn("text-3xl font-black", criticalCount > 0 ? 'text-red-600' : 'text-primary')}>
                     {isOrdersLoading ? <Loader2 className="h-6 w-6 animate-spin" /> : criticalCount}
                   </p>
@@ -180,7 +182,7 @@ export default function RefillsPage() {
                   </div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Reminders Sent</p>
+                      <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('alert_sent')}</p>
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -220,7 +222,7 @@ export default function RefillsPage() {
                   <RefreshCw className={cn("h-6 w-6", isRefreshing && "animate-spin")} />
                 </button>
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Last Scanned</p>
+                  <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{t('alert_last_scanned')}</p>
                   <p className="text-2xl font-black text-muted-foreground truncate">{scanTime}</p>
                 </div>
               </div>
@@ -241,7 +243,7 @@ export default function RefillsPage() {
                   <TableHead className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground px-6 py-4">Clinical Medication</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground px-6 py-4">Days Until Due</TableHead>
                   <TableHead className="font-bold uppercase text-[10px] tracking-widest text-muted-foreground px-6 py-4">Preferred Channel</TableHead>
-                  <TableHead className="text-right font-bold uppercase text-[10px] tracking-widest text-muted-foreground px-6 py-4">Clinical Action</TableHead>
+                  <TableHead className="text-right font-bold uppercase text-[10px] tracking-widest text-muted-foreground px-6 py-4">{t('table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -323,7 +325,7 @@ export default function RefillsPage() {
                           </div>
 
                           <DialogFooter className="gap-2 sm:gap-0 mt-4">
-                            <Button variant="outline" className="rounded-full" onClick={() => setSelectedPatient(null)}>Discard Draft</Button>
+                            <Button variant="outline" className="rounded-full" onClick={() => setSelectedPatient(null)}>{t('btn_cancel')}</Button>
                             <Button 
                               className="bg-primary text-white hover:bg-primary/90 rounded-full font-bold shadow-lg shadow-primary/20 px-8" 
                               disabled={isGenerating || isSending || !generatedMessage}

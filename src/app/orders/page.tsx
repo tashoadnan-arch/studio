@@ -30,11 +30,13 @@ import {
 } from "@/components/ui/select"
 import { medicines } from "@/lib/inventory-data"
 import { useToast } from "@/hooks/use-toast"
+import { useLanguage } from "@/context/language-context"
 
 export default function OrdersPage() {
   const { user } = useUser()
   const db = useFirestore()
   const { toast } = useToast()
+  const { t } = useLanguage()
   
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [customerName, setCustomerName] = useState("")
@@ -131,21 +133,21 @@ export default function OrdersPage() {
           <div>
             <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-3">
               <ShoppingCart className="h-8 w-8 text-primary" />
-              Order Tracking & Processing
+              {t('orders_title')}
             </h1>
-            <p className="text-muted-foreground mt-1">Manage customer orders and prescription fulfillments.</p>
+            <p className="text-muted-foreground mt-1">{t('orders_desc')}</p>
           </div>
           
           <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-primary text-white hover:bg-primary/90">
                 <Plus className="h-4 w-4 mr-2" />
-                New Order
+                {t('btn_new_order')}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Create New Order</DialogTitle>
+                <DialogTitle>{t('btn_new_order')}</DialogTitle>
                 <DialogDescription>Manually enter a customer order into the system.</DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
@@ -185,7 +187,7 @@ export default function OrdersPage() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setIsDialogOpen(false)}>{t('btn_cancel')}</Button>
                 <Button 
                   className="bg-primary text-white" 
                   onClick={handleCreateOrder}
@@ -200,7 +202,7 @@ export default function OrdersPage() {
 
         <div className="relative">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search orders by ID, customer name, or medicine..." className="pl-10 h-11 bg-white border-none shadow-sm" />
+          <Input placeholder="Search orders..." className="pl-10 h-11 bg-white border-none shadow-sm" />
         </div>
 
         <Card className="border-none shadow-sm overflow-hidden">
@@ -208,14 +210,14 @@ export default function OrdersPage() {
             <Table>
               <TableHeader className="bg-muted/30">
                 <TableRow>
-                  <TableHead className="font-semibold">Order ID</TableHead>
-                  <TableHead className="font-semibold">Customer</TableHead>
-                  <TableHead className="font-semibold">Items</TableHead>
-                  <TableHead className="font-semibold">Amount</TableHead>
-                  <TableHead className="font-semibold">Date</TableHead>
-                  <TableHead className="font-semibold">Status</TableHead>
-                  <TableHead className="font-semibold">Source</TableHead>
-                  <TableHead className="text-right font-semibold">Actions</TableHead>
+                  <TableHead className="font-semibold">{t('table_id')}</TableHead>
+                  <TableHead className="font-semibold">{t('order_customer')}</TableHead>
+                  <TableHead className="font-semibold">{t('order_items')}</TableHead>
+                  <TableHead className="font-semibold">{t('order_amount')}</TableHead>
+                  <TableHead className="font-semibold">{t('order_date')}</TableHead>
+                  <TableHead className="font-semibold">{t('table_status')}</TableHead>
+                  <TableHead className="font-semibold">{t('order_source')}</TableHead>
+                  <TableHead className="text-right font-semibold">{t('table_actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
