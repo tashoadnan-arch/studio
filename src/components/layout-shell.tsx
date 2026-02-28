@@ -7,9 +7,11 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { useLanguage } from "@/context/language-context"
-import { useUser, useFirestore, useDoc, useMemoFirebase } from "@/firebase"
+import { useUser, useFirestore, useDoc, useMemoFirebase, useAuth } from "@/firebase"
 import { doc } from "firebase/firestore"
-import { LogIn } from "lucide-react"
+import { LogIn, LogOut } from "lucide-react"
+import { signOut } from "firebase/auth"
+import { useToast } from "@/hooks/use-toast"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -17,7 +19,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
   const { toggleLanguage, t } = useLanguage()
   const { user } = useUser()
+  const auth = useAuth()
   const db = useFirestore()
+  const { toast } = useToast()
 
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -41,6 +45,23 @@ export function Shell({ children }: { children: React.ReactNode }) {
       }
     }
   }, [mounted, isRoleLoading, userData, pathname, router]);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth)
+      toast({
+        title: "Signed Out",
+        description: "You have been successfully signed out of the workstation.",
+      })
+      router.push("/login")
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Sign Out Error",
+        description: "Failed to sign out. Please try again.",
+      })
+    }
+  }
 
   if (!mounted) {
     return null
@@ -173,7 +194,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             }}>
               👨‍⚕️ {t('nav_assistant')}
             </Link>
-            {user?.isAnonymous && (
+            {user?.isAnonymous ? (
               <Link href="/login" style={{
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -190,6 +211,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 <LogIn className="h-4 w-4" />
                 Login
               </Link>
+            ) : (
+              <button 
+                onClick={handleSignOut}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  padding: '8px 18px',
+                  borderRadius: '100px',
+                  border: '1px solid #ef4444',
+                  color: '#ef4444',
+                  fontSize: '13px',
+                  fontWeight: '700',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
             )}
           </div>
         </nav>
