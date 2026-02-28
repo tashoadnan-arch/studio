@@ -43,6 +43,10 @@ export default function ClinicalWarehouse() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
+  // State for Full Analysis Modal
+  const [analysisMedicine, setAnalysisMedicine] = useState<Medicine | null>(null);
+  const [isAnalysisOpen, setIsAnalysisOpen] = useState(false);
+
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -116,6 +120,11 @@ export default function ClinicalWarehouse() {
         description: "Medicine successfully logged in the warehouse.",
       });
     }, 800);
+  };
+
+  const handleOpenAnalysis = (medicine: Medicine) => {
+    setAnalysisMedicine(medicine);
+    setIsAnalysisOpen(true);
   };
 
   if (!mounted) return null;
@@ -259,7 +268,11 @@ export default function ClinicalWarehouse() {
                 </CardContent>
                 
                 <CardFooter className="p-6 pt-0">
-                  <Button variant="outline" className="w-full rounded-2xl h-11 border-primary/20 hover:bg-primary/5 hover:text-primary text-primary font-black transition-all gap-2 group/btn">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => handleOpenAnalysis(item)}
+                    className="w-full rounded-2xl h-11 border-primary/20 hover:bg-primary/5 hover:text-primary text-primary font-black transition-all gap-2 group/btn"
+                  >
                     <Info className="h-4 w-4 transition-transform group-hover/btn:rotate-12" />
                     Full Analysis
                   </Button>
@@ -268,6 +281,68 @@ export default function ClinicalWarehouse() {
             ))}
           </div>
         )}
+
+        {/* Full Analysis Dialog */}
+        <Dialog open={isAnalysisOpen} onOpenChange={setIsAnalysisOpen}>
+          <DialogContent className="sm:max-w-[500px] rounded-3xl">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-xl font-headline font-bold">
+                <Info className="h-5 w-5 text-primary" />
+                Clinical Analysis: {analysisMedicine?.name}
+              </DialogTitle>
+              <DialogDescription>
+                Detailed pharmaceutical profile and inventory status.
+              </DialogDescription>
+            </DialogHeader>
+            {analysisMedicine && (
+              <div className="space-y-6 py-4">
+                <div className="aspect-video relative rounded-2xl overflow-hidden border shadow-inner bg-muted/20">
+                   <img 
+                     src={getImageUrl(analysisMedicine.imageId)} 
+                     alt={analysisMedicine.name}
+                     className="w-full h-full object-cover"
+                   />
+                </div>
+                <div className="grid grid-cols-2 gap-6">
+                   <div className="space-y-1">
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Category</p>
+                     <p className="text-sm font-bold text-foreground">{analysisMedicine.category}</p>
+                   </div>
+                   <div className="space-y-1">
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">PZN Number</p>
+                     <p className="text-sm font-mono font-bold text-foreground">{analysisMedicine.pzn}</p>
+                   </div>
+                   <div className="space-y-1">
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Current Stock</p>
+                     <p className="text-sm font-bold text-foreground">{analysisMedicine.stock} {analysisMedicine.unit}</p>
+                   </div>
+                   <div className="space-y-1">
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Expiry Window</p>
+                     <p className="text-sm font-bold text-foreground">{analysisMedicine.expiry}</p>
+                   </div>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Full Clinical Description</p>
+                  <div className="p-4 bg-muted/30 rounded-2xl text-xs leading-relaxed text-foreground border border-muted/50">
+                    {analysisMedicine.description}
+                  </div>
+                </div>
+                <div className="flex justify-between items-center pt-4 border-t border-muted/20">
+                  <div className="space-y-0.5">
+                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Retail Value</p>
+                    <p className="text-2xl font-black text-primary">${analysisMedicine.price.toFixed(2)}</p>
+                  </div>
+                  {getStatusBadge(analysisMedicine.status)}
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button className="w-full rounded-2xl bg-primary text-white h-12 font-bold" onClick={() => setIsAnalysisOpen(false)}>
+                Close Analysis
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Shell>
   );
