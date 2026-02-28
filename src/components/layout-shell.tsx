@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { Globe } from "lucide-react"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -100,24 +101,40 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* CTA Button */}
-          <Link href="/assistant" style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            padding: '8px 18px',
-            borderRadius: '100px',
-            background: 'linear-gradient(135deg, #D4A843, #B8860B)',
-            color: '#040F0A',
-            fontSize: '13px',
-            fontWeight: '700',
-            textDecoration: 'none',
-            letterSpacing: '0.3px',
-            boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
-            transition: 'all 0.2s'
-          }}>
-            👨‍⚕️ Pharma Doctor
-          </Link>
+          {/* Right Section: Language & Assistant */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+            <button style={{ 
+              background: 'none', 
+              border: 'none', 
+              color: 'rgba(232, 245, 240, 0.6)', 
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '8px',
+              borderRadius: '50%',
+              transition: 'all 0.2s'
+            }}>
+              <Globe size={18} />
+            </button>
+            <Link href="/assistant" style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '8px 18px',
+              borderRadius: '100px',
+              background: 'linear-gradient(135deg, #D4A843, #B8860B)',
+              color: '#040F0A',
+              fontSize: '13px',
+              fontWeight: '700',
+              textDecoration: 'none',
+              letterSpacing: '0.3px',
+              boxShadow: '0 4px 16px rgba(212, 168, 67, 0.25)',
+              transition: 'all 0.2s'
+            }}>
+              👨‍⚕️ Pharma Doctor
+            </Link>
+          </div>
         </nav>
 
         {/* Push page content below fixed nav */}
