@@ -62,15 +62,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
           {/* Nav Links */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
-            <Link href="/inventory" style={{
-              fontSize: '13px',
-              fontWeight: '600',
-              color: pathname === '/inventory' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
-              textDecoration: 'none',
-              transition: 'color 0.2s'
-            }}>
-              📦 {t('nav_inventory')}
-            </Link>
             <Link href="/" style={{
               fontSize: '13px',
               fontWeight: '600',
@@ -78,7 +69,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               textDecoration: 'none',
               transition: 'color 0.2s'
             }}>
-              🏠 {t('nav_home')}
+              📦 {t('nav_home')}
+            </Link>
+            <Link href="/inventory" style={{
+              fontSize: '13px',
+              fontWeight: '600',
+              color: pathname === '/inventory' ? '#0E8A6E' : 'rgba(11, 61, 46, 0.5)',
+              textDecoration: 'none',
+              transition: 'color 0.2s'
+            }}>
+              🏢 {t('nav_inventory')}
             </Link>
             <Link href="/refills" style={{
               fontSize: '13px',
