@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -223,9 +224,9 @@ export default function AssistantPage() {
             )}
           </CardContent>
 
-          <CardFooter className="p-4 md:p-8 border-t bg-white shrink-0">
+          <CardFooter className="p-6 md:p-12 border-t bg-white shrink-0">
             <form 
-              className="flex w-full items-center gap-3 md:gap-4"
+              className="flex w-full items-center gap-3 md:gap-6"
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSendMessage()
@@ -235,16 +236,16 @@ export default function AssistantPage() {
                 placeholder="Describe your symptoms for the AI pharmacist..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="flex-1 bg-muted/30 h-12 md:h-16 rounded-xl md:rounded-[2rem] px-5 md:px-8 text-sm md:text-base border-none focus-visible:ring-primary/20 shadow-inner"
+                className="flex-1 bg-muted/30 h-14 md:h-20 rounded-xl md:rounded-[2.5rem] px-6 md:px-10 text-sm md:text-lg border-none focus-visible:ring-primary/20 shadow-inner"
                 disabled={isLoading}
               />
               <Button 
                 type="submit" 
                 size="icon" 
                 disabled={!input.trim() || isLoading}
-                className="h-12 w-12 md:h-16 md:w-16 bg-primary text-white hover:bg-primary/90 rounded-xl md:rounded-[2rem] shadow-xl shadow-primary/30 transition-transform active:scale-95 shrink-0"
+                className="h-14 w-14 md:h-20 md:w-20 bg-primary text-white hover:bg-primary/90 rounded-xl md:rounded-[2.5rem] shadow-xl shadow-primary/30 transition-transform active:scale-95 shrink-0"
               >
-                <Send className="h-6 w-6 md:h-7 md:w-7" />
+                <Send className="h-7 w-7 md:h-9 md:w-9" />
               </Button>
             </form>
           </CardFooter>
