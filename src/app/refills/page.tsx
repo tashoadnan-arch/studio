@@ -1,31 +1,68 @@
 
 "use client"
 
-import { useState } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { Shell } from "@/components/layout-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Bell, RefreshCw, MessageSquare, Mail, Smartphone, ArrowRight, CheckCircle2, Loader2 } from "lucide-react"
+import { Bell, RefreshCw, MessageSquare, Mail, Smartphone, ArrowRight, CheckCircle2, Loader2, AlertTriangle } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog"
 import { automatedRefillReminderGeneration } from "@/ai/flows/automated-refill-reminder-generation"
 import { useToast } from "@/hooks/use-toast"
-
-const pendingRefills = [
-  { id: "1", patient: "Emily Johnson", medication: "Lisinopril 10mg", daysLeft: 3, preference: "SMS", lastNotified: "Never" },
-  { id: "2", patient: "Robert Wilson", medication: "Atorvastatin 20mg", daysLeft: 5, preference: "Email", lastNotified: "7 days ago" },
-  { id: "3", patient: "Sophia Martinez", medication: "Metformin 500mg", daysLeft: 2, preference: "SMS", lastNotified: "Never" },
-  { id: "4", patient: "William Davis", medication: "Amlodipine 5mg", daysLeft: 4, preference: "Email", lastNotified: "Yesterday" },
-]
+import { useFirestore, useUser, useCollection, useMemoFirebase } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function RefillsPage() {
   const { toast } = useToast()
+  const { user } = useUser()
+  const db = useFirestore()
+  
   const [selectedPatient, setSelectedPatient] = useState<any>(null)
   const [generatedMessage, setGeneratedMessage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
   const [isSending, setIsSending] = useState(false)
   const [remindersSent, setRemindersSent] = useState(142)
+  const [scanTime, setScanTime] = useState("")
+
+  useEffect(() => {
+    setScanTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+  }, [])
+
+  // Fetch real orders to derive refill data
+  const ordersQuery = useMemoFirebase(() => {
+    if (!db || !user) return null;
+    return collection(db, 'patients', user.uid, 'orders');
+  }, [db, user]);
+
+  const { data: dbOrders, isLoading: isOrdersLoading } = useCollection(ordersQuery);
+
+  const dynamicRefills = useMemo(() => {
+    if (!dbOrders) return [];
+    
+    const now = new Date();
+    return dbOrders.map(order => {
+      const orderDate = new Date(order.orderDate);
+      // Assume a standard 30-day refill cycle for this prototype
+      const refillDate = new Date(orderDate.getTime() + (30 * 24 * 60 * 60 * 1000));
+      const diffTime = refillDate.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return {
+        id: order.id,
+        patient: order.customerName || "Patient",
+        medication: Array.isArray(order.items) ? order.items[0] : "Medication",
+        daysLeft: diffDays,
+        preference: Math.random() > 0.5 ? "SMS" : "Email",
+        status: order.status
+      };
+    }).filter(r => r.daysLeft > 0 && r.daysLeft <= 30);
+  }, [dbOrders]);
+
+  const criticalCount = useMemo(() => {
+    return dynamicRefills.filter(r => r.daysLeft <= 5).length;
+  }, [dynamicRefills]);
 
   const handleGenerateReminder = async (patient: any) => {
     setSelectedPatient(patient)
@@ -53,7 +90,6 @@ export default function RefillsPage() {
 
   const handleSendReminder = () => {
     setIsSending(true)
-    // Simulate sending
     setTimeout(() => {
       setIsSending(false)
       setRemindersSent(prev => prev + 1)
@@ -69,24 +105,32 @@ export default function RefillsPage() {
   return (
     <Shell>
       <div className="space-y-6 animate-in fade-in duration-500">
-        <div>
-          <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-2">
-            <Bell className="h-7 w-7 text-primary" />
-            Proactive Refill Alerts
-          </h1>
-          <p className="text-muted-foreground mt-1">Smart identification of patients who need medication refills.</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-headline font-bold text-foreground flex items-center gap-2">
+              <Bell className="h-7 w-7 text-primary" />
+              Proactive Refill Alerts
+            </h1>
+            <p className="text-muted-foreground mt-1">Smart identification of patients who need medication refills.</p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="rounded-full">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Refresh Scan
+          </Button>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          <Card className="border-none shadow-sm bg-primary/5">
+          <Card className={`border-none shadow-sm ${criticalCount > 0 ? 'bg-red-50' : 'bg-primary/5'}`}>
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="p-3 bg-primary text-white rounded-xl">
-                  <Bell className="h-6 w-6" />
+                <div className={`p-3 rounded-xl ${criticalCount > 0 ? 'bg-red-500 text-white' : 'bg-primary text-white'}`}>
+                  {criticalCount > 0 ? <AlertTriangle className="h-6 w-6" /> : <Bell className="h-6 w-6" />}
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Critical Alerts</p>
-                  <p className="text-3xl font-bold text-primary">8</p>
+                  <p className={`text-3xl font-bold ${criticalCount > 0 ? 'text-red-600' : 'text-primary'}`}>
+                    {isOrdersLoading ? "..." : criticalCount}
+                  </p>
                 </div>
               </div>
             </CardContent>
@@ -104,7 +148,7 @@ export default function RefillsPage() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-none shadow-sm">
+          <Card className="border-none shadow-sm bg-muted/50">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="p-3 bg-muted text-muted-foreground rounded-xl">
@@ -112,17 +156,17 @@ export default function RefillsPage() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Last Scanned</p>
-                  <p className="text-3xl font-bold">Today, 09:12</p>
+                  <p className="text-3xl font-bold text-muted-foreground">Today, {scanTime}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
 
-        <Card className="border-none shadow-sm overflow-hidden">
+        <Card className="border-none shadow-sm overflow-hidden bg-white">
           <CardHeader>
             <CardTitle className="font-headline font-bold">Upcoming Refills</CardTitle>
-            <CardDescription>Patients whose prescriptions are due within the next 7 days.</CardDescription>
+            <CardDescription>Patients whose prescriptions are due within the next 30 days based on purchase history.</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
@@ -136,12 +180,24 @@ export default function RefillsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {pendingRefills.map((patient) => (
+                {isOrdersLoading ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-10">
+                      <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                    </TableCell>
+                  </TableRow>
+                ) : dynamicRefills.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
+                      No upcoming refills found in patient purchase history.
+                    </TableCell>
+                  </TableRow>
+                ) : dynamicRefills.map((patient) => (
                   <TableRow key={patient.id} className="hover:bg-muted/5">
                     <TableCell className="font-medium">{patient.patient}</TableCell>
                     <TableCell>{patient.medication}</TableCell>
                     <TableCell>
-                      <Badge variant="secondary" className={patient.daysLeft <= 2 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}>
+                      <Badge variant="secondary" className={patient.daysLeft <= 5 ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}>
                         {patient.daysLeft} days
                       </Badge>
                     </TableCell>
