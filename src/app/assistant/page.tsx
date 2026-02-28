@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect, Suspense } from "react"
+import { useState, useRef, useEffect, Suspense, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
 import { Shell } from "@/components/layout-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
@@ -12,9 +12,8 @@ import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-in
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking } from "@/firebase"
+import { useFirestore, useUser, addDocumentNonBlocking, updateDocumentNonBlocking, useCollection, useMemoFirebase } from "@/firebase"
 import { collection, doc, increment } from "firebase/firestore"
-import { medicines as allMedicines } from "@/lib/inventory-data"
 import { useLanguage } from "@/context/language-context"
 
 interface Message {
@@ -45,6 +44,14 @@ function AssistantContent() {
   const [isListening, setIsListening] = useState(false)
   const recognitionRef = useRef<any>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  // Fetch live medicines to pass to AI
+  const medicinesQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return collection(db, 'medicines');
+  }, [db]);
+
+  const { data: inventoryData } = useCollection(medicinesQuery);
 
   useEffect(() => {
     const welcome = language === 'mr' 
@@ -153,7 +160,14 @@ function AssistantContent() {
       const response = await patientMedicationInfoAssistant({ 
         question: messageText,
         language: language,
-        history 
+        history,
+        inventory: inventoryData?.map(m => ({
+          name: m.name,
+          price: m.price,
+          stock: m.stock,
+          category: m.category,
+          id: m.id
+        }))
       })
       
       const aiMessage: Message = {
@@ -185,7 +199,7 @@ function AssistantContent() {
   }
 
   const handlePurchase = () => {
-    if (!user || !db) {
+    if (!user || !db || !inventoryData) {
       toast({ title: "Authentication Required", description: "Please sign in to place orders." })
       return;
     }
@@ -193,11 +207,27 @@ function AssistantContent() {
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
     
-    const rawItems = lastAiMessage?.content.split('\n')
-      .filter(l => l.includes('Medicine') || l.includes('औषध'))
-      .map(l => l.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').trim()) || [];
+    // Improved regex to catch "Medicine: Name ($Price) x Qty units"
+    const orderItems: { name: string, qty: number }[] = [];
+    const lines = lastAiMessage?.content.split('\n') || [];
+    
+    lines.forEach(line => {
+      const orderMatch = line.match(/(?:Medicine|औषध):\s*([^(]+)\s*\(\$([0-9.]+)\)\s*x\s*(\d+)\s*(?:units|नग)/i);
+      if (orderMatch) {
+        orderItems.push({
+          name: orderMatch[1].trim(),
+          qty: parseInt(orderMatch[3])
+        });
+      } else if (line.includes('Medicine') || line.includes('औषध')) {
+        // Fallback for older format or if qty is missing
+        const simpleMatch = line.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').split('(')[0].trim();
+        if (simpleMatch) {
+          orderItems.push({ name: simpleMatch, qty: 1 });
+        }
+      }
+    });
 
-    if (rawItems.length === 0) {
+    if (orderItems.length === 0) {
       toast({ variant: "destructive", title: "Cart Empty", description: "No medications were detected in the AI prescription." })
       return;
     }
@@ -209,15 +239,15 @@ function AssistantContent() {
       orderDate: new Date().toISOString(),
       status: "Processing",
       totalAmount: total,
-      items: rawItems,
+      items: orderItems.map(oi => `${oi.name} (x${oi.qty})`),
       source: "AI Assistant"
     };
 
     addDocumentNonBlocking(ordersRef, orderData);
 
-    rawItems.forEach(itemString => {
-      const cleanName = itemString.split('(')[0].trim().toLowerCase();
-      const medMatch = allMedicines.find(m => {
+    orderItems.forEach(oi => {
+      const cleanName = oi.name.toLowerCase();
+      const medMatch = inventoryData.find(m => {
         const nameEn = (m.name || "").toLowerCase();
         const nameMr = (m.name_mr || "").toLowerCase();
         return cleanName.includes(nameEn) || 
@@ -229,7 +259,7 @@ function AssistantContent() {
       if (medMatch) {
         const medRef = doc(db, 'medicines', medMatch.id);
         updateDocumentNonBlocking(medRef, {
-          stock: increment(-1),
+          stock: increment(-oi.qty),
           lastUpdated: new Date().toISOString()
         });
       }
@@ -237,10 +267,10 @@ function AssistantContent() {
 
     toast({
       title: language === 'mr' ? "ऑर्डर यशस्वीरित्या दिली गेली!" : "Order Successfully Placed!",
-      description: `Stock adjusted. Confirmation sent for $${total.toFixed(2)}.`,
+      description: `Stock adjusted for ${orderItems.length} items. Confirmation sent for $${total.toFixed(2)}.`,
     })
     
-    handleSendMessage(language === 'mr' ? "हो, खरेदी निश्चित करा" : "YES, Purchase confirmed")
+    handleSendMessage(language === 'mr' ? "खरेदी निश्चित केली आहे, धन्यवाद" : "Purchase confirmed, thank you")
     setGrandTotal(null)
   }
 
@@ -290,11 +320,11 @@ function AssistantContent() {
                 </div>
                 <div>
                   <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">
-                    {language === 'mr' ? "फार्मासिस्ट एआय ऑनलाइन" : "Pharmacist AI Online"}
+                    Pharmacist AI Online
                   </p>
                   <p className="text-[8px] md:text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
                     <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
-                    {language === 'mr' ? "सक्रिय प्रोटोकॉल" : "Verified Protocol Active"}
+                    Verified Protocol Active
                   </p>
                 </div>
               </div>
@@ -385,7 +415,6 @@ function AssistantContent() {
                   onChange={(e) => setInput(e.target.value)}
                   className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-[12px] md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
                   disabled={isLoading}
-                  suppressHydrationWarning
                 />
                 <Button 
                   type="submit" 

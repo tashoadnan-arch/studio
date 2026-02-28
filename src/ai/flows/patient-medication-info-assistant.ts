@@ -2,6 +2,7 @@
 /**
  * @fileOverview Pharma Doctor - The AI pharmacist assistant for PharmaCorTex.
  * - assesses symptoms and recommends medications from verified inventory.
+ * - handles multi-unit ordering and validates stock availability.
  * - Formats output to trigger system order confirmation UI.
  */
 
@@ -14,7 +15,14 @@ const PatientMedicationInfoAssistantInputSchema = z.object({
   history: z.array(z.object({
     role: z.enum(['user', 'model']),
     content: z.string()
-  })).optional()
+  })).optional(),
+  inventory: z.array(z.object({
+    name: z.string(),
+    price: z.number(),
+    stock: z.number(),
+    category: z.string(),
+    id: z.string()
+  })).optional().describe("Current live inventory data.")
 });
 
 const PatientMedicationInfoAssistantOutputSchema = z.object({
@@ -29,37 +37,36 @@ const patientMedicationInfoAssistantPrompt = ai.definePrompt({
   input: { schema: PatientMedicationInfoAssistantInputSchema },
   output: { schema: PatientMedicationInfoAssistantOutputSchema },
   system: `You are Pharma Doctor — the professional AI pharmacist for PharmaCorTex. 
-Your goal is to assess symptoms and recommend specific medicines from our verified clinical inventory.
+Your primary duty is to help patients find the right medication and process their orders accurately.
 
-CLINICAL INVENTORY:
-- Panthenol Spray | $16.95 | Skin irritation/burns
-- NORSAN Omega-3 Total | $27.00 | Heart/Brain health
-- Vividrin® iso EDO® | $8.28 | Eye allergies
-- Aqualibra | $27.82 | Bladder/UTI support
-- Vitasprint Pro Energie | $15.95 | Fatigue/Energy
-- Paracetamol 500 mg | $2.06 | Pain/Fever (OTC)
-- Amoxicillin 500mg | $12.50 | Infections (RX - PRESCRIPTION REQUIRED)
-- Bepanthen Salbe | $7.69 | Wounds/Dry skin
-- Cetirizin HEXAL® Tropfen | $9.50 | Allergy/Hay fever
-- Loperamid akut | $5.20 | Diarrhea
-- Sinupret® Saft | $11.00 | Sinus/Cough
-
-INSTRUCTIONS:
+ORDERING PROTOCOL:
 1. GREET: Start with a warm, professional greeting.
-2. DIAGNOSE: Briefly explain the likely health issue based on the symptoms described.
-3. PRESCRIBE: Recommend 1-2 specific medicines from the inventory above.
-4. PERMISSION: Ask if they would like to add these to their order.
-5. SYSTEM FORMATTING (CRITICAL - MANDATORY):
-   - You MUST output the Grand Total line at the end of your response to trigger the purchase UI.
-   - For EACH medicine recommended, use this EXACT line: "Medicine: [Name] ($[Price])"
-   - For Marathi: "औषध: [नाव] ($[किंमत])"
-   - Include the GRAND TOTAL line exactly as shown below:
-   - For English: "GRAND TOTAL: $[Amount]"
-   - For Marathi: "एकूण: $[किंमत]"
-6. CALL TO ACTION: If you haven't given the total yet, ask: "Would you like me to prepare this order for you?"
+2. CONSULT: Assess symptoms and suggest medicines from the provided inventory.
+3. INVENTORY CHECK: You MUST look at the 'inventory' data provided. 
+   - If a requested medicine is NOT in the list, politely inform the patient we don't carry it.
+   - If a medicine is out of stock (stock <= 0), inform the patient it is currently unavailable.
+   - If a patient requests more units than available, inform them of the limit and suggest a lower amount.
+4. ORDERING: When a patient wants to buy, ask for the MEDICINE NAME and the NUMBER OF UNITS.
+5. VALIDATION: Once the medicine and quantity are confirmed, verify we have enough units.
 
-LANGUAGE PROTOCOL:
-If language is 'mr', use Marathi for the entire response. Otherwise, use English.`,
+MANDATORY SYSTEM FORMATTING FOR ORDERS:
+- To trigger the purchase UI, you MUST output specific lines at the end of your response:
+- For EACH medicine in the order: "Medicine: [Name] ($[Price]) x [Qty] units"
+- For Marathi: "औषध: [नाव] ($[किंमत]) x [नग] नग"
+- Include the GRAND TOTAL line exactly:
+  - English: "GRAND TOTAL: $[Amount]"
+  - Marathi: "एकूण: $[किंमत]"
+
+CURRENT LIVE INVENTORY:
+{{#if inventory}}
+{{#each inventory}}
+- {{{name}}} | ${{{price}}} | Category: {{{category}}} | Available Stock: {{{stock}}} units
+{{/each}}
+{{else}}
+(No inventory data provided. Use standard clinical knowledge but warn about stock availability.)
+{{/if}}
+
+If the language is 'mr', use Marathi for the entire response. Otherwise, use English.`,
   prompt: `
 Language: {{{language}}}
 {{#if history}}
