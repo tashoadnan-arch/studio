@@ -91,11 +91,9 @@ export default function AssistantPage() {
     }
   }, [messages, isLoading])
 
-  // Extract grand total from assistant message to show purchase button
   useEffect(() => {
     const lastMessage = messages[messages.length - 1]
     if (lastMessage?.role === "assistant") {
-      // Regex matches both English and Marathi numerical amounts
       const match = lastMessage.content.match(/(?:GRAND TOTAL|एकूण): \$([0-9.]+)/i)
       if (match) {
         setGrandTotal(match[1])
@@ -187,7 +185,6 @@ export default function AssistantPage() {
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
     
-    // Parse items from the AI message (handles both formats)
     const rawItems = lastAiMessage?.content.split('\n')
       .filter(l => l.includes('Medicine') || l.includes('औषध'))
       .map(l => l.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').trim()) || [];
@@ -205,7 +202,6 @@ export default function AssistantPage() {
 
     addDocumentNonBlocking(ordersRef, orderData);
 
-    // Update stock levels
     rawItems.forEach(itemString => {
       const cleanName = itemString.split('(')[0].trim().toLowerCase();
       const medMatch = allMedicines.find(m => {
@@ -252,7 +248,6 @@ export default function AssistantPage() {
   return (
     <Shell>
       <div className="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-4 md:p-5 overflow-x-hidden w-full">
-        {/* Header Section */}
         <div className="w-full max-w-[640px] flex items-center justify-between gap-4 mb-4 shrink-0">
           <div>
             <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
@@ -265,15 +260,14 @@ export default function AssistantPage() {
             variant="outline" 
             size="sm" 
             onClick={clearChat} 
-            className="rounded-full gap-2 h-8 text-[10px] md:text-xs border-muted-foreground/20"
+            className="rounded-full gap-2 h-8 text-[10px] md:text-xs border-muted-foreground/20 hover:border-primary/50 transition-colors"
           >
             <RefreshCcw className="h-3 w-3" />
             {t('assistant_reset')}
           </Button>
         </div>
 
-        {/* Main Chat Workstation */}
-        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl">
+        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl transition-all duration-300 hover:shadow-3xl hover:border-primary/20">
           <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-3">
@@ -331,7 +325,7 @@ export default function AssistantPage() {
                 </Avatar>
                 <div className={`flex flex-col space-y-1 max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
                   <div className={cn(
-                    "px-4 py-3 rounded-2xl text-[12px] sm:text-xs md:text-sm leading-relaxed shadow-sm whitespace-pre-wrap",
+                    "px-4 py-3 rounded-2xl text-[12px] sm:text-xs md:text-sm leading-relaxed shadow-sm whitespace-pre-wrap transition-all hover:shadow-md",
                     msg.role === "assistant" 
                     ? "bg-white text-foreground rounded-tl-none border border-muted/30" 
                     : "bg-primary text-white rounded-tr-none font-medium"
@@ -351,7 +345,7 @@ export default function AssistantPage() {
                     <Sparkles className="h-4 w-4 animate-pulse" />
                   </AvatarFallback>
                 </Avatar>
-                <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm">
+                <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm transition-all hover:shadow-md hover:bg-white">
                   <div className="flex gap-2">
                     <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
                     <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
@@ -393,8 +387,8 @@ export default function AssistantPage() {
                 size="icon"
                 onClick={toggleListening}
                 className={cn(
-                  "h-10 w-10 md:h-12 md:w-12 rounded-xl border-muted transition-all shrink-0",
-                  isListening ? "bg-red-100 border-red-200 text-red-600 animate-pulse" : "bg-white hover:bg-primary/5 text-primary"
+                  "h-10 w-10 md:h-12 md:w-12 rounded-xl border-muted transition-all shrink-0 hover:shadow-lg active:scale-95",
+                  isListening ? "bg-red-100 border-red-200 text-red-600 animate-pulse hover:bg-red-200" : "bg-white hover:bg-primary/5 text-primary"
                 )}
                 disabled={isLoading}
               >
@@ -404,12 +398,11 @@ export default function AssistantPage() {
           </CardFooter>
         </Card>
 
-        {/* Dynamic Purchase Button */}
         {grandTotal && (
           <div className="w-full max-w-[640px] mt-4 animate-in slide-in-from-top-2 duration-300">
             <Button 
               onClick={handlePurchase}
-              className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3"
+              className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3 transition-all hover:scale-[1.01]"
             >
               <ShoppingCart className="h-5 w-5" />
               {language === 'mr' ? "खरेदी करा आणि ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${grandTotal}
@@ -417,16 +410,15 @@ export default function AssistantPage() {
           </div>
         )}
 
-        {/* Footer Disclaimers */}
         <div className="w-full max-w-[640px] flex flex-col md:flex-row gap-4 md:gap-8 mt-6 pb-2 shrink-0">
-          <div className="flex-1 bg-amber-50/70 p-4 rounded-xl border border-amber-200/40 flex items-start gap-3">
+          <div className="flex-1 bg-amber-50/70 p-4 rounded-xl border border-amber-200/40 flex items-start gap-3 transition-all hover:bg-amber-50">
             <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
               <p className="text-[9px] font-black text-amber-800 uppercase tracking-widest mb-1">Safety Disclaimer</p>
               <p className="text-[10px] text-amber-700 leading-snug">Pharma Doctor matches symptoms against our verified clinical inventory. Emergency? Call 000 immediately.</p>
             </div>
           </div>
-          <div className="flex-1 bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-start gap-3">
+          <div className="flex-1 bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-start gap-3 transition-all hover:bg-primary/10">
             <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div>
               <p className="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Clinical Protocol</p>

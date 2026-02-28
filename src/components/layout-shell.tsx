@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar"
@@ -23,7 +24,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen w-full bg-background font-body flex-col" suppressHydrationWarning>
-        {/* Fixed Navigation Header */}
         <nav style={{
           position: 'fixed',
           top: 0,
@@ -40,7 +40,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           borderBottom: '1px solid rgba(14, 138, 110, 0.1)',
           fontFamily: "'Inter', sans-serif"
         }}>
-          {/* Logo */}
           <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
             <div style={{
               width: '42px',
@@ -60,7 +59,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-          {/* Nav Links */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
             <Link href="/" style={{
               fontSize: '13px',
@@ -101,7 +99,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           </div>
 
-          {/* Right Section: Language & Assistant */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
             <button 
               onClick={toggleLanguage}
@@ -150,7 +147,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
 
-        {/* Push page content below fixed nav */}
         <div style={{ height: '70px' }}></div>
 
         <div className="flex flex-1">
@@ -163,19 +159,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </div>
               </div>
               
-              <footer style={{ background: '#f9fbfb', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
+              <footer style={{ background: '#f0f9f4', borderTop: '1px solid rgba(14, 138, 110, 0.1)', padding: '48px 24px', fontFamily: "'Inter', sans-serif", color: 'rgba(11, 61, 46, 0.6)', textAlign: 'center' }}>
                 <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-                  
-                  {/* Logo */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '20px' }}>
                     <div style={{ width: '40px', height: '40px', background: 'linear-gradient(145deg, #0E8A6E, #0B5345)', clipPath: 'polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>💊</div>
                     <span style={{ fontSize: '20px', fontWeight: '700', color: '#0B3D2E', letterSpacing: '0.3px' }}>Pharma<span style={{ color: '#D4A843' }}>CorTex</span></span>
                   </div>
 
-                  {/* Tagline */}
                   <p style={{ fontSize: '12px', letterSpacing: '2px', textTransform: 'uppercase', marginBottom: '28px', color: 'rgba(11, 61, 46, 0.4)' }}>{t('footer_tagline')}</p>
 
-                  {/* Links */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '24px', flexWrap: 'wrap', marginBottom: '28px', fontSize: '13px' }}>
                     <Link href="/" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>{t('nav_home')}</Link>
                     <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>About</Link>
@@ -185,7 +177,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     <Link href="#" style={{ color: 'rgba(11, 61, 46, 0.6)', textDecoration: 'none' }}>Privacy Policy</Link>
                   </div>
 
-                  {/* Features */}
                   <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', marginBottom: '32px' }}>
                     <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>⚡ {t('footer_delivery')}</span>
                     <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🔒 {t('footer_encryption')}</span>
@@ -193,13 +184,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
                     <span style={{ fontSize: '12px', padding: '6px 14px', borderRadius: '100px', border: '1px solid rgba(14, 138, 110, 0.15)', color: '#0E8A6E' }}>🤖 {t('footer_interaction')}</span>
                   </div>
 
-                  {/* Divider */}
                   <div style={{ height: '1px', background: 'rgba(14, 138, 110, 0.08)', marginBottom: '24px' }}></div>
 
-                  {/* Bottom */}
                   <p style={{ fontSize: '12px' }}>© 2025 PharmaCorTex. All rights reserved. | Licensed Digital Pharmacy Platform</p>
                   <p style={{ fontSize: '11px', marginTop: '6px', color: 'rgba(11, 61, 46, 0.3)' }}>{t('footer_disclaimer')}</p>
-
                 </div>
               </footer>
             </main>
