@@ -415,18 +415,23 @@ export default function ClinicalWarehouse() {
                 
                 <CardHeader className="p-6 pb-2">
                   <div className="space-y-1">
-                    <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest text-primary border-primary/20 bg-primary/5 py-0.5 px-2">
-                      {language === 'mr' ? item.category_mr : item.category}
-                    </Badge>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant="outline" className="text-[10px] uppercase font-black tracking-widest text-primary border-primary/20 bg-primary/5 py-0.5 px-2">
+                        {language === 'mr' ? (item.category_mr || item.category) : item.category}
+                      </Badge>
+                      <span className="text-[9px] font-black text-muted-foreground uppercase tracking-tighter">
+                        {item.stock} {item.unit} available
+                      </span>
+                    </div>
                     <CardTitle className="text-lg font-bold line-clamp-1 text-foreground leading-tight">
-                      {language === 'mr' ? item.name_mr : item.name}
+                      {language === 'mr' ? (item.name_mr || item.name) : item.name}
                     </CardTitle>
                   </div>
                 </CardHeader>
                 
                 <CardContent className="p-6 pt-0 flex-1 space-y-4">
                   <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed h-8">
-                    {language === 'mr' ? item.description_mr : item.description}
+                    {language === 'mr' ? (item.description_mr || item.description) : item.description}
                   </p>
                   
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t border-muted/20">
@@ -484,7 +489,7 @@ export default function ClinicalWarehouse() {
                      </p>
                    </div>
                    <div className="space-y-1">
-                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Stock</p>
+                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('stat_total_units')}</p>
                      <p className="text-sm font-bold text-foreground">{analysisMedicine.stock} {analysisMedicine.unit}</p>
                    </div>
                 </div>
