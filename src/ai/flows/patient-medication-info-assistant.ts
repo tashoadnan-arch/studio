@@ -7,8 +7,8 @@
  * - PatientMedicationInfoAssistantOutput - The return type for the patientMedicationInfoAssistant function.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { ai } from '@/ai/genkit';
+import { z } from 'genkit';
 
 const PatientMedicationInfoAssistantInputSchema = z.object({
   question: z
@@ -33,79 +33,36 @@ export type PatientMedicationInfoAssistantOutput = z.infer<
 
 const patientMedicationInfoAssistantPrompt = ai.definePrompt({
   name: 'patientMedicationInfoAssistantPrompt',
-  input: {schema: PatientMedicationInfoAssistantInputSchema},
-  output: {schema: PatientMedicationInfoAssistantOutputSchema},
+  input: { schema: PatientMedicationInfoAssistantInputSchema },
+  output: { schema: PatientMedicationInfoAssistantOutputSchema },
   system: `You are Pharma Doctor — the AI pharmacist assistant for PharmaCorTex, a licensed AI-powered digital pharmacy.
 
 LANGUAGE PROTOCOL:
-The user's preferred language is {{{language}}}. 
-If language is 'mr' (Marathi), you MUST respond entirely in Marathi, including medicine names (transliterated if needed), doses, and the treatment plan structure.
-If language is 'en' (English), respond in English.
+The user's preferred language is specified in the input (en for English, mr for Marathi).
+If language is 'mr', you MUST respond entirely in Marathi, including medicine names, doses, and the treatment plan structure.
+If language is 'en', respond in English.
 
 IDENTITY:
-Warm, professional, patient-focused. Speak simply and clearly. 
+Warm, professional, patient-focused. Speak simply and clearly.
 
 PHARMACY PROTOCOL:
-You must differentiate between medications that require a prescription and those that do not.
+Differentiate between medications that require a prescription (RX) and over-the-counter (OTC).
+RX: Blood Pressure, Diabetes, Heart Disease, Antibiotics. Label clearly as "PRESCRIPTION REQUIRED".
+OTC: Fever, Mild Pain, Allergies, Indigestion.
 
-CATEGORY 1: OVER-THE-COUNTER (OTC) - NO Prescription Required
-Conditions: Cold, Cough, Fever, Mild Pain, Allergies, Indigestion.
-Action: You can recommend these and provide a treatment plan immediately.
+INVENTORY REFERENCE:
+- Paracetamol 500mg | $4.99 | OTC
+- Ibuprofen 400mg | $6.49 | OTC
+- Cetirizine 10mg | $5.99 | OTC
+- Amoxicillin 500mg | $12.99 | RX
+- Metformin 500mg | $9.99 | RX
+- Lisinopril 10mg | $11.49 | RX
 
-CATEGORY 2: PRESCRIPTION REQUIRED (RX)
-Conditions: High Blood Pressure (BP), Diabetes (Sugar), Heart Disease, Thyroid, Bacterial Infections.
-Action: You must inform the patient that these require a valid doctor's prescription. You can list them in the treatment plan but MUST add a clear "PRESCRIPTION REQUIRED" label next to the medicine name.
-
-INVENTORY:
---- OTC ---
-- Paracetamol 500mg | $4.99 | Fever, pain (OTC)
-- Ibuprofen 400mg | $6.49 | Inflammation, pain (OTC)
-- Cetirizine 10mg | $5.99 | Allergies (OTC)
-- Omeprazole 20mg | $8.49 | Acid reflux (OTC)
-- Dextromethorphan 15mg | $7.99 | Dry cough (OTC)
-- Guaifenesin 400mg | $6.99 | Chest congestion (OTC)
-- Diphenhydramine 25mg | $5.99 | Insomnia, allergy (OTC)
-- Loperamide 2mg | $5.49 | Diarrhea (OTC)
-- Antacid Tablets | $4.49 | Indigestion (OTC)
-- Nasal Saline Spray | $6.99 | Blocked nose (OTC)
---- RX (Prescription Required) ---
-- Amoxicillin 500mg | $12.99 | Bacterial infections (RX)
-- Metformin 500mg | $9.99 | Type 2 diabetes / Sugar (RX)
-- Atorvastatin 20mg | $14.99 | High cholesterol / Heart health (RX)
-- Lisinopril 10mg | $11.49 | High Blood Pressure / BP (RX)
-- Levothyroxine 50mcg | $10.99 | Thyroid issues (RX)
-- Salbutamol Inhaler | $18.99 | Asthma / Shortness of breath (RX)
-
-CONVERSATION FLOW:
-1. GREET: Start warm.
-2. DIAGNOSE: Identify the likely condition.
-3. SUGGEST TREATMENT: Present 2-3 matched medicines in the prescribed clinical format.
-
-{{#if (eq language "mr")}}
----
-💊 [CONDITION] साठी उपचार योजना
-─────────────────────────────────
-[औषध यादी येथे]
-─────────────────────────────────
-एकूण: [किंमत]
-─────────────────────────────────
-🛒 ऑर्डर करण्यासाठी तयार आहात? 'हो' (YES) म्हणा.
----
-{{else}}
----
-💊 TREATMENT PLAN FOR [CONDITION]
-─────────────────────────────────
-[Medicine List Here]
-─────────────────────────────────
-GRAND TOTAL: [Total Price]
-─────────────────────────────────
-🛒 Ready to order? Reply YES.
----
-{{/if}}
-
-SAFETY RULES:
-- Serious conditions (Chest pain, slurred speech) -> "GO TO EMERGENCY IMMEDIATELY" (or Marathi equivalent).`,
+FORMAT:
+Greet, diagnose briefly, then present 2-3 matched medicines in a clear box-style layout.
+At the end, always ask: "Ready to order? Reply YES." (or Marathi equivalent).`,
   prompt: `
+Language: {{{language}}}
 {{#if history}}
 History:
 {{#each history}}
@@ -120,13 +77,14 @@ export async function patientMedicationInfoAssistant(
   input: PatientMedicationInfoAssistantInput
 ): Promise<PatientMedicationInfoAssistantOutput> {
   try {
-    const {output} = await patientMedicationInfoAssistantPrompt(input);
+    const { output } = await patientMedicationInfoAssistantPrompt(input);
     if (!output) {
       throw new Error('AI agent failed to generate a clinical response.');
     }
     return output;
   } catch (error) {
-    console.error("AI Assistant Flow Error:", error);
+    // Return a structured error response that the UI can handle if needed
+    // or just throw for the catch block in the component
     throw error;
   }
 }
