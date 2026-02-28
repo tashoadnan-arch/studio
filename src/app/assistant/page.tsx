@@ -1,7 +1,7 @@
-
 'use client';
 
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef, useEffect, Suspense } from "react"
+import { useSearchParams } from "next/navigation"
 import { Shell } from "@/components/layout-shell"
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -32,10 +32,11 @@ const STARTER_QUERIES = [
   { text: "Indigestion", text_mr: "अपचन", icon: Zap },
 ]
 
-export default function AssistantPage() {
+function AssistantContent() {
   const { toast } = useToast()
   const { user } = useUser()
   const db = useFirestore()
+  const searchParams = useSearchParams()
   const { t, language } = useLanguage()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
@@ -57,7 +58,12 @@ export default function AssistantPage() {
         timestamp: new Date()
       }
     ])
-  }, [language])
+
+    const prefill = searchParams.get('prefill')
+    if (prefill) {
+      setInput(prefill)
+    }
+  }, [language, searchParams])
 
   useEffect(() => {
     if (typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
@@ -437,5 +443,13 @@ export default function AssistantPage() {
         </div>
       </div>
     </Shell>
+  )
+}
+
+export default function AssistantPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><Loader2 className="h-10 w-10 animate-spin text-primary" /></div>}>
+      <AssistantContent />
+    </Suspense>
   )
 }

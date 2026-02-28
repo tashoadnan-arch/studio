@@ -1,13 +1,13 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { Shell } from '@/components/layout-shell';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, Plus, Filter, ArrowUpDown, Calendar as CalendarIcon, Loader2, Info } from 'lucide-react';
+import { Search, Plus, Filter, ArrowUpDown, Calendar as CalendarIcon, Loader2, Info, MessageSquare } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,6 +42,7 @@ type SortOrder = 'asc' | 'desc';
 
 export default function ClinicalWarehouse() {
   const { toast } = useToast();
+  const router = useRouter();
   const db = useFirestore();
   const { t, language } = useLanguage();
   const { user, isUserLoading: isAuthLoading } = useUser();
@@ -409,8 +410,21 @@ export default function ClinicalWarehouse() {
                 </div>
               </div>
             )}
-            <DialogFooter>
-              <Button className="w-full rounded-2xl bg-primary text-white h-12 font-bold" onClick={() => setIsAnalysisOpen(false)}>
+            <DialogFooter className="flex flex-col sm:flex-row gap-2">
+              {!isAdmin && (
+                <Button 
+                  className="flex-1 rounded-2xl bg-accent text-accent-foreground h-12 font-bold gap-2 hover:bg-accent/90 transition-all"
+                  onClick={() => {
+                    const name = language === 'mr' ? (analysisMedicine?.name_mr || analysisMedicine?.name) : analysisMedicine?.name;
+                    const intent = language === 'mr' ? `मला ${name} ऑर्डर करायचे आहे` : `I want to order ${name}`;
+                    router.push(`/assistant?prefill=${encodeURIComponent(intent)}`);
+                  }}
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Consult Pharma Doctor
+                </Button>
+              )}
+              <Button variant="outline" className="flex-1 rounded-2xl h-12 font-bold" onClick={() => setIsAnalysisOpen(false)}>
                 {t('btn_close')}
               </Button>
             </DialogFooter>
