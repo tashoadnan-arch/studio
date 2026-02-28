@@ -365,6 +365,6 @@ export default function AssistantPage() {
           </div>
         </div>
       </div>
-    </Shell()
+    </Shell>
   )
 }
