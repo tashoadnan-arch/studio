@@ -72,20 +72,15 @@ export default function AssistantPage() {
         setIsListening(false)
       }
 
-      recognitionRef.current.onerror = (event: any) => {
+      recognitionRef.current.onerror = () => {
         setIsListening(false)
-        toast({
-          variant: "destructive",
-          title: "Voice Recognition Error",
-          description: "Could not access microphone or understand speech."
-        })
       }
 
       recognitionRef.current.onend = () => {
         setIsListening(false)
       }
     }
-  }, [language, toast])
+  }, [language])
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -109,8 +104,8 @@ export default function AssistantPage() {
     if (!recognitionRef.current) {
       toast({
         variant: "destructive",
-        title: "Not Supported",
-        description: "Voice recognition is not supported in this browser."
+        title: "Voice Not Supported",
+        description: "Your browser does not support voice recognition."
       })
       return
     }
@@ -143,7 +138,7 @@ export default function AssistantPage() {
     setIsLoading(true)
 
     try {
-      const history = messages.map(m => ({
+      const history = messages.slice(-5).map(m => ({
         role: m.role === 'assistant' ? 'model' as const : 'user' as const,
         content: m.content
       }))
@@ -161,9 +156,10 @@ export default function AssistantPage() {
       }
       setMessages(prev => [...prev, aiMessage])
     } catch (error) {
+      console.error("Assistant send error:", error)
       const errorMsg = language === 'mr'
-        ? "क्षमस्व, मला त्रुटी आली. कृपया पुन्हा प्रयत्न करा."
-        : "I apologize, but I encountered an error. Please try again or visit our pharmacy."
+        ? "क्षमस्व, प्रणालीशी संपर्क साधताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा."
+        : "I apologize, but I encountered an error connecting to the clinical engine. Please try again."
         
       const errorMessage: Message = {
         role: "assistant",
@@ -173,8 +169,8 @@ export default function AssistantPage() {
       setMessages(prev => [...prev, errorMessage])
       toast({
         variant: "destructive",
-        title: t('nav_assistant'),
-        description: "Failed to connect to the Pharma Doctor agent."
+        title: "Clinical System Error",
+        description: "Failed to establish a secure link with Pharma Doctor AI."
       })
     } finally {
       setIsLoading(false)
@@ -182,7 +178,10 @@ export default function AssistantPage() {
   }
 
   const handlePurchase = () => {
-    if (!user || !db) return;
+    if (!user || !db) {
+      toast({ title: "Authentication Required", description: "Please sign in to place orders." })
+      return;
+    }
 
     const total = parseFloat(grandTotal || "0");
     const lastAiMessage = messages.filter(m => m.role === "assistant").pop();
@@ -191,10 +190,15 @@ export default function AssistantPage() {
       .filter(l => l.includes('Medicine') || l.includes('औषध'))
       .map(l => l.replace(/Medicine \d+:|Medicine:|औषध \d+:|औषध:/, '').trim()) || [];
 
+    if (rawItems.length === 0) {
+      toast({ variant: "destructive", title: "Cart Empty", description: "No medications were detected in the AI prescription." })
+      return;
+    }
+
     const ordersRef = collection(db, 'patients', user.uid, 'orders');
     const orderData = {
       patientId: user.uid,
-      customerName: user.displayName || "Dr. Sarah Smith",
+      customerName: user.displayName || "Patient User",
       orderDate: new Date().toISOString(),
       status: "Processing",
       totalAmount: total,
@@ -225,10 +229,11 @@ export default function AssistantPage() {
     });
 
     toast({
-      title: language === 'mr' ? "ऑर्डर पूर्ण झाली" : "Order Processed",
-      description: `Stock updated. Order for $${grandTotal} sent.`,
+      title: language === 'mr' ? "ऑर्डर यशस्वीरित्या दिली गेली!" : "Order Successfully Placed!",
+      description: `Stock adjusted. Confirmation sent for $${total.toFixed(2)}.`,
     })
-    handleSendMessage(language === 'mr' ? "हो - खरेदी निश्चित करा" : "YES - Purchase Confirmed")
+    
+    handleSendMessage(language === 'mr' ? "हो, खरेदी निश्चित करा" : "YES, Purchase confirmed")
     setGrandTotal(null)
   }
 
@@ -269,7 +274,7 @@ export default function AssistantPage() {
           </Button>
         </div>
 
-        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl transition-all duration-300 hover:shadow-3xl hover:border-primary/20">
+        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl transition-all duration-300 hover:shadow-3xl hover:border-primary/20 group">
           <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-3">
@@ -347,7 +352,7 @@ export default function AssistantPage() {
                     <Sparkles className="h-4 w-4 animate-pulse" />
                   </AvatarFallback>
                 </Avatar>
-                <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm transition-all hover:shadow-md hover:bg-white">
+                <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm">
                   <div className="flex gap-2">
                     <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
                     <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
@@ -407,7 +412,7 @@ export default function AssistantPage() {
               className="w-full h-14 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-bold text-lg shadow-xl shadow-green-600/20 gap-3 transition-all hover:scale-[1.01]"
             >
               <ShoppingCart className="h-5 w-5" />
-              {language === 'mr' ? "खरेदी करा आणि ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${grandTotal}
+              {language === 'mr' ? "खरेदी करा आणि ऑर्डर निश्चित करा" : "Purchase & Confirm Order"} — ${parseFloat(grandTotal).toFixed(2)}
             </Button>
           </div>
         )}
