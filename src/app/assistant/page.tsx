@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useRef, useEffect } from "react"
@@ -116,7 +115,7 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-150px)] gap-4 pb-2">
+      <div className="max-w-5xl mx-auto w-full flex flex-col h-[calc(100vh-130px)] gap-4 pb-2">
         {/* Header Section with Responsive Sizing */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-1 shrink-0">
           <div>
@@ -162,7 +161,7 @@ export default function AssistantPage() {
           
           <CardContent 
             ref={scrollRef} 
-            className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 md:space-y-8 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
+            className="flex-1 overflow-y-auto p-4 md:p-10 space-y-8 md:space-y-12 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
@@ -193,7 +192,7 @@ export default function AssistantPage() {
                   )}
                 </Avatar>
                 <div className={`flex flex-col space-y-1.5 max-w-[88%] md:max-w-[80%] ${msg.role === "user" ? "items-end" : ""}`}>
-                  <div className={`px-5 py-3.5 md:px-7 md:py-4 rounded-xl md:rounded-[2rem] text-[13px] md:text-base leading-relaxed shadow-sm whitespace-pre-wrap ${
+                  <div className={`px-6 py-4 md:px-8 md:py-6 rounded-xl md:rounded-[2rem] text-[13px] md:text-base leading-relaxed shadow-sm whitespace-pre-wrap ${
                     msg.role === "assistant" 
                     ? "bg-white text-foreground rounded-tl-none border border-muted/30 font-sans" 
                     : "bg-primary text-white rounded-tr-none font-medium"
@@ -213,7 +212,7 @@ export default function AssistantPage() {
                     <Sparkles className="h-4 w-4 md:h-5 md:w-5 animate-pulse" />
                   </AvatarFallback>
                 </Avatar>
-                <div className="bg-white/80 p-4 md:p-6 rounded-xl md:rounded-[2rem] rounded-tl-none border border-muted/30 shadow-sm">
+                <div className="bg-white/80 p-5 md:p-8 rounded-xl md:rounded-[2rem] rounded-tl-none border border-muted/30 shadow-sm">
                   <div className="flex gap-1.5">
                     <div className="h-1.5 w-1.5 md:h-2 md:w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
                     <div className="h-1.5 w-1.5 md:h-2 md:w-2 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
