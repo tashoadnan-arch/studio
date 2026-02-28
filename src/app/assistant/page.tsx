@@ -11,6 +11,7 @@ import { Send, Sparkles, User, AlertCircle, RefreshCcw, ShieldCheck, Stethoscope
 import { patientMedicationInfoAssistant } from "@/ai/flows/patient-medication-info-assistant"
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { cn } from "@/lib/utils"
 
 interface Message {
   role: "user" | "assistant"
@@ -19,9 +20,9 @@ interface Message {
 }
 
 const STARTER_QUERIES = [
-  { text: "I have a dry cough and fatigue", icon: Wind },
-  { text: "My allergies are acting up", icon: Pill },
-  { text: "What's good for a fever?", icon: Thermometer },
+  { text: "Dry cough & fatigue", icon: Wind },
+  { text: "Allergy symptoms", icon: Pill },
+  { text: "Fever relief", icon: Thermometer },
 ]
 
 export default function AssistantPage() {
@@ -32,7 +33,6 @@ export default function AssistantPage() {
   const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Initializing the chatbot with the mandatory clinical protocol greeting
     setMessages([
       {
         role: "assistant",
@@ -43,7 +43,6 @@ export default function AssistantPage() {
   }, [])
 
   useEffect(() => {
-    // Ensuring the view scrolls to the latest message
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
@@ -116,45 +115,45 @@ export default function AssistantPage() {
 
   return (
     <Shell>
-      <div className="max-w-5xl mx-auto w-full flex flex-col gap-6 pb-10">
+      <div className="flex flex-col items-center justify-center min-h-[calc(100vh-140px)] p-4 md:p-5 overflow-x-hidden w-full">
         {/* Header Section */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-2 shrink-0">
+        <div className="w-full max-w-[640px] flex items-center justify-between gap-4 mb-6 shrink-0">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-2 text-foreground">
-              <Stethoscope className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+            <h1 className="text-xl md:text-2xl font-bold flex items-center gap-2 text-foreground">
+              <Stethoscope className="h-5 w-5 md:h-6 md:w-6 text-primary" />
               Pharma Doctor AI
             </h1>
-            <p className="text-muted-foreground text-xs md:text-sm">Official Clinical Consultation Agent</p>
+            <p className="text-muted-foreground text-[10px] md:text-xs">Official Clinical Consultation Agent</p>
           </div>
           <Button 
             variant="outline" 
             size="sm" 
             onClick={clearChat} 
-            className="rounded-full gap-2 hover:bg-primary/5 transition-colors text-xs md:text-sm w-full sm:w-auto border-muted-foreground/20"
+            className="rounded-full gap-2 h-8 text-[10px] md:text-xs border-muted-foreground/20"
           >
-            <RefreshCcw className="h-3 w-3 md:h-4 md:w-4" />
-            Reset Consultation
+            <RefreshCcw className="h-3 w-3" />
+            Reset
           </Button>
         </div>
 
         {/* Main Chat Workstation */}
-        <Card className="flex flex-col overflow-hidden bg-white/90 backdrop-blur-xl rounded-2xl md:rounded-[2.5rem] border-muted/60 shadow-2xl relative min-h-[750px] md:h-[850px]">
+        <Card className="box-border w-full max-w-[640px] h-auto max-h-[90vh] flex flex-col overflow-hidden border-muted/60 shadow-2xl bg-white/95 rounded-2xl md:rounded-[2rem]">
           <CardHeader className="border-b bg-white/95 p-3 md:p-4 z-10 shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 md:gap-3">
-                <div className="h-7 w-7 md:h-9 md:w-9 rounded-lg md:rounded-xl bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
-                  <Sparkles className="h-3 w-3 md:h-5 md:w-5" />
+                <div className="h-7 w-7 md:h-8 md:w-8 rounded-lg bg-primary flex items-center justify-center text-white shadow-lg shadow-primary/20">
+                  <Sparkles className="h-3 w-3 md:h-4 md:w-4" />
                 </div>
                 <div>
-                  <p className="text-[10px] md:text-sm font-black tracking-tight uppercase">Pharmacist AI Online</p>
-                  <p className="text-[8px] md:text-[10px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
+                  <p className="text-[10px] md:text-xs font-black tracking-tight uppercase">Pharmacist AI Online</p>
+                  <p className="text-[8px] md:text-[9px] text-green-600 font-bold flex items-center gap-1 uppercase tracking-widest">
                     <span className="h-1 w-1 rounded-full bg-green-500 animate-pulse" />
-                    Verified Protocol Active
+                    Protocol Active
                   </p>
                 </div>
               </div>
-              <Badge variant="secondary" className="hidden xs:flex bg-primary/10 text-primary border-none font-black text-[8px] md:text-[10px] tracking-widest px-2 md:px-3 py-1">
-                <ShieldCheck className="h-3 w-3 mr-1.5" />
+              <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-black text-[8px] md:text-[9px] tracking-widest px-2 py-1">
+                <ShieldCheck className="h-2 w-2 mr-1" />
                 SECURE
               </Badge>
             </div>
@@ -162,109 +161,110 @@ export default function AssistantPage() {
           
           <CardContent 
             ref={scrollRef} 
-            className="flex-1 overflow-y-auto p-4 md:p-12 space-y-10 md:space-y-14 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
+            className="h-[200px] xs:h-[240px] sm:h-[320px] max-h-[320px] overflow-y-auto overflow-x-hidden p-4 md:p-6 space-y-6 bg-gradient-to-b from-transparent to-primary/5 scroll-smooth"
           >
             {messages.length === 1 && !isLoading && (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-8 pb-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="flex flex-wrap gap-2 pb-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
                 {STARTER_QUERIES.map((query, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(query.text)}
-                    className="p-4 md:p-6 bg-white hover:bg-primary hover:text-white rounded-xl md:rounded-[2rem] border border-muted/60 text-left transition-all group shadow-sm hover:shadow-2xl active:scale-95 border-none"
+                    className="flex items-center gap-2 px-3 py-2 bg-white hover:bg-primary hover:text-white rounded-lg border border-muted/60 text-left transition-all group shadow-sm text-[10px] md:text-xs font-bold whitespace-nowrap"
                   >
-                    <query.icon className="h-5 w-5 md:h-8 md:w-8 mb-2 md:mb-3 text-primary group-hover:text-white" />
-                    <p className="text-xs md:text-lg font-black leading-tight">{query.text}</p>
+                    <query.icon className="h-3 w-3 text-primary group-hover:text-white" />
+                    {query.text}
                   </button>
                 ))}
               </div>
             )}
 
             {messages.map((msg, idx) => (
-              <div key={idx} className={`flex gap-3 md:gap-6 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
-                <Avatar className="h-10 w-10 md:h-16 md:w-16 shrink-0 shadow-lg">
+              <div key={idx} className={`flex gap-2 md:gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}>
+                <Avatar className="h-8 w-8 md:h-10 md:w-10 shrink-0 shadow-md">
                   {msg.role === "assistant" ? (
                     <AvatarFallback className="bg-primary text-white">
-                      <Sparkles className="h-5 w-5 md:h-8 md:w-8" />
+                      <Sparkles className="h-4 w-4" />
                     </AvatarFallback>
                   ) : (
                     <AvatarFallback className="bg-muted text-muted-foreground">
-                      <User className="h-5 w-5 md:h-8 md:w-8" />
+                      <User className="h-4 w-4" />
                     </AvatarFallback>
                   )}
                 </Avatar>
-                <div className={`flex flex-col space-y-3 max-w-[90%] md:max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
-                  <div className={`px-6 py-5 md:px-12 md:py-10 rounded-xl md:rounded-[3rem] text-sm md:text-xl leading-relaxed shadow-sm whitespace-pre-wrap ${
+                <div className={`flex flex-col space-y-1 max-w-[85%] ${msg.role === "user" ? "items-end" : ""}`}>
+                  <div className={cn(
+                    "px-4 py-3 rounded-2xl text-[11px] sm:text-xs md:text-sm leading-relaxed shadow-sm whitespace-pre-wrap",
                     msg.role === "assistant" 
-                    ? "bg-white text-foreground rounded-tl-none border border-muted/30 font-sans" 
+                    ? "bg-white text-foreground rounded-tl-none border border-muted/30" 
                     : "bg-primary text-white rounded-tr-none font-medium"
-                  }`}>
+                  )}>
                     {msg.content}
                   </div>
-                  <span className="text-[10px] md:text-xs text-muted-foreground font-black opacity-60 px-4 uppercase tracking-widest">
+                  <span className="text-[8px] md:text-[9px] text-muted-foreground font-bold opacity-60 px-1 uppercase tracking-widest">
                     {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
               </div>
             ))}
             {isLoading && (
-              <div className="flex gap-4 md:gap-6">
-                <Avatar className="h-10 w-10 md:h-16 md:w-16 shrink-0">
+              <div className="flex gap-2 md:gap-3">
+                <Avatar className="h-8 w-8 md:h-10 md:w-10 shrink-0">
                   <AvatarFallback className="bg-primary/10 text-primary">
-                    <Sparkles className="h-5 w-5 md:h-8 md:w-8 animate-pulse" />
+                    <Sparkles className="h-4 w-4 animate-pulse" />
                   </AvatarFallback>
                 </Avatar>
-                <div className="bg-white/80 p-6 md:p-12 rounded-xl md:rounded-[3rem] rounded-tl-none border border-muted/30 shadow-sm">
-                  <div className="flex gap-3">
-                    <div className="h-2 w-2 md:h-4 md:w-4 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                    <div className="h-2 w-2 md:h-4 md:w-4 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                    <div className="h-2 w-2 md:h-4 md:w-4 bg-primary/40 rounded-full animate-bounce" />
+                <div className="bg-white/80 px-4 py-3 rounded-2xl rounded-tl-none border border-muted/30 shadow-sm">
+                  <div className="flex gap-2">
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                    <div className="h-1.5 w-1.5 bg-primary/40 rounded-full animate-bounce" />
                   </div>
                 </div>
               </div>
             )}
           </CardContent>
 
-          <CardFooter className="p-6 md:p-10 border-t bg-white shrink-0">
+          <CardFooter className="p-4 md:p-6 border-t bg-white shrink-0 mt-auto">
             <form 
-              className="flex w-full items-center gap-4 md:gap-10"
+              className="flex w-full items-center gap-3"
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSendMessage()
               }}
             >
               <Input
-                placeholder="Describe your symptoms for the AI pharmacist..."
+                placeholder="Describe your symptoms..."
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                className="flex-1 bg-muted/30 h-16 md:h-24 rounded-xl md:rounded-[3rem] px-8 md:px-14 text-sm md:text-xl border-none focus-visible:ring-primary/20 shadow-inner"
+                className="flex-1 bg-muted/30 h-10 md:h-12 rounded-xl px-4 text-xs md:text-sm border-none focus-visible:ring-primary/20 shadow-inner"
                 disabled={isLoading}
               />
               <Button 
                 type="submit" 
                 size="icon" 
                 disabled={!input.trim() || isLoading}
-                className="h-16 w-16 md:h-24 md:w-24 bg-primary text-white hover:bg-primary/90 rounded-xl md:rounded-[3rem] shadow-2xl shadow-primary/30 transition-transform active:scale-95 shrink-0"
+                className="h-10 w-10 md:h-12 md:w-12 bg-primary text-white hover:bg-primary/90 rounded-xl shadow-lg transition-transform active:scale-95 shrink-0"
               >
-                <Send className="h-8 w-8 md:h-12 md:w-12" />
+                <Send className="h-4 w-4 md:h-5 md:w-5" />
               </Button>
             </form>
           </CardFooter>
         </Card>
 
-        {/* Desktop Footer Disclaimers */}
-        <div className="flex flex-col md:flex-row gap-4 md:gap-8 pb-2 shrink-0">
-          <div className="flex-1 bg-amber-50/70 p-6 md:p-10 rounded-xl md:rounded-[2.5rem] border border-amber-200/40 flex items-start gap-4 md:gap-8">
-            <AlertCircle className="h-6 w-6 md:h-10 md:w-10 text-amber-600 shrink-0 mt-1" />
+        {/* Footer Disclaimers */}
+        <div className="w-full max-w-[640px] flex flex-col sm:flex-row gap-3 mt-6 pb-2 shrink-0">
+          <div className="flex-1 bg-amber-50/70 p-4 rounded-xl border border-amber-200/40 flex items-start gap-3">
+            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <p className="text-[11px] md:text-xs font-black text-amber-800 uppercase tracking-widest mb-2 md:mb-3">Safety Disclaimer</p>
-              <p className="text-xs md:text-base text-amber-700 leading-snug">Pharma Doctor matches symptoms against our verified clinical inventory. Emergency? Call 000 immediately.</p>
+              <p className="text-[9px] font-black text-amber-800 uppercase tracking-widest mb-1">Safety Disclaimer</p>
+              <p className="text-[10px] text-amber-700 leading-snug">Matches clinical inventory only. Emergency? Call 000.</p>
             </div>
           </div>
-          <div className="flex-1 bg-primary/5 p-6 md:p-10 rounded-xl md:rounded-[2.5rem] border border-primary/10 flex items-start gap-4 md:gap-8">
-            <ShieldCheck className="h-6 w-6 md:h-10 md:w-10 text-primary shrink-0 mt-1" />
+          <div className="flex-1 bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-start gap-3">
+            <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
             <div>
-              <p className="text-[11px] md:text-xs font-black text-primary uppercase tracking-widest mb-2 md:mb-3">Clinical Protocol</p>
-              <p className="text-xs md:text-base text-primary/80 leading-snug">Your data is secured with bank-grade encryption and licensed pharmacist oversight.</p>
+              <p className="text-[9px] font-black text-primary uppercase tracking-widest mb-1">Protocol</p>
+              <p className="text-[10px] text-primary/80 leading-snug">Secured with bank-grade encryption & pharmacist oversight.</p>
             </div>
           </div>
         </div>
