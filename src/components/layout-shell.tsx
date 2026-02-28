@@ -6,7 +6,6 @@ import { AppSidebar } from "@/components/app-sidebar"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { Globe } from "lucide-react"
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -106,16 +105,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <button style={{ 
               background: 'none', 
               border: 'none', 
-              color: 'rgba(232, 245, 240, 0.6)', 
+              color: 'rgba(232, 245, 240, 0.8)', 
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              padding: '8px',
-              borderRadius: '50%',
-              transition: 'all 0.2s'
+              padding: '4px 8px',
+              borderRadius: '8px',
+              transition: 'all 0.2s',
+              border: '1px solid rgba(14, 138, 110, 0.3)'
             }}>
-              <Globe size={18} />
+              <div style={{
+                fontSize: '14px',
+                fontWeight: '600',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '4px'
+              }}>
+                <span>अ</span>
+                <span style={{ fontSize: '10px', opacity: 0.5 }}>/</span>
+                <span>A</span>
+              </div>
             </button>
             <Link href="/assistant" style={{
               display: 'inline-flex',
