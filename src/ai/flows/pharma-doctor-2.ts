@@ -6,8 +6,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
-import { googleAI } from '@genkit-ai/google-genai';
+import { z } from 'zkit';
 
 const PharmaDoctor2InputSchema = z.object({
   question: z.string().describe("The user's query about symptoms or medication."),
@@ -34,11 +33,9 @@ export type PharmaDoctor2Output = z.infer<typeof PharmaDoctor2OutputSchema>;
 
 const pharmaDoctor2Prompt = ai.definePrompt({
   name: 'pharmaDoctor2Prompt',
+  model: 'googleai/gemini-2.0-flash',
   input: { schema: PharmaDoctor2InputSchema },
   output: { schema: PharmaDoctor2OutputSchema },
-  config: {
-    model: googleAI.model('gemini-2.0-flash'),
-  },
   system: `You are Pharma Doctor 2.0 — the advanced professional AI pharmacist for PharmaCorTex. 
 Your primary duty is to help patients find the right medication and process their orders accurately using Gemini 2.0 intelligence.
 
